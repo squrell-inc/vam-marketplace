@@ -50,9 +50,18 @@ rules that trip people up.
    `vam catalog validate` (the same check the node runs when it imports them).
 2. Add the listing to `marketplace.json`: `id`, `displayName`, `description`, the `connector` it needs
    (a URN, optional), its `artifacts` (each `kind` and `path`), a `ref` (the release tag, see below)
-   and `requiresNode`.
+   and `requiresNode`. Optionally add `access` (see below).
 3. Check it with a `vam` CLI: `vam catalog validate . --strict`.
 4. Open a pull request. CI validates the whole repository (see below).
+
+**`access` (optional).** `"access": { "default": { "visibility": "org" | "restricted", "mode": "everyone" | "open" | "approval" } }`
+sets who may use the listing's agent on a node. Rules: `(restricted, everyone)` is refused; there is no
+`admins` key, and unknown keys are rejected. The default is applied to the agent's policy on its first
+install only. An update never overwrites what a node admin chose. When `access` is absent the default is
+`(org, approval)`.
+
+**Release rule.** Older VAM nodes reject unknown listing fields and stop reading the whole index. Do not
+add `access` to any live listing until the nodes you support run the VAM agent access release.
 
 ## Release a listing
 
@@ -87,7 +96,7 @@ private pre-release import on a side branch (see Contributing).
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
 
-The pinned ref is the VAM connectors Phase 7 release (`5f1de31`, VAM #139). Move it in a pull request
+The pinned ref is the VAM agent access release (`19eb9b0`, VAM #160). Move it in a pull request
 when a new node release changes the rules.
 
 - runs `vam catalog validate --strict` and `vam connector validate --strict` (the listing rules the node
