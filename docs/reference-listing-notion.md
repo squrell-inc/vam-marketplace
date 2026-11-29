@@ -120,7 +120,10 @@ Field notes [code]:
 - `artifacts[].kind` is one of `skill`, `agent`, `playbook`, `connector`. Up to 32 per listing.
 - `ref` is a **tag**, never a branch or a commit id. Form: `<id>-v<major>.<minor>.<patch>`.
 - `requiresNode` is a comparator such as `>=0.1.0`. It is checked against the node at install.
+- `access` is optional: `{ "default": { "visibility": "org" | "restricted", "mode": "everyone" | "open" | "approval" } }`. Absent means `(org, approval)`. See the access note below.
 - Every artifact URN must sit under the marketplace's `publisherDomain`. Here that is `hub.squrell.cloud`.
+
+**Access default.** `access.default` sets the agent's initial policy. `(restricted, everyone)` is refused, there is no `admins` key, and unknown keys are rejected. It is applied on the agent's first install only; an update never overwrites what a node admin chose. Older VAM nodes reject unknown listing fields and stop reading the whole index, so do not add `access` to a live listing until every node runs the VAM agent access release.
 
 **Domain and badge.** The URNs are under `hub.squrell.cloud/squrell/`. That gives the Squrell badge. The owner decided this. A third party that builds its own marketplace uses its own `publisherDomain` and namespace in every URN.
 
@@ -273,7 +276,7 @@ The root runs check the index and every indexed artifact, so they also cover a l
 
 Exit codes: errors exit 6. Warnings exit 6 only with `--strict`.
 
-**CI.** The workflow builds `vam-cli` from the public `squrell-inc/VAM` over HTTPS, with no secret, at `VAM_COMMIT: main`. So CI tests against the current `main` of the CLI.
+**CI.** The workflow builds `vam-cli` from the public `squrell-inc/VAM` over HTTPS, with no secret, at the commit set by `VAM_COMMIT` in `.github/workflows/validate.yml` (currently `19eb9b0`, the VAM agent access release). So CI tests against that pinned commit, not the current `main` of the CLI.
 
 Because the root run only checks indexed listings, a listing that is still in review needs a **temporary CI step** that runs `vam catalog validate --strict` on each of its `listings/<id>/*/*` directories. Notion had one until it was indexed at release. The Bun tests stay. They cover the Microsoft 365 skill.
 
