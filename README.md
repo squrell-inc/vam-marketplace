@@ -61,7 +61,7 @@ install only. An update never overwrites what a node admin chose. When `access` 
 `(org, approval)`.
 
 **Release rule.** Older VAM nodes reject unknown listing fields and stop reading the whole index. Do not
-add `access` to any live listing until the nodes you support run the VAM agent access release.
+add `access` to any live listing until every node runs the VAM agent access release.
 
 ## Release a listing
 
