@@ -1,0 +1,11 @@
+{
+  "urn": "urn:vam:image:hub.squrell.cloud/squrell/pdf-tools",
+  "version": "1.0.0",
+  "description": "poppler-utils: read, split and convert PDF files with pdftotext, pdftoppm and friends.",
+  "from": "vam/base:2",
+  "runtimes": [],
+  "vm": {
+    "minVcpu": 1,
+    "minMemory": 1024
+  }
+}

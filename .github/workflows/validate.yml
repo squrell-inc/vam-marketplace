@@ -24,7 +24,8 @@ env:
   # The vam ref (commit, tag or branch) whose `vam catalog validate` is the reference check.
   # Pin it to a release commit or tag in a pull request.
   VAM_REPO: squrell-inc/VAM
-  VAM_COMMIT: 19eb9b0c427f03b9fda8006592321165c4ff78af  # VAM agent access release (#160)
+  # The image lane (I3) head. Move it to the VAM release commit that ships `image` listings.
+  VAM_COMMIT: a3da4bc840d9f7f9e98d9709e93ea62c8eec06ef  # VAM image lane, I3 W6 (#254)
   BUN_VERSION: "1.4.4"
   # The one finding the Microsoft 365 listing is allowed to have: Graph's findMeetingTimes is a POST
   # that only computes suggestions, so the tool is READ_ONLY and declares a POST.
@@ -103,6 +104,13 @@ jobs:
           # Runs each listing's tests/connector-test.json. A remote MCP listing is checked and
           # skipped (the node is its client). Exits 6 if no case ran or the key reached a tool.
           "$HOME/vam-cli/vam" connector test "$RUNNER_TEMP/gated"
+
+      - name: Image listings (check, lock is current, Docker preview build)
+        run: |
+          set -euo pipefail
+          .github/scripts/gated-root.sh . "$RUNNER_TEMP/gated"
+          # The scripts run from the repository so the preview script is found by its path.
+          .github/scripts/image-checks.sh "$RUNNER_TEMP/gated" "$HOME/vam-cli/vam"
 
       - name: Check each listing's release tag
         run: |
