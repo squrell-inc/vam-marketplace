@@ -191,6 +191,19 @@
       ],
       "ref": "monday-v1.0.2",
       "requiresNode": ">=0.1.0"
+    },
+    {
+      "id": "pdf-tools",
+      "displayName": "PDF tools",
+      "description": "A machine image with poppler-utils, so an agent can read, split and convert PDF files.",
+      "artifacts": [
+        {
+          "kind": "image",
+          "path": "listings/pdf-tools/images/pdf-tools"
+        }
+      ],
+      "ref": "pdf-tools-v1.0.0",
+      "requiresNode": ">=0.1.0"
     }
   ]
 }

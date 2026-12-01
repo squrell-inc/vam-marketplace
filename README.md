@@ -63,6 +63,32 @@ install only. An update never overwrites what a node admin chose. When `access` 
 **Release rule.** Older VAM nodes reject unknown listing fields and stop reading the whole index. Do not
 add `access` to any live listing until every node runs the VAM agent access release.
 
+### Add an image listing
+
+An `image` artifact is a recipe a node builds into a machine image (Vamfile Lite). Its directory is
+`listings/<listing>/images/<name>/`:
+
+- `image.json`: `urn` (`urn:vam:image:hub.squrell.cloud/squrell/<name>`), `version`, `description`,
+  `from` (a `vam/*` image, or an image released by this marketplace), `runtimes`, `vm` (the least
+  `minVcpu` and `minMemory` a run needs);
+- `Vamfile`: the Lite recipe (`FROM`, `RUNTIME`, `PACKAGES`, `COPY`, `ENV`, `LABEL`, `VM`, `TEST`; no `RUN`);
+- `Vamfile.lock` and `packages.txt`: written by `vam image lock <dir>`, never by hand. apt comes from
+  Debian main through one `snapshot.debian.org` timestamp, checked against the signed `InRelease`; pip
+  and npm entries must be pinned exactly and the lock adds their file hashes;
+- `files/`: the sources of any `COPY`.
+
+Run `vam image check <dir>` and `vam image lock <dir>` before the pull request. CI runs
+`.github/scripts/image-checks.sh`: `vam image check`, a re-lock that must reproduce both generated files
+byte for byte, and a Docker preview build of the apt packages (install the locked versions on
+`debian:trixie` from the lock's snapshot, run `TEST`, diff the installed versions against
+`packages.txt`). The runner is disposable; a node never builds from CI. The node builds the image in a
+builder VM with no network, runs `TEST` in a fresh VM and admits the image only if the installed list
+matches `packages.txt`.
+
+**Release rule.** Older VAM nodes reject an artifact kind they do not know and stop reading the whole
+index. Do not merge an `image` listing, and do not tag one, until every node runs the VAM release that
+ships images. Set the listing's `requiresNode` to that release.
+
 ## Release a listing
 
 A release is a per-listing tag named `<listing id>-v<major>.<minor>.<patch>` (`microsoft-365-v1.0.0`)
@@ -96,8 +122,9 @@ private pre-release import on a side branch (see Contributing).
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
 
-The pinned ref is the VAM agent access release (`19eb9b0`, VAM #160). Move it in a pull request
-when a new node release changes the rules.
+The pinned ref is the VAM image lane head (`a3da4bc`, VAM #254), which knows the `image` kind. Move it to
+the VAM release commit before merging, and in a pull request whenever a new node release changes the
+rules.
 
 - runs `vam catalog validate --strict` and `vam connector validate --strict` (the listing rules the node
   applies at install: bindings, hosts, the connector file) on the repository. The one accepted warning
@@ -112,6 +139,7 @@ when a new node release changes the rules.
   on a branch or pull request; on a tag push it is an error). A tag made before the Phase 7 node may
   lack `tests/connector-test.json`; that one warning is accepted at a tag, because a tag cannot change.
   The current tree still has to pass it;
+- runs `.github/scripts/image-checks.sh` on every `image` artifact (see "Add an image listing");
 - runs the Bun tests for the skills (`bun test tests`).
 
 The workflow needs no secrets, so it also runs on pull requests from forks.
