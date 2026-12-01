@@ -16,7 +16,8 @@ docker run --rm -v "$dir:/recipe:ro" -e SNAPSHOT="$snapshot" debian:trixie bash 
   apt-get -o Acquire::Check-Valid-Until=false update -qq
   # packages.txt: "<name> <version>" for apt, "pip:" and "npm:" prefixed lines for the others.
   grep -v -E "^(pip|npm):" /recipe/packages.txt | awk "{print \$1\"=\"\$2}" > /tmp/apt-pins
-  xargs -a /tmp/apt-pins apt-get install -y -qq --no-install-recommends >/dev/null
+  # The snapshot can be older than the debian:trixie image, so pinned versions may be downgrades.
+  xargs -a /tmp/apt-pins apt-get install -y -qq --no-install-recommends --allow-downgrades >/dev/null
   # TEST lines run as written, in order; each must exit 0.
   grep -E "^TEST " /recipe/Vamfile | sed "s/^TEST //" | while IFS= read -r line; do
     echo "TEST: $line"; sh -c "$line"
