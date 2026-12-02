@@ -14,6 +14,7 @@ and admits them read-only, marked as Squrell content.
 | `cornerstone` | a REST connector for Cornerstone OnDemand (admin enters portal label and Edge client id at Enable; reads run freely, writes ask first), the `csod-learning`, `csod-core-hr`, `csod-performance` and `csod-recruiting` skills, the Assign training playbook, the Cornerstone assistant agent. See [`docs/cornerstone-connector-contract.md`](docs/cornerstone-connector-contract.md). |
 | `box` | a connector for Box's hosted MCP server at `https://mcp.box.com` with a client id and secret the org admin enters (needs VAM connectors Phase 5; read-only tools), the `box-documents` skill, the Answer from documents playbook, the Box assistant agent. See [`docs/listing-box.md`](docs/listing-box.md). |
 | `monday` | a connector for Monday MCP at `https://mcp.monday.com/mcp` (reads run freely, item, update, column, board and workspace writes ask first), the `monday-workspace` skill, the Create a task playbook, the Monday Agent. See [`docs/listing-monday.md`](docs/listing-monday.md). |
+| `squrell-pa` | the Squrell PA agent, a personal assistant for every member of the organisation (no connector; delegation asks first). Ships with `access.default` `(org, everyone)`. |
 
 Licence: Apache-2.0 (see `LICENSE`).
 
@@ -61,7 +62,8 @@ install only. An update never overwrites what a node admin chose. When `access` 
 `(org, approval)`.
 
 **Release rule.** Older VAM nodes reject unknown listing fields and stop reading the whole index. Do not
-add `access` to any live listing until every node runs the VAM agent access release.
+add `access` to any live listing until every node runs the VAM agent access release. `squrell-pa` is the
+listing that carries `access`; it merges only after every node runs the agent access release.
 
 ## Release a listing
 
