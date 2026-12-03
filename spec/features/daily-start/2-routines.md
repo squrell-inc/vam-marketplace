@@ -282,7 +282,8 @@ and headings of `SKILLS.md`. Test names are listed with each requirement above.
 ## DS3 pilot checks this spec relies on
 
 The `Unproven:` lines above are DS3 checklist steps: setup by one engineer and one head, a
-Saturday test (a one-off schedule with the same fire message, run on the pilot node), and a
+Saturday test (a daily schedule with the same fire message, set a few minutes ahead, run on the
+pilot node), and a
 two-day check of child threads. DS3 is a checklist, not a spec.
 
 ## Owner decisions (2026-12-03, Roshan took every recommended answer)
@@ -299,7 +300,8 @@ two-day check of child threads. DS3 is a checklist, not a spec.
 6. **Runs once late.** Recommended: pass `LATEST` even though it is the default (Q6).
 7. **Child titles.** Recommended: put the date in the child thread title, as in Fixed values.
 8. **`schedule_run_now`.** Left denied (design §5 lists no rule for it). The DS3 Saturday test
-   uses a one-off schedule instead.
+   uses a daily schedule set a few minutes ahead instead (a one-off schedule cannot hand off, VAM
+   DS1 owner decision 3; noted at release 2026-12-03).
 9. **Tag order.** Recommended: merge PR 25 as its own commit, then DS2; DS3 tags 1.0.0, then
    1.1.0, so each tag's index names itself.
 
