@@ -4,7 +4,7 @@ code: DS
 lane: daily-start (branch feat/daily-start, vam-marketplace)
 phase: DS2
 title: Routines
-status: approved
+status: verified
 approved_by: Roshan (owner), 2026-12-03, PR #26 (all recommended answers taken)
 design: VAM design/daily-start.md (§5 "Squrell PA 1.1.0 tools" and "Skill squrell-routines 1.0.0", §6, §7, §9 phase 2, §10); page https://claude.ai/artifact/MBCqhg9Sp1eA7hYq6aLHxP
 tracker: spec/features/daily-start/tracker.md

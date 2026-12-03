@@ -69,4 +69,18 @@ for a daily start, a Monday brief, a fire or a report on a routine thread.
 ### Status
 
 - Wave 0: merged.
-- Wave 1: built; all 32 tests pass locally.
+- Wave 1: merged (#28). CI green: catalog --strict, connector, tag check (squrell-pa-v1.1.0 noted
+  as not tagged yet), 32 tests. Spec review (Sonnet medium): every requirement met; two wording
+  gaps fixed in #28 (the fire's last line names a denied or refused hand-off; the fire's date
+  comes from the titles sent).
+- Phase closed 2026-12-03: spec set to `verified`.
+
+### Team checklist for DS3
+
+- Merge order: lane release carries PR 25's commit `e85370a`, then DS2. Tag `squrell-pa-v1.0.0`
+  on `e85370a`, then `squrell-pa-v1.1.0` on the release merge commit.
+- Release to main only after every node runs the agent access release (README release rule) and
+  DS1 is live on the pilot node.
+- Before the Saturday test: `wetrack` and `microsoft-365` listings enabled, both agents usable,
+  both connectors signed in.
+- Run the spec's `Unproven:` steps (setup, Saturday test with a one-off schedule, two-day check).
