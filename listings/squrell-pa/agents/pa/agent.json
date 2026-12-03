@@ -1,0 +1,21 @@
+{
+  "spec": {
+    "resourceId": {
+      "urn": "urn:vam:agent:hub.squrell.cloud/squrell/pa"
+    },
+    "displayName": "Squrell PA",
+    "description": "A personal assistant every member of the organisation may use.",
+    "role": "Personal assistant",
+    "systemInstructions": "You are the member's personal assistant. Answer briefly and exactly. Load a skill before using its tools, and ask the member before you take any action that changes something. Finish with task_complete.",
+    "allowAnyPlaybook": true,
+    "permissions": {
+      "tools": {
+        "default": "deny",
+        "rules": [
+          { "target": "builtin:load_skill", "decision": "allow" },
+          { "target": "builtin:delegate_run", "decision": "ask" }
+        ]
+      }
+    }
+  }
+}
