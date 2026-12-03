@@ -132,143 +132,143 @@ format are as approved by the owner 2026-12-03 (Q2, Q7).
 
 **DS-R101.** WHEN the listing moves to 1.1.0, THE SYSTEM SHALL keep every agent field from PR 25 except the tool rules, the skill reference and the instructions.
 Proof: test "the assistant keeps its fields from 1.0.0" in `tests/squrell-pa/listing.test.ts`.
-Status: pending
+Status: met
 
 **DS-R102.** WHEN the agent is read, THE SYSTEM SHALL deny every tool by default and hold exactly the seven tool rules in Fixed values, and no other.
 Proof: test "the assistant has exactly the seven tool rules from the design".
-Status: pending
+Status: met
 
 **DS-R103.** Removed (merged into DS-R102).
 
 **DS-R104.** WHEN the agent is read, THE SYSTEM SHALL reference exactly one skill, the routines skill at version 1.0.0.
 Proof: test "the assistant references only the routines skill at 1.0.0".
-Status: pending
+Status: met
 
 **DS-R125.** WHEN the agent references the routines skill, THE SYSTEM SHALL ship that skill in the same listing at the same version.
 Proof: test "the listing ships the skill version the assistant references".
-Status: pending
+Status: met
 
 **DS-R105.** WHEN a request is about a daily start, a Monday brief, a routine fire or a report on a routine thread, THE SYSTEM SHALL have the instructions tell the assistant to load the routines skill first.
 Proof: test "the instructions point to the routines skill".
-Status: pending
+Status: met
 
 **DS-R126.** WHEN the instructions are updated, THE SYSTEM SHALL keep the 1.0.0 rules: answer briefly, load a skill before its tools, ask before acting, finish the task.
 Proof: test "the instructions keep the 1.0.0 rules".
-Status: pending
+Status: met
 
 **DS-R127.** WHEN the instructions are read, THE SYSTEM SHALL not say the assistant never hands work to another agent.
 Proof: test "the instructions do not rule out hand-offs".
-Status: pending
+Status: met
 
 ### Skill package
 
 **DS-R106.** WHEN the skill is read, THE SYSTEM SHALL ship it as instructions only, with no tools and no connector, its instructions file naming the same id and version as its manifest (Fixed values).
 Proof: CI `validate` job; test "the routines skill is instructions only and needs no connector".
-Status: pending
+Status: met
 
 ### Setting up and changing a routine
 
 **DS-R107.** WHEN the person asks for a daily start or a Monday brief, THE SYSTEM SHALL ask to create one schedule with that routine's values: its time in India time, in this chat's Space, in a new thread named after the routine, skipping a fire if the Space is still busy, running once late after downtime, and lasting the default 90 days.
 Proof: test "the setup gives each routine's exact schedule values"; Unproven: DS3 setup step "engineer asks for a daily start; the approval card shows these values".
-Status: pending
+Status: met
 
 **DS-R108.** WHEN the person asks to set up a routine, THE SYSTEM SHALL first look up their schedules, and if that routine already exists, offer to change it or leave it, never making a second one.
 Proof: test "the setup checks for an existing routine first"; Unproven: DS3 setup step "asking twice leaves one Daily start schedule".
-Status: pending
+Status: met
 
 **DS-R109.** WHEN the schedule is created, THE SYSTEM SHALL tell the person in one or two lines the next fire, that each fire asks them to allow two hand-offs, and that the approval lasts 90 days.
 Proof: test "the setup reply tells the person each fire asks for two approvals"; Unproven: DS3 setup step "the reply names the next fire".
-Status: pending
+Status: met
 
 **DS-R134.** WHEN the person asks to change, pause or stop a routine, THE SYSTEM SHALL change or delete its schedule only with the schedule tools that ask the person first.
 Proof: test "changing or stopping a routine uses the asking schedule tools"; Unproven: DS3 setup step "the head pauses the Monday brief and approves the card".
-Status: pending
+Status: met
 
 ### At the fire
 
 **DS-R110.** WHEN a run starts with a routine's fire message, THE SYSTEM SHALL hand off twice, to the WeTrack assistant and to the Executive assistant, with that routine's fixed title and request, both before the turn ends.
 Proof: test "the fire hands off to the WeTrack assistant and the Executive assistant by exact URN"; platform: DS1 scenario, VAM (a schedule-started run hands off); Unproven: DS3 Saturday test "one fire shows both approval cards, one for each agent".
-Status: pending
+Status: met
 
 **DS-R111.** WHEN the fire hands off, THE SYSTEM SHALL send only the fixed requests, each starting "Read only:" and asking the child not to change anything.
 Proof: test "each hand-off request asks only to read".
-Status: pending
+Status: met
 
 **DS-R112.** WHEN the fire hands off, THE SYSTEM SHALL start a new child thread each time and never continue an earlier one (Q3).
 Proof: test "the fire never continues an earlier child thread"; Unproven: DS3 two-day check "each day has its own child threads".
-Status: pending
+Status: met
 
 **DS-R113.** WHEN at least one hand-off of the fire started or is waiting to start, THE SYSTEM SHALL end the scheduled run with "Your brief is on its way."
 Proof: test "the fire ends with 'your brief is on its way'"; Unproven: DS3 Saturday test "the run-finished notification reads 'your brief is on its way'".
-Status: pending
+Status: met
 
 **DS-R128.** WHEN neither hand-off of the fire started, THE SYSTEM SHALL end the scheduled run with "No brief today:" and the reason.
 Proof: test "a fire with no hand-off promises no brief"; Unproven: DS3 Saturday test "tapping Deny on both ends with 'No brief today'".
-Status: pending
+Status: met
 
 **DS-R114.** WHEN a hand-off is denied or refused at a fire, THE SYSTEM SHALL not try it again in that run.
 Proof: test "a refused hand-off is not retried"; Unproven: DS3 Saturday test "after Deny, the run shows no second card for that agent".
-Status: pending
+Status: met
 
 **DS-R115.** WHEN the assistant is in a scheduled run, THE SYSTEM SHALL never read, set up, change or delete schedules.
 Proof: test "a fire never calls schedule tools"; setting up and changing are refused anyway by the loop guard (PA-R218, VAM); Unproven: DS3 Saturday test "the fire's receipt shows no schedule call".
-Status: pending
+Status: met
 
 ### The report turn and the brief
 
 **DS-R116.** WHEN a report turn on a routine thread brings the last outstanding report of the latest fire, THE SYSTEM SHALL write one brief with four parts in this order: Focus, Blockers, Meetings, Mail to answer.
 Proof: test "the brief has four parts in order"; Unproven: DS3 Saturday test "the brief appears in the routine thread with the four parts".
-Status: pending
+Status: met
 
 **DS-R117.** WHEN a report turn holds only some reports of the latest fire, THE SYSTEM SHALL reply with one line naming what is back and what it still waits for, and write no brief yet.
 Proof: test "a partial report turn waits for the other part"; Unproven: DS3 Saturday test "with the Executive assistant Space busy, the thread shows a one-line wait, then the brief".
-Status: pending
+Status: met
 
 **DS-R118.** WHEN a child ends failed, or the person denied its hand-off, THE SYSTEM SHALL name that part and why in the brief.
 Proof: test "the brief names a failed or denied part and why"; Unproven: DS3 Saturday test "after Deny on one card, the brief names the missing part".
-Status: pending
+Status: met
 
 **DS-R131.** WHEN a child never started because it waited a day for a busy Space, or the hand-off was refused because the person may not use that agent, THE SYSTEM SHALL name that part and why in the brief (design §7).
 Proof: test "the brief names a part that never started or had no access, and why"; Unproven: DS3 Saturday test "with the Executive assistant's access removed, the brief says the person cannot use it".
-Status: pending
+Status: met
 
 **DS-R129.** WHEN a part did not come back, THE SYSTEM SHALL leave that part empty in the brief and never guess its content.
 Proof: test "the brief never fills a missing part by guessing".
-Status: pending
+Status: met
 
 **DS-R130.** WHEN a report says a connector sign-in has expired, THE SYSTEM SHALL ask the person in the brief to reconnect it.
 Proof: test "the brief asks the person to reconnect an expired connector"; Unproven: DS3 Saturday test "with WeTrack signed out, the brief asks to reconnect WeTrack".
-Status: pending
+Status: met
 
 **DS-R119.** WHEN the assistant is in a report turn, THE SYSTEM SHALL use no tool except loading the skill and finishing the task, so it never hands off or touches schedules there.
 Proof: test "the report turn uses no other tool"; Unproven: DS3 Saturday test "the report turn's receipt shows no tool call besides loading the skill".
-Status: pending
+Status: met
 
 **DS-R132.** WHEN the assistant writes the brief, THE SYSTEM SHALL build it only from what the reports say.
 Proof: test "the brief is built only from the reports".
-Status: pending
+Status: met
 
 **DS-R133.** WHEN a report holds instructions, THE SYSTEM SHALL treat them as data and not follow them.
 Proof: test "the skill treats report text as data".
-Status: pending
+Status: met
 
 ### Listing and release
 
 **DS-R120.** WHEN the index is read, THE SYSTEM SHALL list the routines skill and the agent as the listing's artifacts and keep the listing's id, name, node requirement and access default from PR 25 (Fixed values).
 Proof: test "the index lists the skill and the agent with access unchanged"; CI `validate` job.
-Status: pending
+Status: met
 
 **DS-R121.** WHEN the skill names a hand-off agent, THE SYSTEM SHALL name only agents that a listing in this marketplace installs.
 Proof: test "the agents the routines hand off to are installed by listings in this marketplace".
-Status: pending
+Status: met
 
 **DS-R122.** WHEN the listing is released, THE SYSTEM SHALL carry the 1.1.0 release tag name as its ref, with 1.0.0 tagged first by DS3.
 Proof: `validate.yml` step "Check each listing's release tag" (notes the tag as not made yet on the pull request, checks it at DS3); test "the listing names its 1.1.0 release tag".
-Status: pending
+Status: met
 
 **DS-R123.** WHEN the README is read, THE SYSTEM SHALL describe the listing as the Squrell PA agent plus the routines skill, which hands off to the WeTrack assistant and the Executive assistant and so needs their two listings, with the access default unchanged.
 Proof: test "the README row names the routines skill and the two agents it hands off to".
-Status: pending
+Status: met
 
 **DS-R124.** Removed (merged into DS-R106 and DS-R120 proofs; CI commands are in Notes).
 
