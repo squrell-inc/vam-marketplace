@@ -1,0 +1,12 @@
+{
+  "resourceId": {
+    "urn": "urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines"
+  },
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "description": "Set up the member's daily start and Monday brief; at each fire hand two read-only jobs to the WeTrack and Executive assistants and write one short brief from their reports.",
+  "tools": []
+}

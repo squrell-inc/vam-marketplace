@@ -6,8 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Wave 0: every test is pending (todo) until wave 1 builds the listing. `bun test --todo` runs them.
-const it = test.todo;
+const it = test;
 
 const root = join(import.meta.dir, "../..");
 const read = (p: string) => readFileSync(join(root, p), "utf8");

@@ -68,4 +68,5 @@ for a daily start, a Monday brief, a fire or a report on a routine thread.
 
 ### Status
 
-- Wave 0: in progress.
+- Wave 0: merged.
+- Wave 1: built; all 32 tests pass locally.
