@@ -7,7 +7,7 @@ title: Routines
 status: approved
 approved_by: Roshan (owner), 2026-12-03, PR #26 (all recommended answers taken)
 design: VAM design/daily-start.md (§5 "Squrell PA 1.1.0 tools" and "Skill squrell-routines 1.0.0", §6, §7, §9 phase 2, §10); page https://claude.ai/artifact/MBCqhg9Sp1eA7hYq6aLHxP
-tracker: (to be created at breakdown)
+tracker: spec/features/daily-start/tracker.md
 new_routes: []
 locked_decisions_relied_on:
   - Locked decision 2 / PA-R204 as amended by DS1 (design §5, §8): a run whose source is exactly `broker:vam.schedule` may call `delegate_run`; children, report turns, other triggers and shared App runs stay refused.
