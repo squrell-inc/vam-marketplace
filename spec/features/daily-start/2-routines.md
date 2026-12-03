@@ -4,7 +4,8 @@ code: DS
 lane: daily-start (branch feat/daily-start, vam-marketplace)
 phase: DS2
 title: Routines
-status: draft
+status: approved
+approved_by: Roshan (owner), 2026-12-03, PR #26 (all recommended answers taken)
 design: VAM design/daily-start.md (§5 "Squrell PA 1.1.0 tools" and "Skill squrell-routines 1.0.0", §6, §7, §9 phase 2, §10); page https://claude.ai/artifact/MBCqhg9Sp1eA7hYq6aLHxP
 tracker: (to be created at breakdown)
 new_routes: []
@@ -46,7 +47,7 @@ locked_decisions_relied_on:
   not a protocol or a field; VAM does not read it.
 - One place for the fire's end: DS-R113 applies when at least one hand-off started or queued;
   DS-R128 applies when none did.
-- **Skill-wording details beyond the design (owner to confirm):** the duplicate check before
+- **Skill-wording details beyond the design (confirmed by the owner 2026-12-03):** the duplicate check before
   setup (DS-R108); the setup reply (DS-R109); no retry of a refused hand-off (DS-R114) and the
   "No brief today:" ending (DS-R128); the one-line wait on a partial report turn (DS-R117);
   the report-turn tool limit (DS-R119); the Monday brief request wording; dated child thread
@@ -114,7 +115,7 @@ Schedule per routine:
 | `run.message` (fire message) | `Daily start. Load the squrell-routines skill and follow its steps for a daily start fire.` | `Monday brief. Load the squrell-routines skill and follow its steps for a Monday brief fire.` |
 
 Hand-offs at a fire (`delegate_run`, no `threadId`). Monday brief wording and the dated title
-format are **pending owner answer Q2/Q7**.
+format are as approved by the owner 2026-12-03 (Q2, Q7).
 
 | Routine | `agentUrn` | `title` | `message` |
 | --- | --- | --- | --- |
@@ -283,7 +284,7 @@ The `Unproven:` lines above are DS3 checklist steps: setup by one engineer and o
 Saturday test (a one-off schedule with the same fire message, run on the pilot node), and a
 two-day check of child threads. DS3 is a checklist, not a spec.
 
-## Open questions (recommended answers)
+## Owner decisions (2026-12-03, Roshan took every recommended answer)
 
 1. **Two report turns.** Each child reports on its own, so a fire usually has two report turns.
    Recommended: one-line wait on the first, full brief on the last (DS-R116, DS-R117).
