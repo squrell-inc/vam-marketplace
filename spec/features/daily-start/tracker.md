@@ -74,6 +74,7 @@ for a daily start, a Monday brief, a fire or a report on a routine thread.
   gaps fixed in #28 (the fire's last line names a denied or refused hand-off; the fire's date
   comes from the titles sent).
 - Phase closed 2026-12-03: spec set to `verified`.
+- Released 2026-12-03: spec set to `shipped` in the release PR feat/daily-start into main.
 
 ### Team checklist for DS3
 
@@ -83,4 +84,4 @@ for a daily start, a Monday brief, a fire or a report on a routine thread.
   DS1 is live on the pilot node.
 - Before the Saturday test: `wetrack` and `microsoft-365` listings enabled, both agents usable,
   both connectors signed in.
-- Run the spec's `Unproven:` steps (setup, Saturday test with a one-off schedule, two-day check).
+- Run the spec's `Unproven:` steps (setup, Saturday test with a daily schedule fired by run now, since one-off schedules cannot hand off (VAM DS1 owner decision 3), two-day check).
