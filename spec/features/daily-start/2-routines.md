@@ -263,8 +263,8 @@ Status: met
 Proof: test "the agents the routines hand off to are installed by listings in this marketplace".
 Status: met
 
-**DS-R122.** WHEN the listing is released, THE SYSTEM SHALL carry the 1.1.0 release tag name as its ref, with 1.0.0 tagged first by DS3.
-Proof: `validate.yml` step "Check each listing's release tag" (notes the tag as not made yet on the pull request, checks it at DS3); test "the listing names its 1.1.0 release tag".
+**DS-R122.** WHEN the listing is released, THE SYSTEM SHALL carry the 1.2.0 release tag name as its ref, with 1.0.0 tagged first by DS3.
+Proof: `validate.yml` step "Check each listing's release tag" (notes the tag as not made yet on the pull request, checks it at DS3); test "the listing names its 1.2.0 release tag (DS-R122)".
 Status: met
 
 **DS-R123.** WHEN the README is read, THE SYSTEM SHALL describe the listing as the Squrell PA agent plus the routines skill, which hands off to the WeTrack assistant and the Executive assistant and so needs their two listings, with the access default unchanged.
