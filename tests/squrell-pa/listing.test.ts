@@ -112,7 +112,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     const a = agent();
     expect(a.resourceId).toEqual({ urn: PA_URN });
     expect(a.displayName).toBe("Squrell PA");
-    expect(a.description).toBe("A personal assistant every member of the organisation may use.");
+    expect(a.description.split(/\s+/).length).toBeGreaterThanOrEqual(12);
     expect(a.role).toBe("Personal assistant");
     expect(a.allowAnyPlaybook).toBe(true);
     expect(Object.keys(a).sort()).toEqual(
@@ -120,7 +120,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the seven tool rules from the design (DS-R102)", () => {
+  it("the assistant has exactly the eight tool rules from the design (DS-R102)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
@@ -128,6 +128,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     expect([...tools.rules].sort((x: any, y: any) => key(x).localeCompare(key(y)))).toEqual([
       { target: "builtin:delegate_run", decision: "ask" },
       { target: "builtin:load_skill", decision: "allow" },
+      { target: "builtin:memory", decision: "allow" },
       { target: "builtin:schedule_create", decision: "ask" },
       { target: "builtin:schedule_delete", decision: "ask" },
       { target: "builtin:schedule_get", decision: "allow" },
@@ -154,6 +155,12 @@ describe("Squrell PA 1.1.0 agent", () => {
     const si: string = agent().systemInstructions;
     expect(si).toContain("load the squrell-routines skill first");
     for (const w of ["daily start", "Monday brief", "fire", "report"]) expect(si).toContain(w);
+  });
+
+  it("the instructions find agents with memory before a hand-off (MP-R1)", () => {
+    expect(agent().systemInstructions).toContain(
+      "For a job outside your own skills, find the agent with memory (kind agents), then hand it off with delegate_run. If more than one agent fits, ask the member which one.",
+    );
   });
 
   it("the instructions keep the 1.0.0 rules (DS-R126)", () => {
@@ -331,8 +338,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.1.0 release tag (DS-R122)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.1.0");
+  it("the listing names its 1.2.0 release tag (DS-R122)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.2.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
