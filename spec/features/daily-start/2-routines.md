@@ -131,7 +131,7 @@ format are as approved by the owner 2026-12-03 (Q2, Q7).
 
 ### Squrell PA 1.1.0 agent
 
-**DS-R101.** WHEN the listing moves to 1.1.0, THE SYSTEM SHALL keep every agent field from PR 25 except the tool rules, the skill reference and the instructions.
+**DS-R101.** WHEN the listing moves to 1.1.0, THE SYSTEM SHALL keep every agent field from PR 25 except the tool rules, the skill reference and the instructions (from 1.2.0 also the description, memory MP-R8).
 Proof: test "the assistant keeps its fields from 1.0.0" in `tests/squrell-pa/listing.test.ts`.
 Status: met
 
@@ -310,3 +310,4 @@ two-day check of child threads. DS3 is a checklist, not a spec.
 | date | requirement | class | approved by | PR | note |
 |---|---|---|---|---|---|
 | 2026-12-07 | DS-R102 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | memory M3 MP-R7: builtin:memory allow rule |
+| 2026-12-07 | DS-R101 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | At 1.2.0 the description also changes (memory MP-R8: at least 12 words); the test now checks the other 1.0.0 fields and a description of 12 words or more. |
