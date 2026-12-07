@@ -98,7 +98,7 @@ Listing and packages:
 | Agent tool rules (exactly these eight) | `builtin:load_skill` allow; `builtin:memory` allow; `builtin:delegate_run` ask; `builtin:schedule_list` allow; `builtin:schedule_get` allow; `builtin:schedule_create` ask; `builtin:schedule_update` ask; `builtin:schedule_delete` ask |
 | Agent `skillRefs` | `urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines` version 1.0.0 |
 | Skill | `listings/squrell-pa/skills/squrell-routines/` with `manifest.json` (URN above, version 1.0.0, `tools: []`, no `requiresConnector`) and `SKILLS.md` (front matter `id`, `name: squrell-routines`, `version: 1.0.0`) |
-| Index entry `squrell-pa` | `ref` `squrell-pa-v1.1.0`; artifacts `listings/squrell-pa/skills/squrell-routines` (skill), `listings/squrell-pa/agents/pa` (agent); `id`, `displayName`, `requiresNode`, `access.default` `(org, everyone)` as in PR 25 |
+| Index entry `squrell-pa` | `ref` `squrell-pa-v1.2.0` (was 1.1.0; memory MP-R8); artifacts `listings/squrell-pa/skills/squrell-routines` (skill), `listings/squrell-pa/agents/pa` (agent); `id`, `displayName`, `requiresNode`, `access.default` `(org, everyone)` as in PR 25 |
 
 Schedule per routine:
 
@@ -311,3 +311,4 @@ two-day check of child threads. DS3 is a checklist, not a spec.
 |---|---|---|---|---|---|
 | 2026-12-07 | DS-R102 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | memory M3 MP-R7: builtin:memory allow rule |
 | 2026-12-07 | DS-R101 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | At 1.2.0 the description also changes (memory MP-R8: at least 12 words); the test now checks the other 1.0.0 fields and a description of 12 words or more. |
+| 2026-12-07 | DS-R122 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | The ref moves to `squrell-pa-v1.2.0` (memory MP-R8); the tag is cut at release. |
