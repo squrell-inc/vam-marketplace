@@ -96,6 +96,9 @@ jobs:
           # The listing rules the node applies at install (bindings, hosts, the connector file).
           gate "vam connector validate" "$HOME/vam-cli/vam" --json connector validate "$RUNNER_TEMP/gated"
 
+      - name: Check agent descriptions (warns only)
+        run: bun .github/scripts/description-check.ts . || true
+
       - name: Connector tests (offline, behind the egress gate's own screen)
         run: |
           set -euo pipefail
