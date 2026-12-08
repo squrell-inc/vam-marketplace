@@ -95,10 +95,10 @@ Listing and packages:
 | --- | --- |
 | Agent | `listings/squrell-pa/agents/pa/agent.json`, URN `urn:vam:agent:hub.squrell.cloud/squrell/pa` |
 | Agent tool default | `deny` |
-| Agent tool rules (exactly these eight) | `builtin:load_skill` allow; `builtin:memory` allow; `builtin:delegate_run` ask; `builtin:schedule_list` allow; `builtin:schedule_get` allow; `builtin:schedule_create` ask; `builtin:schedule_update` ask; `builtin:schedule_delete` ask |
+| Agent tool rules (exactly these eleven) | `builtin:load_skill` allow; `builtin:memory` allow; `builtin:delegate_run` ask; `builtin:schedule_list` allow; `builtin:schedule_get` allow; `builtin:schedule_create` ask; `builtin:schedule_update` ask; `builtin:schedule_delete` ask; `builtin:ask_person` ask; `builtin:request_reply` ask; `builtin:request_decline` ask (the last three from ask-colleague AC4) |
 | Agent `skillRefs` | `urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines` version 1.0.0 |
 | Skill | `listings/squrell-pa/skills/squrell-routines/` with `manifest.json` (URN above, version 1.0.0, `tools: []`, no `requiresConnector`) and `SKILLS.md` (front matter `id`, `name: squrell-routines`, `version: 1.0.0`) |
-| Index entry `squrell-pa` | `ref` `squrell-pa-v1.2.0` (was 1.1.0; memory MP-R8); artifacts `listings/squrell-pa/skills/squrell-routines` (skill), `listings/squrell-pa/agents/pa` (agent); `id`, `displayName`, `requiresNode`, `access.default` `(org, everyone)` as in PR 25 |
+| Index entry `squrell-pa` | `ref` `squrell-pa-v1.3.0` (was 1.2.0; ask-colleague AC4-R4); artifacts `listings/squrell-pa/skills/squrell-routines` (skill), `listings/squrell-pa/agents/pa` (agent); `id`, `displayName`, `requiresNode`, `access.default` `(org, everyone)` as in PR 25 |
 
 Schedule per routine:
 
@@ -135,8 +135,8 @@ format are as approved by the owner 2026-12-03 (Q2, Q7).
 Proof: test "the assistant keeps its fields from 1.0.0" in `tests/squrell-pa/listing.test.ts`.
 Status: met
 
-**DS-R102.** WHEN the agent is read, THE SYSTEM SHALL deny every tool by default and hold exactly the eight tool rules in Fixed values, and no other.
-Proof: test "the assistant has exactly the eight tool rules from the design".
+**DS-R102.** WHEN the agent is read, THE SYSTEM SHALL deny every tool by default and hold exactly the eleven tool rules in Fixed values, and no other.
+Proof: test "the assistant has exactly the eleven tool rules from the design (DS-R102, AC4-R1)".
 Status: met
 
 **DS-R103.** Removed (merged into DS-R102).
@@ -263,8 +263,8 @@ Status: met
 Proof: test "the agents the routines hand off to are installed by listings in this marketplace".
 Status: met
 
-**DS-R122.** WHEN the listing is released, THE SYSTEM SHALL carry the 1.2.0 release tag name as its ref, with 1.0.0 tagged first by DS3.
-Proof: `validate.yml` step "Check each listing's release tag" (notes the tag as not made yet on the pull request, checks it at DS3); test "the listing names its 1.2.0 release tag (DS-R122)".
+**DS-R122.** WHEN the listing is released, THE SYSTEM SHALL carry the 1.3.0 release tag name as its ref, with 1.0.0 tagged first by DS3.
+Proof: `validate.yml` step "Check each listing's release tag" (notes the tag as not made yet on the pull request, checks it at DS3); test "the listing names its 1.3.0 release tag (DS-R122, AC4-R4)".
 Status: met
 
 **DS-R123.** WHEN the README is read, THE SYSTEM SHALL describe the listing as the Squrell PA agent plus the routines skill, which hands off to the WeTrack assistant and the Executive assistant and so needs their two listings, with the access default unchanged.
@@ -312,3 +312,5 @@ two-day check of child threads. DS3 is a checklist, not a spec.
 | 2026-12-07 | DS-R102 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | memory M3 MP-R7: builtin:memory allow rule |
 | 2026-12-07 | DS-R101 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | At 1.2.0 the description also changes (memory MP-R8: at least 12 words); the test now checks the other 1.0.0 fields and a description of 12 words or more. |
 | 2026-12-07 | DS-R122 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | The ref moves to `squrell-pa-v1.2.0` (memory MP-R8); the tag is cut at release. |
+| 2026-12-08 | DS-R102 | A | Roshan (thread "Fix ask colleague routing") | AC4 | Three ask-colleague rules on `ask` (ask-colleague AC4-R1). |
+| 2026-12-08 | DS-R122 | A | Roshan (thread "Fix ask colleague routing") | AC4 | The ref moves to `squrell-pa-v1.3.0` (AC4-R4). |
