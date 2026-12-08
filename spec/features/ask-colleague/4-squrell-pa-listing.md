@@ -4,7 +4,9 @@ code: AC
 lane: claude/project-thread-1kchyw (into main; the ask-colleague lane is released and cleaned up)
 phase: AC4
 title: Squrell PA listing gets the ask-colleague tools
-status: proposed (awaiting Roshan)
+status: approved
+approved_by: Roshan
+approved_at: 2026-12-08
 design: VAM design/ask-colleague.md (section 4 built-in tools, section 7 row "New vamd, old runtime image", section 9 row AC4)
 new_routes: []
 changed_routes: []
