@@ -120,15 +120,18 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the eight tool rules from the design (DS-R102)", () => {
+  it("the assistant has exactly the eleven tool rules from the design (DS-R102, AC4-R1)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
     const key = (r: any) => r.target;
     expect([...tools.rules].sort((x: any, y: any) => key(x).localeCompare(key(y)))).toEqual([
+      { target: "builtin:ask_person", decision: "ask" },
       { target: "builtin:delegate_run", decision: "ask" },
       { target: "builtin:load_skill", decision: "allow" },
       { target: "builtin:memory", decision: "allow" },
+      { target: "builtin:request_decline", decision: "ask" },
+      { target: "builtin:request_reply", decision: "ask" },
       { target: "builtin:schedule_create", decision: "ask" },
       { target: "builtin:schedule_delete", decision: "ask" },
       { target: "builtin:schedule_get", decision: "allow" },
@@ -161,6 +164,19 @@ describe("Squrell PA 1.1.0 agent", () => {
     expect(agent().systemInstructions).toContain(
       "For a job outside your own skills, find the agent with memory (kind agents), then hand it off with delegate_run. If more than one agent fits, ask the member which one.",
     );
+  });
+
+  it("the ask-colleague tools are on ask, never allow (AC4-R2)", () => {
+    for (const t of ["builtin:ask_person", "builtin:request_reply", "builtin:request_decline"]) {
+      expect(agent().permissions.tools.rules.filter((r: any) => r.target === t)).toEqual([{ target: t, decision: "ask" }]);
+    }
+  });
+
+  it("the instructions send a tagged person's request with ask_person (AC4-R3)", () => {
+    const si: string = agent().systemInstructions;
+    expect(si).toContain("When the member tags a person, send that person the request with ask_person");
+    expect(si).toContain("request_reply");
+    expect(si).toContain("request_decline");
   });
 
   it("the instructions keep the 1.0.0 rules (DS-R126)", () => {
@@ -338,8 +354,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.2.0 release tag (DS-R122)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.2.0");
+  it("the listing names its 1.3.0 release tag (DS-R122, AC4-R4)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.3.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
