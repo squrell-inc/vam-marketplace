@@ -1,20 +1,23 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages"
 name: "squrell-pages"
-version: "1.0.1"
-description: "Make a card the member can pin, or a document or deck, as a Page: write it in the workspace in Blocks (cards) or HTML (documents and decks), then publish it with page_publish"
+version: "1.1.0"
+description: "Make a card the member can pin, an app with buttons and forms that save, or a document or deck, as a Page: write it in the workspace in Blocks (cards and apps) or HTML (documents and decks), then publish it with page_publish"
 ---
 
 # squrell-pages
 
-A Page is something the member can open again: a **card** they can pin to their dashboard, or a
-**document** or **deck**. You write its files in your workspace, then publish them with
-`page_publish`. The app draws the page and puts a **Pin** button on a card. This skill has no
-tools of its own: you use `write_file`, `edit_file`, `read_file` and `page_publish`.
+A Page is something the member can open again: a **card** they can pin to their dashboard, an
+**app** whose buttons and forms save data, or a **document** or **deck**. You write its files in
+your workspace, then publish them with `page_publish`. The app draws the page and puts a **Pin**
+button on it. This skill has no tools of its own: you use `write_file`, `edit_file`, `read_file`,
+`run` (to test an app's handler; the member approves each command) and `page_publish`.
 
 Use this skill when the member asks for a card, block, tile, widget, chart, dashboard item or
-anything "to pin", or for a document, report, write-up, note, "artifact" or deck they will open
-again. A document they asked for is a published page, never only a Markdown or text file in the
+anything "to pin"; for an app, tool, tracker, form, calculator, checklist, quiz or anything with
+buttons or input; or for a document, report, write-up, note, "artifact" or deck they will open
+again. You build all of these yourself. Do not hand a page or an app to another agent unless the
+member names that agent or another system (for example Oracle APEX). A document they asked for is a published page, never only a Markdown or text file in the
 workspace: the page opens beside the chat, a bare file does not.
 
 ## Rules
@@ -26,8 +29,10 @@ workspace: the page opens beside the chat, a bare file does not.
 - A document or a deck is one HTML file with no script; its images and fonts are files beside it.
   When the member asks for a document, report or "artifact", write it as HTML and publish it with
   `kind: "document"`, even if they say "file" or "md". Do not stop at a `.md` file.
-- A card cannot save what the member types: a form needs an app with a save handler, which this
-  skill does not make. Say so plainly and offer a card that shows the data instead.
+- A card only shows data. When the member needs to add, change, tick off or type anything, make
+  an **app**: its forms and buttons call your handler, which saves the data.
+- Never fake an app with a document: click-to-reveal HTML saves nothing. If it must remember what
+  the member does, it is an app.
 - Writing files in your workspace and publishing a page to the member change nothing outside, so
   you do not need to ask first. Still ask before any other action that changes something.
 - Fetch the data first with the tools you have, or use what the member gave you. Never invent
@@ -57,6 +62,93 @@ Write one HTML file, for example `docs/<name>/index.html`, with plain HTML and a
 no `<script>`, no outside links to fonts or images. Then, in the next step, call `page_publish`
 with that path, `kind: "document"` or `kind: "deck"`, and a `title`. The page appears in chat and
 opens beside it. Reply in one line naming the page; do not paste its text again or link the file.
+
+## Making an app
+
+An app is one folder, for example `apps/todo/`, with four parts:
+
+- `page.blocks`: the page in Blocks (guide below), with `Form` and `Button` for the actions.
+- `page.json`: the manifest. It names the page, the handler, every action and its inputs, the
+  data folder and the snapshot.
+- `handler.py`: a short Python 3 program (standard library only; `sqlite3` is there). It runs
+  once per button press, in the app folder, with **no internet**. It reads one JSON object on
+  stdin: `{"v": 1, "action": "add", "input": {...}, "callId": "...", "now": "<ISO time>"}`. It
+  prints one JSON object on stdout: `{"ok": true, "result": {"message": "Added"}, "state": {...}}`
+  or `{"ok": false, "error": {"code": "...", "message": "..."}}`, and exits 0. `state` is the whole
+  page data; it becomes the snapshot. Keep the data in a SQLite file in the data folder.
+- `data/`: the data folder, kept between presses. `data/snapshot.json` holds the page data the
+  page shows when it opens (the snapshot must be inside the data folder).
+
+Steps:
+
+1. Write `page.json`, `handler.py`, `page.blocks` and a starting `data/snapshot.json` (for example
+   an empty list and zero counts), using the example below.
+2. Test the handler with `run`, for example
+   `cd apps/todo && echo '{"v":1,"action":"add","input":{"title":"Test"},"callId":"t1","now":"2026-01-01T00:00:00Z"}' | python3 handler.py`.
+   Check that it prints `"ok": true` and the state you expect. Fix and run again until it does.
+   Then remove the test data (`rm -f apps/todo/data/app.db`) and rewrite the starting snapshot.
+3. In your **next** step, call `page_publish` with `path: "apps/<name>/page.json"`, `kind: "app"`
+   and a `title`. Fix any `manifest_invalid` or `page_refused` reply and publish again (three tries
+   at most).
+4. Reply in one line: the app is ready to open and use, and they can press **Pin** to keep it.
+
+Only the member who owns the app can press its buttons. Every action the page uses must be in
+`page.json` `actions`, with each field it sends as an input of the right type (`string`, `number`,
+`integer`, `boolean`, `date`).
+
+### Example: to-do app
+
+`apps/todo/page.json`
+```json
+{
+  "v": 1,
+  "format": "blocks/1",
+  "page": "page.blocks",
+  "handler": { "command": ["python3", "handler.py"], "timeoutSecs": 10 },
+  "actions": {
+    "add": { "input": { "title": { "type": "string", "required": true, "maxLength": 200 } } },
+    "done": { "input": { "id": { "type": "integer", "required": true } } }
+  },
+  "snapshot": "data/snapshot.json",
+  "dataFolder": "data"
+}
+```
+
+`apps/todo/handler.py`
+```python
+import json, os, sqlite3, sys
+
+req = json.load(sys.stdin)
+action, inp = req.get("action"), req.get("input") or {}
+os.makedirs("data", exist_ok=True)
+db = sqlite3.connect("data/app.db")
+db.execute("create table if not exists todos (id integer primary key, title text not null, done integer not null default 0)")
+if action == "add":
+    db.execute("insert into todos (title) values (?)", (inp["title"],))
+elif action == "done":
+    db.execute("update todos set done = 1 where id = ?", (inp["id"],))
+else:
+    print(json.dumps({"ok": False, "error": {"code": "unknown_action", "message": str(action)}}))
+    sys.exit(0)
+db.commit()
+rows = [{"id": i, "title": t, "status": "done" if d else "open"}
+        for i, t, d in db.execute("select id, title, done from todos order by id")]
+state = {"todos": rows, "open_count": sum(r["status"] == "open" for r in rows)}
+print(json.dumps({"ok": True, "result": {"message": "Saved"}, "state": state}))
+```
+
+`apps/todo/page.blocks`
+```
+root = Page("To-do", [stats, add, list])
+stats = Stat("Open", number(data.open_count))
+add = Form("add", [Input("title", "New to-do", required: true, maxLength: 200)], submit: "Add")
+list = Table(data.todos, [
+  Col("To-do", item.title),
+  Col("Status", Badge(item.status, tone: {open: "warning", done: "success"})),
+], actions: [Button("Done", "done", values: {id: item.id}, when: item.status == "open")], empty: "Nothing to do")
+```
+
+`apps/todo/data/snapshot.json`: `{"todos": [], "open_count": 0}`
 
 ## Blocks guide (format blocks/1): how to write a card or app page
 
