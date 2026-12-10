@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages"
 name: "squrell-pages"
-version: "1.0.0"
+version: "1.0.1"
 description: "Make a card the member can pin, or a document or deck, as a Page: write it in the workspace in Blocks (cards) or HTML (documents and decks), then publish it with page_publish"
 ---
 
@@ -13,7 +13,9 @@ A Page is something the member can open again: a **card** they can pin to their 
 tools of its own: you use `write_file`, `edit_file`, `read_file` and `page_publish`.
 
 Use this skill when the member asks for a card, block, tile, widget, chart, dashboard item or
-anything "to pin", or for a document or deck they will open again.
+anything "to pin", or for a document, report, write-up, note, "artifact" or deck they will open
+again. A document they asked for is a published page, never only a Markdown or text file in the
+workspace: the page opens beside the chat, a bare file does not.
 
 ## Rules
 
@@ -22,6 +24,10 @@ anything "to pin", or for a document or deck they will open again.
 - A card is written in **Blocks** (format `blocks/1`, the guide below). Never write HTML, CSS or
   script for a card.
 - A document or a deck is one HTML file with no script; its images and fonts are files beside it.
+  When the member asks for a document, report or "artifact", write it as HTML and publish it with
+  `kind: "document"`, even if they say "file" or "md". Do not stop at a `.md` file.
+- A card cannot save what the member types: a form needs an app with a save handler, which this
+  skill does not make. Say so plainly and offer a card that shows the data instead.
 - Writing files in your workspace and publishing a page to the member change nothing outside, so
   you do not need to ask first. Still ask before any other action that changes something.
 - Fetch the data first with the tools you have, or use what the member gave you. Never invent
@@ -49,7 +55,8 @@ rewrite `snapshot.json`, and publish the same path.
 
 Write one HTML file, for example `docs/<name>/index.html`, with plain HTML and a `<style>` block,
 no `<script>`, no outside links to fonts or images. Then, in the next step, call `page_publish`
-with that path, `kind: "document"` or `kind: "deck"`, and a `title`.
+with that path, `kind: "document"` or `kind: "deck"`, and a `title`. The page appears in chat and
+opens beside it. Reply in one line naming the page; do not paste its text again or link the file.
 
 ## Blocks guide (format blocks/1): how to write a card or app page
 

@@ -5,7 +5,7 @@
   "version": {
     "major": 1,
     "minor": 0,
-    "patch": 0
+    "patch": 1
   },
   "description": "Make a card the member can pin, or a document or deck, as a Page: write it in the workspace in Blocks (cards) or HTML (documents and decks), then publish it with page_publish.",
   "tools": []
