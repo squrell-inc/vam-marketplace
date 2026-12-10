@@ -195,18 +195,22 @@
     {
       "id": "squrell-pa",
       "displayName": "Squrell PA",
-      "description": "A personal assistant every member of the organisation may use. It answers briefly, asks before it acts, and can run a daily start and a Monday brief.",
+      "description": "A personal assistant every member of the organisation may use. It answers briefly, asks before it acts, can run a daily start and a Monday brief, and makes cards you can pin.",
       "artifacts": [
         {
           "kind": "skill",
           "path": "listings/squrell-pa/skills/squrell-routines"
         },
         {
+          "kind": "skill",
+          "path": "listings/squrell-pa/skills/squrell-pages"
+        },
+        {
           "kind": "agent",
           "path": "listings/squrell-pa/agents/pa"
         }
       ],
-      "ref": "squrell-pa-v1.3.0",
+      "ref": "squrell-pa-v1.4.0",
       "requiresNode": ">=0.1.0",
       "access": {
         "default": {
