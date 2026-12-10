@@ -7,7 +7,7 @@ title: Squrell PA 1.4.0 makes pinnable Blocks cards
 status: approved
 approved_by: Roshan
 approved_at: 2026-12-10
-approval_note: Roshan chose "Both" (PA listing update now, harness pages lane later) in thread "Find why Squrell PA writes React instead of pages", 2026-12-10.
+approval_note: PP-R7/R8 on Roshan's "Fix both" (2026-12-10). Roshan chose "Both" (PA listing update now, harness pages lane later) in thread "Find why Squrell PA writes React instead of pages", 2026-12-10.
 design: VAM design/page-protocol.md (Blocks for cards, HTML for documents and decks), design/pages-artifacts-dashboard.md (page_publish, Pin, refresh)
 new_routes: []
 changed_routes: []
@@ -67,6 +67,19 @@ Proof: test "the listing names its 1.4.0 release tag (DS-R122, AC4-R4, PP-R5)".
 THE SYSTEM SHALL publish a Blocks card that shows in chat with a Pin button, with no component code.
 Proof: manual check on an rc.6 node, recorded on the PR.
 
+**PP-R7.** (1.4.1) WHEN the member asks for a document, report, write-up or "artifact", THE SYSTEM
+SHALL tell the assistant to publish it as a `document` page and not stop at a `.md` file, and to say
+plainly that a card cannot save input.
+Proof: tests "a document, report or artifact ask is published as a page, not left as a .md file (PP-R7)"
+and "the skill says a card cannot save input and offers a showing card (PP-R7)".
+Seen on rc.6 with 1.4.0: "draft an artifacts file" gave a `.md` link that opened the app in a new tab
+(the app side is fixed in Squrell-App PR 97).
+
+**PP-R8.** (1.4.1) WHEN the listing is released, THE SYSTEM SHALL ship `squrell-pages` 1.0.1,
+reference it from the agent, and name the tag `squrell-pa-v1.4.1`.
+Proof: tests "the listing names its 1.4.1 release tag (...PP-R8)" and "the pages skill is instructions
+only and ships with the listing (PP-R2, PP-R8)".
+
 ## Spec changes
 
 | requirement | class | change |
@@ -74,4 +87,5 @@ Proof: manual check on an rc.6 node, recorded on the PR.
 | DS-R102 / AC4-R1 | A | eleven rules become fifteen (PP-R1) |
 | DS-R104 | A | the agent also references `squrell-pages` 1.0.0 (PP-R2) |
 | DS-R120 | A | the listing ships a second skill (PP-R2) |
-| DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5) |
+| DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5), then `squrell-pa-v1.4.1` (PP-R8) |
+| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8) |
