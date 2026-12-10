@@ -4,9 +4,9 @@
   },
   "version": {
     "major": 1,
-    "minor": 0,
-    "patch": 1
+    "minor": 1,
+    "patch": 0
   },
-  "description": "Make a card the member can pin, or a document or deck, as a Page: write it in the workspace in Blocks (cards) or HTML (documents and decks), then publish it with page_publish.",
+  "description": "Make a card the member can pin, an app with buttons and forms that save, or a document or deck, as a Page: write it in the workspace in Blocks or HTML, test an app's handler, then publish it with page_publish.",
   "tools": []
 }
