@@ -16,6 +16,8 @@ const AGENT = "listings/squrell-pa/agents/pa";
 const SKILL = "listings/squrell-pa/skills/squrell-routines";
 const PA_URN = "urn:vam:agent:hub.squrell.cloud/squrell/pa";
 const SKILL_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines";
+const PAGES = "listings/squrell-pa/skills/squrell-pages";
+const PAGES_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages";
 const WETRACK = "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant";
 const EXEC = "urn:vam:agent:hub.squrell.cloud/squrell/executive-assistant";
 const READ_ONLY_TRACKER = "Read only: do not create, change, comment on, move or delete anything.";
@@ -120,7 +122,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the eleven tool rules from the design (DS-R102, AC4-R1)", () => {
+  it("the assistant has exactly the fifteen tool rules (DS-R102, AC4-R1, PP-R1)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
@@ -128,8 +130,11 @@ describe("Squrell PA 1.1.0 agent", () => {
     expect([...tools.rules].sort((x: any, y: any) => key(x).localeCompare(key(y)))).toEqual([
       { target: "builtin:ask_person", decision: "ask" },
       { target: "builtin:delegate_run", decision: "ask" },
+      { target: "builtin:edit_file", decision: "allow" },
       { target: "builtin:load_skill", decision: "allow" },
       { target: "builtin:memory", decision: "allow" },
+      { target: "builtin:page_publish", decision: "allow" },
+      { target: "builtin:read_file", decision: "allow" },
       { target: "builtin:request_decline", decision: "ask" },
       { target: "builtin:request_reply", decision: "ask" },
       { target: "builtin:schedule_create", decision: "ask" },
@@ -137,12 +142,14 @@ describe("Squrell PA 1.1.0 agent", () => {
       { target: "builtin:schedule_get", decision: "allow" },
       { target: "builtin:schedule_list", decision: "allow" },
       { target: "builtin:schedule_update", decision: "ask" },
+      { target: "builtin:write_file", decision: "allow" },
     ]);
   });
 
-  it("the assistant references only the routines skill at 1.0.0 (DS-R104)", () => {
+  it("the assistant references the routines and pages skills at 1.0.0 (DS-R104, PP-R2)", () => {
     expect(agent().skillRefs).toEqual([
       { resourceId: { urn: SKILL_URN }, version: { major: 1, minor: 0, patch: 0 } },
+      { resourceId: { urn: PAGES_URN }, version: { major: 1, minor: 0, patch: 0 } },
     ]);
   });
 
@@ -338,6 +345,7 @@ describe("listing and release", () => {
     expect(l.access).toEqual({ default: { visibility: "org", mode: "everyone" } });
     expect(l.artifacts).toEqual([
       { kind: "skill", path: SKILL },
+      { kind: "skill", path: PAGES },
       { kind: "agent", path: AGENT },
     ]);
   });
@@ -354,8 +362,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.3.0 release tag (DS-R122, AC4-R4)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.3.0");
+  it("the listing names its 1.4.0 release tag (DS-R122, AC4-R4, PP-R5)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.4.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
