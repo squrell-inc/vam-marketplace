@@ -3,11 +3,11 @@ feature: pages
 code: PP
 lane: claude/project-thread-v7et9u (into main; the Pages lanes are released and cleaned up)
 phase: PP1
-title: Squrell PA 1.4.0 makes pinnable Blocks cards
+title: Squrell PA makes pinnable Blocks cards and apps (1.4.0 to 1.5.0)
 status: approved
 approved_by: Roshan
 approved_at: 2026-12-10
-approval_note: PP-R7/R8 on Roshan's "Fix both" (2026-12-10). Roshan chose "Both" (PA listing update now, harness pages lane later) in thread "Find why Squrell PA writes React instead of pages", 2026-12-10.
+approval_note: PP-R9 to R12 on Roshan's "Apps, run on ask" (2026-12-10). PP-R7/R8 on Roshan's "Fix both" (2026-12-10). Roshan chose "Both" (PA listing update now, harness pages lane later) in thread "Find why Squrell PA writes React instead of pages", 2026-12-10.
 design: VAM design/page-protocol.md (Blocks for cards, HTML for documents and decks), design/pages-artifacts-dashboard.md (page_publish, Pin, refresh)
 new_routes: []
 changed_routes: []
@@ -32,7 +32,7 @@ instructions-only `squrell-pages` skill that carries the Blocks guide from VAM
 - Any VAM or Squrell App code. page_publish, the Blocks compiler, Pin and refresh shipped in rc.6.
 - A pages skill for every agent: that is the harness pages lane (feat/harness-pages). When it
   ships, the PA's own copy of the skill is removed in a later listing release.
-- `app` pages (handlers, actions), `delete_file` and `run`.
+- `delete_file`. (`app` pages and `run` were added in 1.5.0, PP-R9 to PP-R12.)
 - Gating by node version: `requiresNode` ignores pre-release suffixes, so `>=0.1.0` stays; the org
   updates to 1.4.0 only after every node runs the rc.6 vamd and guest image.
 
@@ -80,6 +80,32 @@ reference it from the agent, and name the tag `squrell-pa-v1.4.1`.
 Proof: tests "the listing names its 1.4.1 release tag (...PP-R8)" and "the pages skill is instructions
 only and ships with the listing (PP-R2, PP-R8)".
 
+**PP-R9.** (1.5.0) WHEN the agent is read, THE SYSTEM SHALL hold `builtin:run` on `ask`, so every
+command the PA runs to test a handler waits for the member's approval.
+Proof: tests "the assistant has exactly the sixteen tool rules (...PP-R9)" and "the file tools and
+page_publish are allowed, run asks, and nothing deletes (PP-R1, PP-R9)".
+
+**PP-R10.** (1.5.0) WHEN the member asks for an app, tool, tracker or form, THE SYSTEM SHALL tell the
+assistant to build it with `squrell-pages` and not hand it to another agent unless the member names
+that agent or another system, and that input needs an app, never a card or a document.
+Proof: tests "an app ask is built by the PA, not handed off, unless the member names the agent
+(PP-R10)" and "input goes to an app, never a card or a fake document (PP-R10)".
+Seen on rc.6 with 1.4.1: "write an app" was delegated to the Oracle APEX agent; then a document with
+click-to-reveal sections was made instead of an app.
+
+**PP-R11.** (1.5.0) WHEN the skill is loaded, THE SYSTEM SHALL give the app folder (`page.blocks`,
+`page.json`, `handler.py`, data folder with the snapshot inside), the handler stdin/stdout contract,
+a test with `run`, and publish with `kind: "app"` and `path` naming `page.json`, with a to-do example
+whose manifest follows VAM `app_manifest::validate` and whose actions are all declared.
+Proof: tests "the skill gives the app folder, handler contract, test with run and publish steps
+(PP-R11)" and "the to-do example manifest follows the page.json rules (PP-R11)". The example's
+`page.blocks` passed VAM `vam_spec::blocks::check` (kind app) at main 6f0de04; the handler ran.
+
+**PP-R12.** (1.5.0) WHEN the listing is released, THE SYSTEM SHALL ship `squrell-pages` 1.1.0,
+reference it from the agent, and name the tag `squrell-pa-v1.5.0`.
+Proof: tests "the listing names its 1.5.0 release tag (...PP-R12)" and "the pages skill is
+instructions only and ships with the listing (PP-R2, PP-R12)".
+
 ## Spec changes
 
 | requirement | class | change |
@@ -87,5 +113,7 @@ only and ships with the listing (PP-R2, PP-R8)".
 | DS-R102 / AC4-R1 | A | eleven rules become fifteen (PP-R1) |
 | DS-R104 | A | the agent also references `squrell-pages` 1.0.0 (PP-R2) |
 | DS-R120 | A | the listing ships a second skill (PP-R2) |
-| DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5), then `squrell-pa-v1.4.1` (PP-R8) |
-| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8) |
+| DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5), `squrell-pa-v1.4.1` (PP-R8), then `squrell-pa-v1.5.0` (PP-R12) |
+| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8), then 1.1.0 in 1.5.0 (PP-R12) |
+| PP-R1 | B | `run` added on `ask` (PP-R9); Roshan chose "Apps, run on ask" (2026-12-10) |
+| PP-R7 | A | "a card cannot save input" becomes "make an app" (PP-R10) |

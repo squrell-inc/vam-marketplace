@@ -15,31 +15,30 @@ const md = () => read(`${PAGES}/SKILLS.md`);
 const prose = () => md().replace(/\s+/g, " ");
 
 describe("Squrell PA pages", () => {
-  test("the file tools and page_publish are allowed, and nothing deletes or runs (PP-R1)", () => {
+  test("the file tools and page_publish are allowed, run asks, and nothing deletes (PP-R1, PP-R9)", () => {
     const rules = agent().permissions.tools.rules;
     for (const t of ["builtin:read_file", "builtin:write_file", "builtin:edit_file", "builtin:page_publish"]) {
       expect(rules.filter((r: any) => r.target === t)).toEqual([{ target: t, decision: "allow" }]);
     }
-    for (const t of ["builtin:delete_file", "builtin:run"]) {
-      expect(rules.find((r: any) => r.target === t)).toBeUndefined();
-    }
+    expect(rules.find((r: any) => r.target === "builtin:delete_file")).toBeUndefined();
+    expect(rules.filter((r: any) => r.target === "builtin:run")).toEqual([{ target: "builtin:run", decision: "ask" }]);
     expect(agent().permissions.tools.default).toBe("deny");
   });
 
-  test("the pages skill is instructions only and ships with the listing (PP-R2, PP-R8)", () => {
+  test("the pages skill is instructions only and ships with the listing (PP-R2, PP-R12)", () => {
     const m = json(`${PAGES}/manifest.json`);
     expect(m.resourceId).toEqual({ urn: PAGES_URN });
-    expect(m.version).toEqual({ major: 1, minor: 0, patch: 1 });
+    expect(m.version).toEqual({ major: 1, minor: 1, patch: 0 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
     expect(md()).toContain(`id: "${PAGES_URN}"`);
     expect(md()).toContain('name: "squrell-pages"');
-    expect(md()).toContain('version: "1.0.1"');
+    expect(md()).toContain('version: "1.1.0"');
   });
 
   test("the instructions send card asks to the pages skill and rule out component code (PP-R3)", () => {
     const si: string = agent().systemInstructions;
-    expect(si).toContain("load the squrell-pages skill first and publish a page with page_publish");
+    expect(si).toContain("load the squrell-pages skill first, build it yourself and publish it with page_publish");
     expect(si).toContain("never answer with React or HTML code");
   });
 
@@ -76,7 +75,46 @@ describe("Squrell PA pages", () => {
     ]) expect(s).toContain(w);
   });
 
-  test("the skill says a card cannot save input and offers a showing card (PP-R7)", () => {
-    expect(prose()).toContain("A card cannot save what the member types");
+  test("an app ask is built by the PA, not handed off, unless the member names the agent (PP-R10)", () => {
+    const si: string = agent().systemInstructions;
+    expect(si).toContain("an app, tool, tracker or form");
+    expect(si).toContain("Pages and apps are your own job: hand one to another agent only when the member names that agent or another system.");
+    expect(si).toContain("For a job outside your own skills, find the agent with memory (kind agents), then hand it off with delegate_run.");
+    expect(prose()).toContain("You build all of these yourself. Do not hand a page or an app to another agent unless the member names that agent or another system");
+  });
+
+  test("input goes to an app, never a card or a fake document (PP-R10)", () => {
+    const s = prose();
+    expect(s).toContain("A card only shows data.");
+    expect(s).toContain("make an **app**");
+    expect(s).toContain("Never fake an app with a document");
+  });
+
+  test("the skill gives the app folder, handler contract, test with run and publish steps (PP-R11)", () => {
+    const s = prose();
+    for (const w of [
+      "`page.json`", "`handler.py`", "**no internet**",
+      '{"ok": true, "result": {"message": "Added"}, "state": {...}}',
+      "the snapshot must be inside the data folder",
+      "Test the handler with `run`",
+      'path: "apps/<name>/page.json"', 'kind: "app"', "manifest_invalid",
+    ]) expect(s).toContain(w);
+  });
+
+  test("the to-do example manifest follows the page.json rules (PP-R11)", () => {
+    const m = md().match(/`apps\/todo\/page\.json`\n```json\n([\s\S]*?)```/);
+    expect(m).not.toBeNull();
+    const pj = JSON.parse(m![1]);
+    expect(pj.v).toBe(1);
+    expect(pj.format).toBe("blocks/1");
+    expect(pj.page).toBe("page.blocks");
+    expect(pj.handler.command).toEqual(["python3", "handler.py"]);
+    expect(Object.keys(pj.actions).sort()).toEqual(["add", "done"]);
+    for (const name of Object.keys(pj.actions)) expect(name).toMatch(/^[a-z][a-z0-9_]{0,39}$/);
+    expect(pj.snapshot.startsWith(`${pj.dataFolder}/`)).toBe(true);
+    const blocks = md().match(/`apps\/todo\/page\.blocks`\n```\n([\s\S]*?)```/)![1];
+    for (const used of blocks.matchAll(/(?:Form|Button)\([^)]*?"([a-z_]+)"/g)) {
+      expect(Object.keys(pj.actions)).toContain(used[1]);
+    }
   });
 });
