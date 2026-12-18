@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/csod-learning"
 name: "csod-learning"
-version: "1.0.3"
+version: "1.0.4"
 description: "Search catalog and transcripts, manage assignments and learning objects in Cornerstone Learning; member must be signed into VAM; writes ask first"
 ---
 
@@ -9,7 +9,7 @@ description: "Search catalog and transcripts, manage assignments and learning ob
 
 Work with Cornerstone Learning through the **org** Cornerstone connection.
 
-**Auth:** The member must already be signed into VAM (Log In or SSO Login). Tools never ask for Cornerstone client id/secret; the host injects `vamsec_cornerstone_csod` and the admin-configured token. The portal host comes from Enable (written to `.vam/connector.json` as `hosts.csod`); skills never hardcode a corp URL. API calls use the org service account; audit the VAM member who ran the tool.
+**Auth:** Member must be signed into VAM (Log In or SSO). Tools use `vamsec_cornerstone_csod` and the portal host from Enable (`.vam/connector.json` → `hosts.csod`). Scopes live in the connector file. Edge client secret and client_credentials need VAM next; do not use CSOD Connect.
 
 ## When to use each tool
 
