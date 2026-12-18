@@ -1,0 +1,25 @@
+{
+  "urn": "urn:vam:connector:hub.squrell.cloud/squrell/cloudflare",
+  "version": "1.0.0",
+  "displayName": "Cloudflare",
+  "publisher": "Cloudflare (hosted MCP server)",
+  "description": "Look up and change the member's own Cloudflare account (DNS, Workers, R2, Zero Trust and the rest of the Cloudflare API) through Cloudflare's hosted MCP server. The member picks the permissions on Cloudflare's consent page. Searching the API and the docs runs freely; every call to the Cloudflare API waits for the member's approval.",
+  "icon": "cloudflare",
+  "provider": {
+    "kind": "oauth2",
+    "profile": "discover",
+    "clientSecret": "none",
+    "scopes": [],
+    "orgConsent": "none"
+  },
+  "connection": { "holder": "user", "multiAccount": false, "label": "Cloudflare account" },
+  "mcp": {
+    "url": "https://mcp.cloudflare.com/mcp",
+    "tools": [
+      { "remote": "search", "sideEffect": "READ_ONLY" },
+      { "remote": "docs", "sideEffect": "READ_ONLY" },
+      { "remote": "whoami", "sideEffect": "READ_ONLY" },
+      { "remote": "execute", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" }
+    ]
+  }
+}

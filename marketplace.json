@@ -193,6 +193,32 @@
       "requiresNode": ">=0.1.0"
     },
     {
+      "id": "cloudflare",
+      "displayName": "Cloudflare",
+      "description": "Look up and change the member's own Cloudflare account, such as DNS records, Workers and R2, through Cloudflare's hosted MCP server. Every call to the Cloudflare API waits for the member's approval.",
+      "connector": "urn:vam:connector:hub.squrell.cloud/squrell/cloudflare",
+      "artifacts": [
+        {
+          "kind": "connector",
+          "path": "listings/cloudflare/connectors/cloudflare"
+        },
+        {
+          "kind": "skill",
+          "path": "listings/cloudflare/skills/cloudflare-workspace"
+        },
+        {
+          "kind": "playbook",
+          "path": "listings/cloudflare/playbooks/dns-change"
+        },
+        {
+          "kind": "agent",
+          "path": "listings/cloudflare/agents/cloudflare-assistant"
+        }
+      ],
+      "ref": "cloudflare-v1.0.0",
+      "requiresNode": ">=0.1.0"
+    },
+    {
       "id": "squrell-pa",
       "displayName": "Squrell PA",
       "description": "A personal assistant every member of the organisation may use. It answers briefly, asks before it acts, can run a daily start and a Monday brief, and makes cards you can pin.",
