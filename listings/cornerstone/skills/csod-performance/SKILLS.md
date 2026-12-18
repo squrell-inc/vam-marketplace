@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/csod-performance"
 name: "csod-performance"
-version: "1.0.3"
+version: "1.0.4"
 description: "Read performance reviews and manage goals in Cornerstone; member must be signed into VAM; writes ask first"
 ---
 
@@ -9,7 +9,7 @@ description: "Read performance reviews and manage goals in Cornerstone; member m
 
 Work with Cornerstone Performance through the **org** Cornerstone connection.
 
-**Auth:** Member must be signed into VAM (Log In or SSO). Tools use the org Cornerstone token; never Cornerstone passwords. Portal host comes from Enable (`.vam/connector.json` → `hosts.csod`), never hardcoded.
+**Auth:** Member must be signed into VAM (Log In or SSO). Tools use `vamsec_cornerstone_csod` and the portal host from Enable (`.vam/connector.json` → `hosts.csod`). Scopes live in the connector file. Edge client secret and client_credentials need VAM next; do not use CSOD Connect.
 
 ## When to use each tool
 

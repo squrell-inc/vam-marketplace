@@ -105,7 +105,7 @@
     {
       "id": "cornerstone",
       "displayName": "Cornerstone OnDemand",
-      "description": "Work with Cornerstone Learning, Core/HR, Performance and Recruiting through Cornerstone REST APIs. At Enable the admin enters the company portal label (for example acme for acme.csod.com) and the Edge API client id. Members must be signed into VAM. Writes wait for the member's approval.",
+      "description": "Work with Cornerstone Learning, Core/HR, Performance and Recruiting through Cornerstone REST APIs. At Enable the admin enters the company portal label (for example acme for acme.csod.com) and the Edge API client id. Scopes are fixed in the connector file. Client secret and client_credentials need a VAM built-in next. Members sign into VAM only. Writes wait for the member's approval.",
       "connector": "urn:vam:connector:hub.squrell.cloud/squrell/cornerstone",
       "artifacts": [
         {
@@ -137,7 +137,7 @@
           "path": "listings/cornerstone/agents/cornerstone-assistant"
         }
       ],
-      "ref": "cornerstone-v1.0.3",
+      "ref": "cornerstone-v1.0.4",
       "requiresNode": ">=0.1.0"
     },
     {
@@ -190,6 +190,32 @@
         }
       ],
       "ref": "monday-v1.0.2",
+      "requiresNode": ">=0.1.0"
+    },
+    {
+      "id": "cloudflare",
+      "displayName": "Cloudflare",
+      "description": "Look up and change the member's own Cloudflare account, such as DNS records, Workers and R2, through Cloudflare's hosted MCP server. Every call to the Cloudflare API waits for the member's approval.",
+      "connector": "urn:vam:connector:hub.squrell.cloud/squrell/cloudflare",
+      "artifacts": [
+        {
+          "kind": "connector",
+          "path": "listings/cloudflare/connectors/cloudflare"
+        },
+        {
+          "kind": "skill",
+          "path": "listings/cloudflare/skills/cloudflare-workspace"
+        },
+        {
+          "kind": "playbook",
+          "path": "listings/cloudflare/playbooks/dns-change"
+        },
+        {
+          "kind": "agent",
+          "path": "listings/cloudflare/agents/cloudflare-assistant"
+        }
+      ],
+      "ref": "cloudflare-v1.0.0",
       "requiresNode": ">=0.1.0"
     },
     {

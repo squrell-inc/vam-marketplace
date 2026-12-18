@@ -19,13 +19,17 @@ describe("cornerstone marketplace connector (HTTP / REST)", () => {
 
   test("oauth + org client (REST marketplace shape, not MCP discover)", () => {
     expect(conn.urn).toBe("urn:vam:connector:hub.squrell.cloud/squrell/cornerstone");
-    expect(conn.version).toBe("1.0.3");
+    expect(conn.version).toBe("1.0.4");
     expect(conn.provider.kind).toBe("oauth2");
     expect(conn.provider.profile).toBe("oauth");
     expect(conn.provider.client).toBe("org");
+    // Marketplace oauth cannot store org_vault yet; secret + client_credentials are VAM follow-up.
     expect(conn.provider.clientSecret).toBe("none");
     expect(conn.provider.orgConsent).toBe("none");
     expect(conn.mcp).toBeUndefined();
+    expect(conn.provider.scopes.length).toBeGreaterThan(0);
+    expect(conn.provider.scopes).toContain("training:read");
+    expect(conn.provider.scopes).toContain("employee:read");
   });
 
   test("tenant block so Enable shows company address", () => {
