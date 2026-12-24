@@ -102,7 +102,8 @@ Proof: tests "the skill gives the app folder, handler contract, test with run an
 `page.blocks` passed VAM `vam_spec::blocks::check` (kind app) at main 6f0de04; the handler ran.
 
 **PP-R12.** (1.5.0) WHEN the listing is released, THE SYSTEM SHALL ship `squrell-pages` 1.1.0,
-reference it from the agent, and name the tag `squrell-pa-v1.5.0`.
+reference it from the agent, and name the tag `squrell-pa-v1.5.0`. (Since 1.6.0: 1.2.0 and
+`squrell-pa-v1.6.0`, VAM UA-R17.)
 Proof: tests "the listing names its 1.6.0 release tag (...PP-R12)" and "the pages skill is
 instructions only and ships with the listing (PP-R2, PP-R12)".
 
