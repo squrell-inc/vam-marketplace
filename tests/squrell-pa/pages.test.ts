@@ -28,12 +28,12 @@ describe("Squrell PA pages", () => {
   test("the pages skill is instructions only and ships with the listing (PP-R2, PP-R12)", () => {
     const m = json(`${PAGES}/manifest.json`);
     expect(m.resourceId).toEqual({ urn: PAGES_URN });
-    expect(m.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 2, patch: 0 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
     expect(md()).toContain(`id: "${PAGES_URN}"`);
     expect(md()).toContain('name: "squrell-pages"');
-    expect(md()).toContain('version: "1.1.0"');
+    expect(md()).toContain('version: "1.2.0"');
   });
 
   test("the instructions send card asks to the pages skill and rule out component code (PP-R3)", () => {
@@ -126,5 +126,20 @@ describe("Squrell PA pages", () => {
     for (const used of blocks.matchAll(/(?:Form|Button)\([^)]*?"([a-z_]+)"/g)) {
       expect(Object.keys(pj.actions)).toContain(used[1]);
     }
+  });
+
+  test("every example button says what it does and if an agent asks first (UA-R17)", () => {
+    const m = md().match(/`apps\/todo\/page\.json`\n```json\n([\s\S]*?)```/);
+    for (const a of Object.values<any>(JSON.parse(m![1]).actions)) {
+      expect(a.description.length).toBeGreaterThan(0);
+      expect(a.askFirst).toBe(false);
+    }
+    const s = prose();
+    expect(s).toContain("Every entry in `actions` needs a one-sentence `description` and `askFirst`");
+    expect(s).toContain("Set `true` when the press deletes, sends, pays, approves, can't be undone or reaches other people");
+    expect(s).toContain('when the page asks "Are you sure?"');
+    // Older nodes refuse a list of rows, so it is not taught until they are updated.
+    expect(md()).not.toContain('"list"');
+    expect(s).not.toContain("`list`");
   });
 });
