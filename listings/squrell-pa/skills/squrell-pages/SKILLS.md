@@ -92,6 +92,9 @@ Steps:
    at most).
 4. Reply in one line: the app is ready to open and use, and they can press **Pin** to keep it.
 
+If you have `use_app` and a button of an app here does what the member asks, press it with that
+tool: read the app first, and never change the app's data by running its handler or editing its files.
+
 Only the member who owns the app can press its buttons. Every action the page uses must be in
 `page.json` `actions`, with each field it sends as an input of the right type (`string`, `number`,
 `integer`, `boolean`, `date`).

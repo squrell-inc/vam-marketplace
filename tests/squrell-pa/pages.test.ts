@@ -118,6 +118,14 @@ describe("Squrell PA pages", () => {
     }
   });
 
+  test("the skill presses a button with use_app only where the tool is there (UA-R40)", () => {
+    const said = prose().match(/[^.]*`use_app`[^.]*\./g) ?? [];
+    expect(said).toHaveLength(1);
+    expect(said[0].trim()).toStartWith("If you have `use_app`");
+    expect(said[0]).toContain("read the app first");
+    expect(said[0]).toContain("never change the app's data by running its handler or editing its files");
+  });
+
   test("every example button says what it does and if an agent asks first (UA-R17)", () => {
     const m = md().match(/`apps\/todo\/page\.json`\n```json\n([\s\S]*?)```/);
     for (const a of Object.values<any>(JSON.parse(m![1]).actions)) {
