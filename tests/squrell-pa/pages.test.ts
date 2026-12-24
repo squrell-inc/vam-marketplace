@@ -90,15 +90,25 @@ describe("Squrell PA pages", () => {
     expect(s).toContain("Never fake an app with a document");
   });
 
-  test("the skill gives the app folder, handler contract, test with run and publish steps (PP-R11)", () => {
+  test("the skill gives the app folder, handler contract, test with try_app and publish steps (PP-R11)", () => {
     const s = prose();
     for (const w of [
       "`page.json`", "`handler.py`", "**no internet**",
       '{"ok": true, "result": {"message": "Added"}, "state": {...}}',
       "the snapshot must be inside the data folder",
-      "Test the handler with `run`",
+      "Test on a copy with `try_app`", "press every button",
       'path: "apps/<name>/page.json"', 'kind: "app"', "manifest_invalid",
     ]) expect(s).toContain(w);
+  });
+
+  test("the skill deletes no data and tests no app with run (UA-R58)", () => {
+    expect(md()).not.toContain("rm -");
+    expect(md()).not.toContain("remove the test data");
+    expect(prose()).not.toContain("with `run`");
+    const rules: any[] = agent().permissions.tools.rules;
+    expect(rules.filter((r) => r.target === "builtin:try_app")).toEqual([
+      { target: "builtin:try_app", decision: "allow" },
+    ]);
   });
 
   test("the to-do example manifest follows the page.json rules (PP-R11)", () => {

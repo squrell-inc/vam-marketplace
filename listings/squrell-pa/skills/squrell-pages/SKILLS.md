@@ -11,7 +11,7 @@ A Page is something the member can open again: a **card** they can pin to their 
 **app** whose buttons and forms save data, or a **document** or **deck**. You write its files in
 your workspace, then publish them with `page_publish`. The app draws the page and puts a **Pin**
 button on it. This skill has no tools of its own: you use `write_file`, `edit_file`, `read_file`,
-`run` (to test an app's handler; the member approves each command) and `page_publish`.
+`try_app` (to test an app on a throwaway copy) and `page_publish`.
 
 Use this skill when the member asks for a card, block, tile, widget, chart, dashboard item or
 anything "to pin"; for an app, tool, tracker, form, calculator, checklist, quiz or anything with
@@ -83,10 +83,9 @@ Steps:
 
 1. Write `page.json`, `handler.py`, `page.blocks` and a starting `data/snapshot.json` (for example
    an empty list and zero counts), using the example below.
-2. Test the handler with `run`, for example
-   `cd apps/todo && echo '{"v":1,"action":"add","input":{"title":"Test"},"callId":"t1","now":"2026-01-01T00:00:00Z"}' | python3 handler.py`.
-   Check that it prints `"ok": true` and the state you expect. Fix and run again until it does.
-   Then remove the test data (`rm -f apps/todo/data/app.db`) and rewrite the starting snapshot.
+2. Test on a copy with `try_app`: press every button with `data: "copy"`, and with `"empty"` too if
+   the app may start with no data. Fix what failed or is in `notPressed`, and test again before you
+   publish. The app's real data is never touched: never delete or rewrite it yourself.
 3. In your **next** step, call `page_publish` with `path: "apps/<name>/page.json"`, `kind: "app"`
    and a `title`. Fix any `manifest_invalid` or `page_refused` reply and publish again (three tries
    at most).
