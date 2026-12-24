@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages"
 name: "squrell-pages"
-version: "1.1.0"
+version: "1.2.0"
 description: "Make a card the member can pin, an app with buttons and forms that save, or a document or deck, as a Page: write it in the workspace in Blocks (cards and apps) or HTML (documents and decks), then publish it with page_publish"
 ---
 
@@ -96,6 +96,11 @@ Only the member who owns the app can press its buttons. Every action the page us
 `page.json` `actions`, with each field it sends as an input of the right type (`string`, `number`,
 `integer`, `boolean`, `date`).
 
+Every entry in `actions` needs a one-sentence `description` and `askFirst`: may an agent press it
+without asking the person? Set `true` when the press deletes, sends, pays, approves, can't be undone
+or reaches other people, or when the page asks "Are you sure?" (`confirm`, or tone `danger`). Set
+`false` for the rest.
+
 ### Example: to-do app
 
 `apps/todo/page.json`
@@ -106,8 +111,10 @@ Only the member who owns the app can press its buttons. Every action the page us
   "page": "page.blocks",
   "handler": { "command": ["python3", "handler.py"], "timeoutSecs": 10 },
   "actions": {
-    "add": { "input": { "title": { "type": "string", "required": true, "maxLength": 200 } } },
-    "done": { "input": { "id": { "type": "integer", "required": true } } }
+    "add": { "description": "Adds one to-do", "askFirst": false,
+      "input": { "title": { "type": "string", "required": true, "maxLength": 200 } } },
+    "done": { "description": "Marks a to-do as done", "askFirst": false,
+      "input": { "id": { "type": "integer", "required": true } } }
   },
   "snapshot": "data/snapshot.json",
   "dataFolder": "data"
