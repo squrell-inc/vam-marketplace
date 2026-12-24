@@ -122,7 +122,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the sixteen tool rules (DS-R102, AC4-R1, PP-R1, PP-R9)", () => {
+  it("the assistant has exactly the seventeen tool rules (DS-R102, AC4-R1, PP-R1, PP-R9)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");

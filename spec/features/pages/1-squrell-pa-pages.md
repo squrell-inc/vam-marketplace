@@ -82,7 +82,7 @@ only and ships with the listing (PP-R2, PP-R8)".
 
 **PP-R9.** (1.5.0) WHEN the agent is read, THE SYSTEM SHALL hold `builtin:run` on `ask`, so every
 command the PA runs to test a handler waits for the member's approval.
-Proof: tests "the assistant has exactly the sixteen tool rules (...PP-R9)" and "the file tools and
+Proof: tests "the assistant has exactly the seventeen tool rules (...PP-R9)" and "the file tools and
 page_publish are allowed, run asks, and nothing deletes (PP-R1, PP-R9)".
 
 **PP-R10.** (1.5.0) WHEN the member asks for an app, tool, tracker or form, THE SYSTEM SHALL tell the
