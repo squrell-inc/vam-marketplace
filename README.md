@@ -53,7 +53,7 @@ rules that trip people up.
    (a URN, optional), its `artifacts` (each `kind` and `path`), a `ref` (the release tag, see below)
    and `requiresNode`. Optionally add `access` (see below).
 3. Check it with a `vam` CLI: `vam catalog validate . --strict`.
-4. Open a pull request. CI validates the whole repository (see below).
+4. Open a pull request into `main`. CI validates the whole repository (see below).
 
 **`access` (optional).** `"access": { "default": { "visibility": "org" | "restricted", "mode": "everyone" | "open" | "approval" } }`
 sets who may use the listing's agent on a node. Rules: `(restricted, everyone)` is refused; there is no
@@ -93,7 +93,8 @@ private pre-release import on a side branch (see Contributing).
 
 ## CI
 
-`.github/workflows/validate.yml` runs on every pull request and tag push, and the release workflow
+`.github/workflows/validate.yml` runs on every pull request into `main` and every tag push (a pull
+request into a lane or working branch runs no CI; run the checks below yourself before merging it), and the release workflow
 (`.github/workflows/release.yml`) calls it on the commit it is about to tag, because a tag created by
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
@@ -116,7 +117,7 @@ when a new node release changes the rules.
   The current tree still has to pass it;
 - runs the Bun tests for the skills (`bun test tests`).
 
-The workflow needs no secrets, so it also runs on pull requests from forks.
+The workflow needs no secrets, so it also runs on pull requests into `main` from forks.
 
 ## Mirror for an air-gapped node
 
