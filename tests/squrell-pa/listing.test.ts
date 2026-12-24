@@ -143,6 +143,7 @@ describe("Squrell PA 1.1.0 agent", () => {
       { target: "builtin:schedule_get", decision: "allow" },
       { target: "builtin:schedule_list", decision: "allow" },
       { target: "builtin:schedule_update", decision: "ask" },
+      { target: "builtin:try_app", decision: "allow" },
       { target: "builtin:write_file", decision: "allow" },
     ]);
   });
