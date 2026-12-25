@@ -136,6 +136,12 @@ describe("Squrell PA pages", () => {
     expect(s).toContain("Every entry in `actions` needs a one-sentence `description` and `askFirst`");
     expect(s).toContain("Set `true` when the press deletes, sends, pays, approves, can't be undone or reaches other people");
     expect(s).toContain('when the page asks "Are you sure?"');
+    // The notes name a table and a column that the example's handler makes.
+    const { tables } = JSON.parse(m![1]).database;
+    expect(tables.todos.note.length).toBeGreaterThan(0);
+    expect(Object.keys(tables.todos.columns)).toEqual(["done"]);
+    expect(md()).toContain("create table if not exists todos (id integer primary key, title text not null, done integer");
+    expect(s).toContain("`database` tells agents what the tables hold");
     // Older nodes refuse a list of rows, so it is not taught until they are updated.
     expect(md()).not.toContain('"list"');
     expect(s).not.toContain("`list`");

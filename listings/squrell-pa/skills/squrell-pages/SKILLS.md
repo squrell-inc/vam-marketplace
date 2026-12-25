@@ -102,7 +102,7 @@ No other member can press the app's buttons. Every action the page uses must be 
 Every entry in `actions` needs a one-sentence `description` and `askFirst`: may an agent press it
 without asking the person? Set `true` when the press deletes, sends, pays, approves, can't be undone
 or reaches other people, or when the page asks "Are you sure?" (`confirm`, or tone `danger`). Set
-`false` for the rest.
+`false` for the rest. `database` tells agents what the tables hold: units, meanings, date form.
 
 ### Example: to-do app
 
@@ -120,7 +120,9 @@ or reaches other people, or when the page asks "Are you sure?" (`confirm`, or to
       "input": { "id": { "type": "integer", "required": true } } }
   },
   "snapshot": "data/snapshot.json",
-  "dataFolder": "data"
+  "dataFolder": "data",
+  "database": { "tables": { "todos": { "note": "one row per to-do",
+    "columns": { "done": "1 when done" } } } }
 }
 ```
 
