@@ -82,7 +82,7 @@ only and ships with the listing (PP-R2, PP-R8)".
 
 **PP-R9.** (1.5.0) WHEN the agent is read, THE SYSTEM SHALL hold `builtin:run` on `ask`, so every
 command the PA runs to test a handler waits for the member's approval.
-Proof: tests "the assistant has exactly the sixteen tool rules (...PP-R9)" and "the file tools and
+Proof: tests "the assistant has exactly the seventeen tool rules (...PP-R9, UA-R40)" and "the file tools and
 page_publish are allowed, run asks, and nothing deletes (PP-R1, PP-R9)".
 
 **PP-R10.** (1.5.0) WHEN the member asks for an app, tool, tracker or form, THE SYSTEM SHALL tell the
@@ -119,3 +119,4 @@ instructions only and ships with the listing (PP-R2, PP-R12)".
 | PP-R1 | B | `run` added on `ask` (PP-R9); Roshan chose "Apps, run on ask" (2026-12-10) |
 | PP-R7 | A | "a card cannot save input" becomes "make an app" (PP-R10) |
 | PP-R11 | B | the to-do example gains `description` and `askFirst`, and the guide says when a button asks first (VAM `spec/features/agent-apps/1-button-settings.md`, UA-R17; approved with that spec, 2026-12-24) |
+| DS-R102 / AC4-R1 | B | sixteen rules become seventeen: `builtin:use_app` on `allow` (VAM `spec/features/agent-apps/2-use-app.md`, UA-R40; approved with that spec, 2026-12-24). It only offers the tool: VAM still shows its card where the button or the chat asks for one. A node without the tool ignores the rule |

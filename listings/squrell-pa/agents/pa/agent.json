@@ -49,6 +49,7 @@
           { "target": "builtin:write_file", "decision": "allow" },
           { "target": "builtin:edit_file", "decision": "allow" },
           { "target": "builtin:page_publish", "decision": "allow" },
+          { "target": "builtin:use_app", "decision": "allow" },
           { "target": "builtin:run", "decision": "ask" }
         ]
       }
