@@ -35,7 +35,7 @@ export function costPerDay(spaceId: string, runs: any[], receiptOf: (id: string)
     .filter((r) => r.spaceId === spaceId)
     .map((r) => ({
       id: shortId(r.runId?.urn ?? ""),
-      startedAt: Number(r.startedAt?.seconds ?? 0),
+      startedAt: Math.floor(Date.parse(r.startedAt ?? "") / 1000) || 0, // such as 2026-12-28T03:15:00Z
       receipt: receiptOf(r.runId?.urn ?? "")?.receipt ?? null,
     }))
     .sort((a, b) => a.startedAt - b.startedAt);

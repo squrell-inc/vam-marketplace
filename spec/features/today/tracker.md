@@ -19,16 +19,21 @@ One pull request into `feat/today`, no CI.
 - **Numbers.** An item keeps its number for its whole life, so "start 3" always means the same item.
 - **Later** works on `todo` items only. The page shows no Later button on a started item.
 - **Joined items** are one item: any of their numbers works, and a press changes all of them. They take
-  the state that is furthest along: working, waiting, to do, later.
+  the first of these states that one of them has: working, waiting, later, to do. So a mail that joins
+  an item the person put off does not bring it back early. In the counts they are one, with one answer.
 - **A `done` item comes back** only when the report gives a due day and it differs from the saved one.
   A report without a due day does not bring it back.
 - **An update** keeps the old why, link and next step where the report left them empty. The due day is
   always taken from the report.
-- **Undo** lasts until something else changes the item.
+- **Coming back** splits a joined item: only the reported one opens again.
+- **Undo** lasts until something else changes the item. It works also when ten items of the source are
+  open, so a source can hold a few more than ten for a while.
 - **Shown** is noted when `sort` is pressed, once a day for each item, for the first seven `todo` items that have a
   next step. A joined item counts for the source that reported it.
 - **Workdays and missed mornings** run from the first to the last morning that ran.
 - **The assistant** may add an item with source `you` when the person asks for it in words.
+- **A handed-over item** gets the title `Today item <number>: ...`, so its report closes the item.
+- **A report without any of the fixed lines** (such as "please reconnect") counts as failed.
 - **A late report** of an earlier morning is saved too, and gets one line.
 - **An open list question** leaves links out, and shortens the reason of the person's own items, so a full
   list fits 16 KiB. `one_item` gives one item in full.
@@ -43,6 +48,11 @@ One pull request into `feat/today`, no CI.
 | `vam catalog validate --strict` on the listing's four artifacts | no error, no warning |
 | the page at 1000 and 390 pixels wide | looked at |
 | cost script against a real node, and everything marked Unproven in the spec | not run; needs the node |
+
+### Known gaps, from the spec's own rules
+
+- TD-R4: a new mail in a conversation that is `done` does not come back, unless its due day changed.
+- TD-R8: a joined pair closes together, so an answered mail also closes its ticket on the list.
 
 ### After the release
 

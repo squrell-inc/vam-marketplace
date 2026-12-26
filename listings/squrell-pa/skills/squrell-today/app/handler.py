@@ -14,8 +14,8 @@ INDIA = timedelta(hours=5, minutes=30)
 SOURCES = {"wetrack": "WeTrack", "mail": "Mail", "you": "You"}
 REPORTING = ("wetrack", "mail")  # the sources that other agents report for
 MOST_OPEN = {"wetrack": 10, "mail": 10, "you": 20}
-# Joined items take the state of the one that is furthest along.
-OPEN = ("working", "waiting", "todo", "later")
+# Joined items take the first of these states that one of them has.
+OPEN = ("working", "waiting", "later", "todo")
 FIRST_SHOWN = 7
 WORKDAYS_TO_ANSWER = 3
 LIMITS = {"title": 100, "why": 160, "next": 160, "reason": 160, "on": 100}
@@ -260,8 +260,12 @@ class Today:
                 return "kept_closed"
             if self.open_count(old["source"]) >= MOST_OPEN[old["source"]]:
                 return "full"
-            # It comes back alone: what it was joined with stays closed.
-            self.db.execute("update items set same_as = null where same_as = ?", (old["item"],))
+            # It comes back alone: what it was joined with stays closed, and no undo reaches across.
+            for member in self.group(old):
+                if member["same_as"] and old["item"] in (member["item"], member["same_as"]):
+                    self.event("separated", member["item"], member["source"])
+                    self.change(member["item"], same_as=None)
+                self.change(member["item"], undo=None)
             self.change(old["item"], **new, same_as=None, position=None)
             self.move(self.find(old["item"]), "reopened")
             return "added"
@@ -321,8 +325,8 @@ class Today:
         furthest = min((moving[0], head), key=lambda r: OPEN.index(r["state"]))
         for member in moving:
             self.change(member["item"], same_as=head["item"])
-            self.event("joined", member["item"], member["source"])
         for member in self.group(head):
+            self.event("joined", member["item"], member["source"])
             self.change(member["item"], **{name: furthest[name] for name in STATE_FIELDS}, undo=None)
 
     def note_shown(self):
@@ -488,6 +492,7 @@ class Today:
 
     def trial(self):
         """The counts of the trial (TD-R35), for WeTrack and mail together."""
+        head_of = dict(self.rows("select item, coalesce(same_as, item) from items"))
         added, first_shown, history = set(), {}, {}
         days, reported = [], {}
         for e in self.rows("select * from events order by id"):
@@ -502,24 +507,28 @@ class Today:
             if what == "added":
                 added.add(item)
             elif what == "shown":
-                first_shown.setdefault(item, date.fromisoformat(e["day"]))
+                first_shown.setdefault(head_of[item], date.fromisoformat(e["day"]))
             elif what in ("started_suggested", "started_other", "cleared", "done", "not_task", "later"):
-                past.append(what)
+                past.append((e["id"], what))
             elif what == "undone":
-                taps = [n for n, name in enumerate(past) if name in ("done", "not_task", "later")]
+                taps = [n for n, (_, name) in enumerate(past) if name in ("done", "not_task", "later")]
                 if taps:
                     del past[taps[-1]]
 
         answers = dict.fromkeys(("started_suggested", "started_other", "done", "not_task", "cleared"), 0)
+        # Joined items are one piece of work, with one answer: the first.
+        answers_to = {}
+        for item, past in history.items():
+            answers_to.setdefault(head_of[item], []).extend(tap for tap in past if tap[1] != "later")
         waiting = 0
         for item, day in first_shown.items():
-            answer = next((what for what in history[item] if what != "later"), None)
+            answer = min(answers_to.get(item, ()), default=(0, None))[1]
             if answer:
                 answers[answer] += 1
             elif workdays_after(day, self.day) >= WORKDAYS_TO_ANSWER:
                 waiting += 1
 
-        dropped = sum("not_task" in past for past in history.values())
+        dropped = sum("not_task" in dict(past).values() for past in history.values())
         # From the first morning to the last one that ran. A morning that never ran is a missed one.
         workdays = missed = 0
         if days:

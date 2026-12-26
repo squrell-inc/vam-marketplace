@@ -57,7 +57,7 @@
         "rows": {
           "type": "list",
           "required": true,
-          "maxItems": 40,
+          "maxItems": 100,
           "fields": {
             "item": {"type": "integer", "required": true, "min": 1},
             "position": {"type": "integer", "min": 1},
@@ -129,7 +129,7 @@
           "at": "UTC time",
           "day": "day in India, such as 2026-12-24",
           "who": "agent or person",
-          "what": "added, updated, sorted, shown, started_suggested, started_other, waiting, cleared, done, later, back, not_task, undone, joined, reopened, new_day, source_updated"
+          "what": "added, updated, sorted, shown, started_suggested, started_other, waiting, cleared, done, later, back, not_task, undone, joined, separated, reopened, new_day, source_updated"
         }
       }
     }

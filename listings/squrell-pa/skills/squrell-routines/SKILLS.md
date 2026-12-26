@@ -92,11 +92,10 @@ In each `title`, replace `<date>` with the fire's date in India time as `YYYY-MM
 ## Setting up a routine
 
 1. First call schedule_list and look for a schedule titled `Daily start` or `Monday brief`
-   (whichever the member asked for).
+   (whichever the member asked for). If they ask for a daily start and a schedule titled `Today` is
+   on, say that Today already covers the morning, and go on only if they still want both.
 2. If that routine already exists, tell the member when it runs and whether it is paused, and
-   offer to change it or leave it as it is; never make a second one. If the member asks for a
-   daily start and a schedule titled `Today` is on, say that Today already covers the morning, and
-   set up a daily start only if they still want both.
+   offer to change it or leave it as it is; never make a second one.
 3. If it does not exist, call schedule_create with that routine's `schedule` block exactly. Do
    not add `agentUrn` (the routine runs you) or `expiresAt` (the default 90 days applies). The
    member approves it on a card.

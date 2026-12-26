@@ -252,6 +252,39 @@ describe("the Today app", () => {
     expect(app.query("SELECT DISTINCT state FROM items")).toEqual([["done"]]);
   });
 
+  test("Later wins when a joined item was put off (TD-R8)", () => {
+    app.agent("add", { source: "wetrack", rows: [ticket(1), ticket(2)] });
+    app.person("later", { item: 1 });
+    const s = app.agent("sort", { rows: [{ item: 2, position: 1, same_as: 1 }] }).state;
+    expect(numbers(s.next_up)).toEqual([]);
+    expect(numbers(s.later)).toEqual([1]);
+  });
+
+  test("an undo never reaches an item that came back by itself (TD-R9)", () => {
+    app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+    app.agent("add", { source: "mail", rows: [ticket(2)] });
+    app.agent("sort", { rows: [{ item: 1, position: 1 }, { item: 2, position: 2, same_as: 1 }] });
+    app.person("done", { item: 1 });
+    app.agent("add", { source: "mail", rows: [ticket(2, { due: "2027-01-04" })] });
+    app.agent("wait", { item: 2, on: "Ana" });
+    const refused = app.press("person", "undo", { item: 1 });
+    expect(refused.error.code).toBe("no_undo");
+    expect(app.query("SELECT state, waiting_on FROM items WHERE item = 2")).toEqual([["waiting", "Ana"]]);
+    expect(app.query("SELECT item FROM events WHERE what = 'separated'")).toEqual([[2]]);
+  });
+
+  test("work joined after it was shown counts once (TD-R35)", () => {
+    app.at("2026-12-28");
+    app.agent("new_day");
+    app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+    app.agent("sort", { rows: [{ item: 1, position: 1 }] });
+    app.at("2026-12-29");
+    app.agent("new_day");
+    app.agent("add", { source: "mail", rows: [ticket(2)] });
+    app.agent("sort", { rows: [{ item: 1, position: 1, same_as: 2 }, { item: 2, position: 1 }] });
+    expect(app.person("done", { item: 2 }).state.trial).toMatchObject({ shown: 1, did_yourself: 1 });
+  });
+
   test("later comes back on its day, Friday to Monday (TD-R9)", () => {
     app.at("2026-12-24", "10:00"); // Thursday
     app.agent("add", { source: "wetrack", rows: [ticket(1), ticket(2)] });
@@ -564,6 +597,8 @@ describe("the squrell-today skill: setting up", () => {
 
   test("the routines skill knows Today (TD-R17)", () => {
     const r = read("listings/squrell-pa/skills/squrell-routines/SKILLS.md").replace(/\s+/g, " ");
+    // Before the step that makes the schedule, and not only for a routine that is there already.
+    expect(inOrder(r, ["First call schedule_list", "schedule titled `Today` is on", "2. If that routine already exists"])).toBe(true);
     all(r, ["schedule titled `Today` is on", "Today already covers the morning", "only if they still want both"]);
   });
 
@@ -632,7 +667,7 @@ describe("the squrell-today skill: each morning", () => {
   });
 
   test("a cut or failed report (TD-R23)", () => {
-    all(part("A report"), ["does not end with `END`", "save its whole lines", "may be incomplete", "do not press `add` for that source"]);
+    all(part("A report"), ["does not end with `END`", "save its whole lines", "may be incomplete", "do not press `add` for that source", "treat it as failed"]);
   });
 
   test("the sorting rules (TD-R24)", () => {
@@ -675,6 +710,7 @@ describe("the squrell-today skill: working on an item", () => {
   const w = () => part("Working on an item");
 
   test("a new thread works (TD-R28)", () => {
+    all(agent().systemInstructions, ["an item on it by its number, such as start 3"]);
     all(w(), ["any chat of this workspace", "`one_item`", "not from what an earlier message said"]);
   });
 
@@ -684,7 +720,8 @@ describe("the squrell-today skill: working on an item", () => {
   });
 
   test("every started item ends somewhere (TD-R30)", () => {
-    all(w(), ["press `clear` with the reason", "press `wait`"]);
+    all(w(), ["press `clear` with the reason", "press `wait`", "when the report titled `Today item <number>:` comes"]);
+    expect(md()).toContain("If it starts with `Today item`, go to");
   });
 
   test("the person's own buttons (TD-R31)", () => {
