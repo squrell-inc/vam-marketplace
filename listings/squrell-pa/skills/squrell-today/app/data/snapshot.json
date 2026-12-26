@@ -1,0 +1,25 @@
+{
+  "day": "",
+  "updated_at": "2026-12-26T00:00:00Z",
+  "wetrack_note": "",
+  "mail_note": "",
+  "next_up": [],
+  "more": [],
+  "more_count": 0,
+  "moving": [],
+  "later": [],
+  "closed": [],
+  "trial": {
+    "shown": 0,
+    "accepted": 0,
+    "changed": 0,
+    "did_yourself": 0,
+    "closed_at_source": 0,
+    "no_answer": 0,
+    "added": 0,
+    "not_task": 0,
+    "not_task_share": 0,
+    "workdays": 0,
+    "missed_mornings": 0
+  }
+}

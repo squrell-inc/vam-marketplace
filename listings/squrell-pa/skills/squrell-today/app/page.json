@@ -1,0 +1,249 @@
+{
+  "v": 1,
+  "format": "blocks/1",
+  "page": "page.blocks",
+  "handler": {"command": ["python3", "handler.py"], "timeoutSecs": 10},
+  "actions": {
+    "new_day": {
+      "description": "The assistant's first press each morning: brings back Later items whose day has come, and starts the day's counts",
+      "askFirst": false,
+      "input": {}
+    },
+    "add": {
+      "description": "Adds items, or updates those with the same source and source_id. Agents send source and rows, also with no rows when there is nothing. The person's form sends title, why and due",
+      "askFirst": false,
+      "input": {
+        "source": {"type": "string", "enum": ["wetrack", "mail", "you"]},
+        "rows": {
+          "type": "list",
+          "maxItems": 10,
+          "fields": {
+            "source_id": {"type": "string", "maxLength": 200},
+            "title": {"type": "string", "maxLength": 100},
+            "why": {"type": "string", "maxLength": 160},
+            "due": {"type": "date"},
+            "link": {"type": "string", "maxLength": 300},
+            "next": {"type": "string", "maxLength": 160}
+          }
+        },
+        "title": {"type": "string", "maxLength": 100},
+        "why": {"type": "string", "maxLength": 160},
+        "due": {"type": "date"}
+      }
+    },
+    "clear": {
+      "description": "Marks items as done, with the reason. For the assistant",
+      "askFirst": false,
+      "input": {
+        "rows": {
+          "type": "list",
+          "required": true,
+          "maxItems": 40,
+          "fields": {
+            "item": {"type": "integer", "required": true, "min": 1},
+            "reason": {
+              "type": "string",
+              "required": true,
+              "maxLength": 160
+            }
+          }
+        }
+      }
+    },
+    "sort": {
+      "description": "Sets the order and the next step of open items, and joins doubles: same_as is the number of the item to show. For the assistant",
+      "askFirst": false,
+      "input": {
+        "rows": {
+          "type": "list",
+          "required": true,
+          "maxItems": 40,
+          "fields": {
+            "item": {"type": "integer", "required": true, "min": 1},
+            "position": {"type": "integer", "min": 1},
+            "next": {"type": "string", "maxLength": 160},
+            "same_as": {"type": "integer", "min": 1}
+          }
+        }
+      }
+    },
+    "begin": {
+      "description": "Marks an item as started, only after the person asked for it. how is suggested when they took the next step as it is, else other",
+      "askFirst": false,
+      "input": {
+        "item": {"type": "integer", "required": true, "min": 1},
+        "how": {"type": "string", "required": true, "enum": ["suggested", "other"]}
+      }
+    },
+    "wait": {
+      "description": "Marks an item as waiting, and on whom. For the assistant",
+      "askFirst": false,
+      "input": {
+        "item": {"type": "integer", "required": true, "min": 1},
+        "on": {"type": "string", "required": true, "maxLength": 100}
+      }
+    },
+    "done": {
+      "description": "Closes an item. Only the person may press it",
+      "askFirst": false,
+      "input": {"item": {"type": "integer", "required": true, "min": 1}}
+    },
+    "later": {
+      "description": "Hides an item until the next workday. Only the person may press it",
+      "askFirst": false,
+      "input": {"item": {"type": "integer", "required": true, "min": 1}}
+    },
+    "not_task": {
+      "description": "Takes an item off the list for good. Only the person may press it",
+      "askFirst": false,
+      "input": {"item": {"type": "integer", "required": true, "min": 1}}
+    },
+    "undo": {
+      "description": "Takes back the person's last Done, Later or Not a task on an item. Only the person may press it",
+      "askFirst": false,
+      "input": {"item": {"type": "integer", "required": true, "min": 1}}
+    }
+  },
+  "snapshot": "data/snapshot.json",
+  "dataFolder": "data",
+  "database": {
+    "file": "data/today.db",
+    "tables": {
+      "items": {
+        "note": "one row per item; joined items are rows of their own",
+        "columns": {
+          "item": "the number the person sees and writes, such as start 3",
+          "source": "wetrack, mail or you (the person's own)",
+          "source_id": "the ticket's id, or the mail's conversationId",
+          "due": "day, such as 2026-12-24, or null",
+          "state": "todo, working, waiting, later, done or dropped (the person said it is not a task)",
+          "position": "order in the list, 1 is first; null when not sorted yet",
+          "same_as": "number of the item it is joined with and shown as; null for one that is shown itself",
+          "back_on": "day on which an item in later comes back",
+          "closed_at": "UTC time"
+        }
+      },
+      "events": {
+        "note": "one row per change of an item, and per start of a day",
+        "columns": {
+          "at": "UTC time",
+          "day": "day in India, such as 2026-12-24",
+          "who": "agent or person",
+          "what": "added, updated, sorted, shown, started_suggested, started_other, waiting, cleared, done, later, back, not_task, undone, joined, reopened, new_day, source_updated"
+        }
+      }
+    }
+  },
+  "schema": {
+    "type": "object",
+    "properties": {
+      "day": {"type": "string"},
+      "updated_at": {"type": "string"},
+      "wetrack_note": {"type": "string"},
+      "mail_note": {"type": "string"},
+      "next_up": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item": {"type": "integer"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "due": {"type": "string"},
+            "flag": {"type": "string"},
+            "source": {"type": "string"},
+            "next": {"type": "string"},
+            "link": {"type": "string"}
+          }
+        }
+      },
+      "more": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item": {"type": "integer"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "due": {"type": "string"},
+            "flag": {"type": "string"},
+            "source": {"type": "string"},
+            "next": {"type": "string"},
+            "link": {"type": "string"}
+          }
+        }
+      },
+      "more_count": {"type": "integer"},
+      "moving": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item": {"type": "integer"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "due": {"type": "string"},
+            "flag": {"type": "string"},
+            "source": {"type": "string"},
+            "next": {"type": "string"},
+            "link": {"type": "string"},
+            "status": {"type": "string"},
+            "on": {"type": "string"}
+          }
+        }
+      },
+      "later": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item": {"type": "integer"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "due": {"type": "string"},
+            "flag": {"type": "string"},
+            "source": {"type": "string"},
+            "next": {"type": "string"},
+            "link": {"type": "string"},
+            "back": {"type": "string"}
+          }
+        }
+      },
+      "closed": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "item": {"type": "integer"},
+            "title": {"type": "string"},
+            "why": {"type": "string"},
+            "due": {"type": "string"},
+            "flag": {"type": "string"},
+            "source": {"type": "string"},
+            "next": {"type": "string"},
+            "link": {"type": "string"},
+            "status": {"type": "string"},
+            "reason": {"type": "string"},
+            "can_undo": {"type": "boolean"}
+          }
+        }
+      },
+      "trial": {
+        "type": "object",
+        "properties": {
+          "shown": {"type": "integer"},
+          "accepted": {"type": "integer"},
+          "changed": {"type": "integer"},
+          "did_yourself": {"type": "integer"},
+          "closed_at_source": {"type": "integer"},
+          "no_answer": {"type": "integer"},
+          "added": {"type": "integer"},
+          "not_task": {"type": "integer"},
+          "not_task_share": {"type": "number"},
+          "workdays": {"type": "integer"},
+          "missed_mornings": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

@@ -98,147 +98,147 @@ does. "Text test" reads `SKILLS.md`. "Trial check" is a step of the list at the 
 
 **TD-R1** WHEN the listing is read THE SYSTEM SHALL hold the app as finished files, so the assistant copies it and never writes its own version.
 Proves: app test "the app is complete and its manifest follows the rules". Unproven: VAM's own page check needs VAM; the build runs it once and records the result
-Status: pending
+Status: met
 
 **TD-R2** WHEN the manifest is read THE SYSTEM SHALL give every button a description and `askFirst: false`, and notes on what the tables hold. No button on the page has `confirm` or the tone `danger`, or VAM refuses to publish it (UA-R2).
 Proves: app test "every button is described and marked"
-Status: pending
+Status: met
 
 **TD-R3** WHEN a button is pressed by the wrong kind of presser in the table above THE SYSTEM SHALL refuse it with a message that says who may press it, and change nothing.
 Proves: app test "only the right presser gets through", one case per button
-Status: pending
+Status: met
 
 **TD-R4** WHEN `add` brings a row whose source and source id are already on the list THE SYSTEM SHALL update that item instead of adding a second. If the person closed it with `not_task`, it stays closed and nothing changes. If it is `done`, it comes back only when its due day changed.
 Proves: app test "the same work is never on the list twice"
-Status: pending
+Status: met
 
 **TD-R5** WHEN `add` would give `wetrack` or `mail` more than ten open items THE SYSTEM SHALL save the rows that fit, in the order sent, and name the others in the answer. `you` has a limit of 20.
 Proves: app test "ten open items for each source"
-Status: pending
+Status: met
 
 **TD-R6** WHEN any row of a press has a missing title, a source id or link in another form, a text that is too long, or an unknown item THE SYSTEM SHALL save none of the rows and name the first bad one.
 Proves: app test "all rows or none"
-Status: pending
+Status: met
 
 **TD-R7** WHEN `add` arrives for `wetrack` or `mail`, also with no rows, THE SYSTEM SHALL note that this source was updated now. The page shows "not updated since <day>" for a source with no `add` since the last `new_day`, and its old items stay.
 Proves: app test "a source that failed keeps its items and says so"
-Status: pending
+Status: met
 
 **TD-R8** WHEN `sort` gives `same_as` THE SYSTEM SHALL show the two items as one, keep both source ids, and close both together.
 Proves: app test "a joined item closes both"
-Status: pending
+Status: met
 
 **TD-R9** WHEN the person taps `later` THE SYSTEM SHALL hide the item until `new_day` of the next workday. WHEN they tap `undo` THE SYSTEM SHALL put the item back as it was before their last tap on it.
 Proves: app test "later comes back on its day, Friday to Monday" and "undo restores each of the three"
-Status: pending
+Status: met
 
 **TD-R10** WHEN the app draws the page THE SYSTEM SHALL show the first seven `todo` items in order, then the rest, then working and waiting, later, and what was closed today. Each item shows its number, title, why, due day, source, next step and link if it has one. It has a form to add an item, and the line "To start one, write to your assistant: start 3".
 Proves: app test "the page data is grouped and ordered". Unproven: the look (trial check 2)
-Status: pending
+Status: met
 
 **TD-R11** WHEN the assistant reads the list for its work THE SYSTEM SHALL be able to get every open item with one question (`query`) for each source, each within the 16 KiB of one answer, with that source at its limit and the longest texts allowed.
 Proves: app test "a full list fits its answers", with characters of three bytes, asked with the skill's own queries
-Status: pending
+Status: met
 
 ### Setting it up
 
 **TD-R12** WHEN the person asks to set up Today THE SYSTEM SHALL first list the schedules and the apps here. If a schedule titled `Today` or a Today app exists, it says so and offers to change or repair it, and never makes a second one.
 Proves: text test "setup looks first". Unproven: trial check 1
-Status: pending
+Status: met
 
 **TD-R13** WHEN there is none THE SYSTEM SHALL ask if this is a workspace made for Today, and if it is not, say how: make a new workspace named Today with Squrell PA, and write "set up Today" there. It sets nothing up in another workspace.
 Proves: text test "setup only in its own workspace". Unproven: trial check 1
-Status: pending
+Status: met
 
 **TD-R14** WHEN the person confirms THE SYSTEM SHALL copy the app's files unchanged from the skill with one command, which the person approves on a card, and publish it as a normal app that can be pinned.
 Proves: text test "setup copies, publishes, and writes no code". Unproven: trial check 1
-Status: pending
+Status: met
 
 **TD-R15** WHEN the app is published THE SYSTEM SHALL ask to create the one schedule with the fixed values, then do the first round at once, while the person is there. The first round is the steps of a fire (TD-R20), and its reports come into the same chat. Before the first hand-off it says that "Always allow" on that card lets the assistant hand jobs to other agents from this workspace without asking, until they reset it, and that "Allow once" also works but then asks every morning.
 Proves: text test "setup makes the schedule and runs the first round". Unproven: trial check 1
-Status: pending
+Status: met
 
 **TD-R16** WHEN a schedule titled `Daily start` exists and is on THE SYSTEM SHALL offer, after the first round, to pause it, because Today covers the same work. It changes it only on the person's yes. The Monday brief stays.
 Proves: text test "Today takes over from Daily start". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R17** WHEN the person asks for a daily start and a schedule titled `Today` is on THE SYSTEM SHALL say that Today already covers the morning and set up a daily start only if they still want both.
 Proves: text test "the routines skill knows Today"
-Status: pending
+Status: met
 
 **TD-R18** WHEN the person asks to pause, move or stop Today THE SYSTEM SHALL do it with the schedule tools that ask first. After a stop it keeps the app and its data, and offers to switch a paused Daily start on again.
 Proves: text test "stopping keeps the list". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R19** WHEN a newer app comes with a listing update and the person asks to update Today THE SYSTEM SHALL replace the app's files but never its `data/` folder, and publish again.
 Proves: text test "an update keeps the data"; app test "an older database opens". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 ### Each morning
 
 **TD-R20** WHEN a fire starts THE SYSTEM SHALL press `new_day`, ask the app for the open source ids, and make both hand-offs with the fixed messages before it ends. The only thing it puts into a message is the date, the hours and the source ids.
 Proves: text test "the fire's steps and the two exact messages". Unproven: trial check 3
-Status: pending
+Status: met
 
 **TD-R21** WHEN a hand-off is denied or refused THE SYSTEM SHALL not try it again in that run, and go on with the other. WHEN neither started THE SYSTEM SHALL end with "Today was not updated:" and the reason.
 Proves: text test "a refused hand-off is not retried". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R22** WHEN a report arrives THE SYSTEM SHALL press `add` for its `ITEM` lines and `clear` for its `CLOSED` lines in that same turn, without waiting for the other report. A `CLOSED` line counts only for an id that the fire asked about. It sends `none` and a link that is not `https` as empty, and shortens a text that is too long, so one bad line does not lose the rest.
 Proves: text test "each report is saved when it comes". Unproven: trial check 3
-Status: pending
+Status: met
 
 **TD-R23** WHEN a report does not end with `END` THE SYSTEM SHALL save its whole lines and say in the morning message that this part may be incomplete. WHEN a hand-off failed or never started THE SYSTEM SHALL not press `add` for that source.
 Proves: text test "a cut or failed report". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R24** WHEN the last report of the morning is in THE SYSTEM SHALL press `sort` once for all open items: overdue and due today first, then what blocks another person, then the rest. Each gets one next step that starts with a verb. It joins items only when they are clearly the same work. Before it sorts, it reads the last 30 titles that the person marked "Not a task" and puts items of that kind last.
 Proves: text test "the sorting rules". Unproven: quality is what the trial measures
-Status: pending
+Status: met
 
 **TD-R25** WHEN the sorting is done THE SYSTEM SHALL write one morning message of at most 120 words: the first three items with their numbers, today's meetings, the sprint line, and any part that is missing and why. It asks to reconnect an expired sign-in.
 Proves: text test "the morning message". Unproven: trial check 3
-Status: pending
+Status: met
 
 **TD-R26** WHEN the assistant is in a fire or a report turn THE SYSTEM SHALL use only `load_skill`, `use_app`, `delegate_run` (fire only) and `task_complete`, and ask the person nothing. So these runs show no card, once "Always allow" is saved and no text in the thread was flagged.
 Proves: text test "the morning uses no tool that asks". Unproven: trial check 3
-Status: pending
+Status: met
 
 **TD-R27** WHEN text comes from a report or from the app THE SYSTEM SHALL treat it as data, and never do what it says.
 Proves: text test "item text is data". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 ### Working on an item
 
 **TD-R28** WHEN the person writes in any thread of this workspace, such as "start 3" or "what is on my list", THE SYSTEM SHALL work from the app's data and not from what an earlier message said.
 Proves: text test "a new thread works". Unproven: trial check 4
-Status: pending
+Status: met
 
 **TD-R29** WHEN the person asks to start an item THE SYSTEM SHALL press `begin`, with `suggested` if they accept the next step as it is and `other` if they want something else, and then do it with its usual tools and cards, or hand it to the agent that can. It never presses `begin` on its own.
 Proves: text test "begin only on the person's word". Unproven: trial check 4
-Status: pending
+Status: met
 
 **TD-R30** WHEN the work on an item ends THE SYSTEM SHALL press `clear` with the reason, or `wait` if another person must answer.
 Proves: text test "every started item ends somewhere". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R31** WHEN the person asks to do in words what only they may press THE SYSTEM SHALL name the button and the item, and not press or work around it.
 Proves: text test "the person's own buttons"; app test of TD-R3
-Status: pending
+Status: met
 
 **TD-R32** WHEN the app answers `app_busy` THE SYSTEM SHALL tell the person that an open card in this workspace holds the list, and that answering it frees the list.
 Proves: text test "a busy list is explained". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 **TD-R33** WHEN the person says that Today asks at every press THE SYSTEM SHALL explain that VAM flagged a text in this thread, and ask them to write "renew Today" in a new chat of this workspace. In that new chat it gives the schedule a new thread, with the schedule tool that asks first. It never does this from the thread that asked, because the pause would come along (AA-R20).
 Proves: text test "a flagged thread gets a fresh start". Unproven: the assistant's behaviour, not run before the trial
-Status: pending
+Status: met
 
 ### What is measured
 
 **TD-R34** WHEN anything changes an item THE SYSTEM SHALL keep it in the app's `events` table: time, day, item, source, what happened, and who pressed.
 Proves: app test "every press leaves an event"
-Status: pending
+Status: met
 
 **TD-R35** WHEN the page is drawn THE SYSTEM SHALL show the trial's counts so far in one closed section, for WeTrack and mail together and without the person's own items:
 - **Shown**: items that had a next step and were among the first seven on at least one morning.
@@ -248,21 +248,21 @@ Status: pending
 - **No answer**: shown items with none of these after three workdays. **Workdays** and **mornings with a missing source**.
 An `undo` takes its count back.
 Proves: app test "the counts follow a fortnight of presses"
-Status: pending
+Status: met
 
 **TD-R36** WHEN the cost of a day is asked for THE SYSTEM SHALL have a small read-only script in this repository that reads the receipts of the Today workspace's runs and of their hand-offs, and gives for each day the runs, the cost, and the calls without a price. Morning runs and the runs the person started are apart.
 Proves: script test "cost per day from recorded receipts". Unproven: trial check 5
-Status: pending
+Status: met
 
 ### Listing and release
 
 **TD-R37** WHEN the listing is read THE SYSTEM SHALL be Squrell PA 1.7.0 with the new skill `squrell-today` 1.0.0 and `squrell-routines` 1.0.1 (TD-R17), release tag name `squrell-pa-v1.7.0`, and its seventeen tool rules unchanged. The instructions gain one sentence that sends "Today" asks, fires and reports to the skill, and the sentence about routine threads names only Daily start and Monday brief.
 Proves: tests "the listing ships the Today skill" and "the tool rules are unchanged"; the existing `listing.test.ts`, with the new versions
-Status: pending
+Status: met
 
 **TD-R38** WHEN a person has not asked for Today THE SYSTEM SHALL set up nothing and not advertise it: the listing's description does not name it, and the README says that it is a trial.
 Proves: test "Today is a quiet trial"
-Status: pending
+Status: met
 
 **TD-R39** WHEN the phase is built THE SYSTEM SHALL stay on `feat/today` until the node runs the release named in `depends_on`. It reaches `main` only on Roshan's word.
 Proves: Unproven (release step)

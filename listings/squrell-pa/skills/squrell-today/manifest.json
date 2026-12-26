@@ -1,0 +1,12 @@
+{
+  "resourceId": {
+    "urn": "urn:vam:skill:hub.squrell.cloud/squrell/squrell-today"
+  },
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "description": "Set up and run Today, the member's daily work list: each workday morning collect what they must act on from the WeTrack and Executive assistants into the Today app, sort it, and help them work through it.",
+  "tools": []
+}
