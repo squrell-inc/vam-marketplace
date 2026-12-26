@@ -103,8 +103,8 @@ Proof: tests "the skill gives the app folder, handler contract, test with run an
 
 **PP-R12.** (1.5.0) WHEN the listing is released, THE SYSTEM SHALL ship `squrell-pages` 1.1.0,
 reference it from the agent, and name the tag `squrell-pa-v1.5.0`. (Since 1.6.0: 1.2.0 and
-`squrell-pa-v1.6.0`, VAM UA-R17.)
-Proof: tests "the listing names its 1.6.0 release tag (...PP-R12)" and "the pages skill is
+`squrell-pa-v1.6.0`, VAM UA-R17. Since 1.8.0: 1.3.0 and `squrell-pa-v1.8.0`, AH-R320.)
+Proof: tests "the listing names its 1.8.0 release tag (...PP-R12)" and "the pages skill is
 instructions only and ships with the listing (PP-R2, PP-R12)".
 
 ## Spec changes
@@ -115,9 +115,10 @@ instructions only and ships with the listing (PP-R2, PP-R12)".
 | DS-R104 | A | the agent also references `squrell-pages` 1.0.0 (PP-R2) |
 | DS-R120 | A | the listing ships a second skill (PP-R2) |
 | DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5), `squrell-pa-v1.4.1` (PP-R8), then `squrell-pa-v1.5.0` (PP-R12); `squrell-pa-v1.6.0` with VAM's agent-apps lane (UA-R17) |
-| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8), then 1.1.0 in 1.5.0 (PP-R12); 1.2.0 in 1.6.0 (UA-R17) |
+| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8), then 1.1.0 in 1.5.0 (PP-R12); 1.2.0 in 1.6.0 (UA-R17); 1.3.0 in 1.8.0 (AH-R320) |
 | PP-R1 | B | `run` added on `ask` (PP-R9); Roshan chose "Apps, run on ask" (2026-12-10) |
 | PP-R7 | A | "a card cannot save input" becomes "make an app" (PP-R10) |
 | PP-R11 | B | the to-do example gains `description` and `askFirst`, and the guide says when a button asks first (VAM `spec/features/agent-apps/1-button-settings.md`, UA-R17; approved with that spec, 2026-12-24) |
 | PP-R11 | B | the to-do example gains `database`, the notes that tell an agent what the tables hold, and the guide has one sentence on it (VAM `spec/features/agent-apps/6-ask-the-data.md`, question 4; approved with that spec, 2026-12-24). A node without the feature ignores the key |
 | DS-R102 / AC4-R1 | B | sixteen rules become seventeen: `builtin:use_app` on `allow` (VAM `spec/features/agent-apps/2-use-app.md`, UA-R40; approved with that spec, 2026-12-24). It only offers the tool: VAM still shows its card where the button or the chat asks for one. A node without the tool ignores the rule |
+| PP-R4, PP-R11 | B | the guide gains a "Sizes" section, word for word as in VAM, and the card, refresh and app steps name `size` (Squrell App `spec/features/app-home/3-widget-sizes.md`, AH-R320; approved with that spec, 2026-12-26). Only for nodes with that phase: an older VAM refuses `4x2` |
