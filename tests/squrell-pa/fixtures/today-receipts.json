@@ -1,0 +1,453 @@
+{
+ "about": "Shaped like vam run ls --all and vam receipt show (VAM feat/agent-apps ac27c6e6); ids and costs are made up.",
+ "runs": [
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/night"
+   },
+   "state": 4,
+   "startedAt": "2026-12-29T03:15:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/late"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T19:00:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/chat"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T04:30:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/chat2"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T05:30:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/rep2"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:25:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/rep1"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:20:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/fire"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:15:00Z",
+   "spaceId": "sp_today"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/other"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:30:00Z",
+   "spaceId": "sp_other"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/job1"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:16:00Z",
+   "spaceId": "sp_wetrack"
+  },
+  {
+   "runId": {
+    "urn": "urn:vam:run:node.example/acme/job2"
+   },
+   "state": 4,
+   "startedAt": "2026-12-28T03:16:00Z",
+   "spaceId": "sp_exec"
+  }
+ ],
+ "receipts": {
+  "fire": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "fire",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427700,
+    "requestTrigger": {
+     "brokerId": "vam.schedule",
+     "grantId": "g",
+     "triggerRef": "s",
+     "fireAtMs": 0,
+     "fireKind": "scheduled"
+    },
+    "delegations": [
+     {
+      "childRunId": "job1",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "done",
+      "requestDigest": "sha256:0"
+     },
+     {
+      "childRunId": "job2",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "done",
+      "requestDigest": "sha256:0"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 200000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/fire": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "fire",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427700,
+    "requestTrigger": {
+     "brokerId": "vam.schedule",
+     "grantId": "g",
+     "triggerRef": "s",
+     "fireAtMs": 0,
+     "fireKind": "scheduled"
+    },
+    "delegations": [
+     {
+      "childRunId": "job1",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "done",
+      "requestDigest": "sha256:0"
+     },
+     {
+      "childRunId": "job2",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "done",
+      "requestDigest": "sha256:0"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 200000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "job1": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "job1",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427760,
+    "requestDelegate": {
+     "parentRunId": "fire",
+     "agentUrn": "a"
+    },
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 400000,
+     "unpricedCalls": 2
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/job1": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "job1",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427760,
+    "requestDelegate": {
+     "parentRunId": "fire",
+     "agentUrn": "a"
+    },
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 400000,
+     "unpricedCalls": 2
+    }
+   }
+  },
+  "job2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "job2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427760,
+    "requestDelegate": {
+     "parentRunId": "fire",
+     "agentUrn": "a"
+    },
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 500000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/job2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "job2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798427760,
+    "requestDelegate": {
+     "parentRunId": "fire",
+     "agentUrn": "a"
+    },
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 500000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "rep1": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "rep1",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428000,
+    "requestReports": [
+     {
+      "childRunId": "job1"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 150000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/rep1": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "rep1",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428000,
+    "requestReports": [
+     {
+      "childRunId": "job1"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 150000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "rep2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "rep2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428300,
+    "requestReports": [
+     {
+      "childRunId": "job2"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 250000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/rep2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "rep2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428300,
+    "requestReports": [
+     {
+      "childRunId": "job2"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 250000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "chat": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "chat",
+    "state": "SUCCEEDED",
+    "startedAt": 1798432200,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 300000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/chat": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "chat",
+    "state": "SUCCEEDED",
+    "startedAt": 1798432200,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 300000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "chat2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "chat2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798435800,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 150000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/chat2": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "chat2",
+    "state": "SUCCEEDED",
+    "startedAt": 1798435800,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 150000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "other": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "other",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428600,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 9000000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/other": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "other",
+    "state": "SUCCEEDED",
+    "startedAt": 1798428600,
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 9000000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "night": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "night",
+    "state": "SUCCEEDED",
+    "startedAt": 1798514100,
+    "requestTrigger": {
+     "brokerId": "vam.schedule",
+     "grantId": "g",
+     "triggerRef": "s",
+     "fireAtMs": 0,
+     "fireKind": "scheduled"
+    },
+    "delegations": [
+     {
+      "childRunId": "never",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "not_started",
+      "requestDigest": "sha256:0"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 100000,
+     "unpricedCalls": 0
+    }
+   }
+  },
+  "urn:vam:run:node.example/acme/night": {
+   "receipt": {
+    "version": "vam.receipt/v1",
+    "runId": "night",
+    "state": "SUCCEEDED",
+    "startedAt": 1798514100,
+    "requestTrigger": {
+     "brokerId": "vam.schedule",
+     "grantId": "g",
+     "triggerRef": "s",
+     "fireAtMs": 0,
+     "fireKind": "scheduled"
+    },
+    "delegations": [
+     {
+      "childRunId": "never",
+      "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+      "threadId": "th_x",
+      "state": "not_started",
+      "requestDigest": "sha256:0"
+     }
+    ],
+    "metering": {
+     "promptTokens": 1000,
+     "completionTokens": 50,
+     "costMicro": 100000,
+     "unpricedCalls": 0
+    }
+   }
+  }
+ }
+}

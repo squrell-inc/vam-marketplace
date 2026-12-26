@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines"
 name: "squrell-routines"
-version: "1.0.0"
+version: "1.0.1"
 description: "Set up the member's daily start and Monday brief; at each fire hand two read-only jobs to the WeTrack and Executive assistants and write one short brief from their reports"
 ---
 
@@ -92,7 +92,8 @@ In each `title`, replace `<date>` with the fire's date in India time as `YYYY-MM
 ## Setting up a routine
 
 1. First call schedule_list and look for a schedule titled `Daily start` or `Monday brief`
-   (whichever the member asked for).
+   (whichever the member asked for). If they ask for a daily start and a schedule titled `Today` is
+   on, say that Today already covers the morning, and go on only if they still want both.
 2. If that routine already exists, tell the member when it runs and whether it is paused, and
    offer to change it or leave it as it is; never make a second one.
 3. If it does not exist, call schedule_create with that routine's `schedule` block exactly. Do
