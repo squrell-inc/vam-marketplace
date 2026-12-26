@@ -141,6 +141,26 @@ describe("the Today app", () => {
     expect(app.query("SELECT count(*) FROM items")).toEqual([[3]]);
   });
 
+  test("a finished mail comes back when a later day lists it again (TD-R4)", () => {
+    const both = () => {
+      app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+      return app.agent("add", { source: "mail", rows: [ticket(2), ticket(3)] });
+    };
+    app.at("2026-12-28");
+    both();
+    app.person("done", { item: 1 });
+    app.person("not_task", { item: 3 });
+    app.person("done", { item: 2 });
+    // The same day it stays done: the report may have been written before the tap.
+    expect(numbers(both().state.next_up)).toEqual([]);
+    app.at("2026-12-29");
+    // Only the mail returns. The ticket may simply be open still, and "Not a task" is for good.
+    const back = both();
+    expect(numbers(back.state.next_up)).toEqual([2]);
+    expect(back.result).toMatchObject({ added: 1, kept_closed: 1 });
+    expect(app.query("SELECT count(*) FROM events WHERE item = 2 AND what = 'reopened'")).toEqual([[1]]);
+  });
+
   test("ten open items for each source (TD-R5)", () => {
     const rows = (from: number, n: number) => Array.from({ length: n }, (_, i) => ticket(from + i));
     app.agent("add", { source: "wetrack", rows: rows(1, 8) });

@@ -108,8 +108,8 @@ Status: met
 Proves: app test "only the right presser gets through", one case per button
 Status: met
 
-**TD-R4** WHEN `add` brings a row whose source and source id are already on the list THE SYSTEM SHALL update that item instead of adding a second. If the person closed it with `not_task`, it stays closed and nothing changes. If it is `done`, it comes back only when its due day changed.
-Proves: app test "the same work is never on the list twice"
+**TD-R4** WHEN `add` brings a row whose source and source id are already on the list THE SYSTEM SHALL update that item instead of adding a second. If the person closed it with `not_task`, it stays closed and nothing changes. If it is `done`, it comes back only when its due day changed, or, for `mail`, when a report on a later day than it was closed lists it again.
+Proves: app tests "the same work is never on the list twice" and "a finished mail comes back when a later day lists it again"
 Status: met
 
 **TD-R5** WHEN `add` would give `wetrack` or `mail` more than ten open items THE SYSTEM SHALL save the rows that fit, in the order sent, and name the others in the answer. `you` has a limit of 20.
@@ -300,6 +300,7 @@ If `feat/agent-apps` reaches `main` first, `main` is merged into this lane.
 | date | requirement | class | approved by | PR | note |
 |---|---|---|---|---|---|
 | 2026-12-26 | DS-R104, DS-R106, DS-R108, DS-R122 (daily-start) | B | Roshan 2026-12-26 (this spec) | | Routines skill 1.0.1 checks for Today; the agent has a third skill; the listing is 1.7.0. Same rows to add there. |
+| 2026-12-26 | TD-R4 | B | Roshan 2026-12-26 (decision card in the build thread) | | A `done` mail item comes back when a later day's report lists it again, so a new reply is not hidden. Tickets keep the old rule. |
 
 ## Questions to the owner
 

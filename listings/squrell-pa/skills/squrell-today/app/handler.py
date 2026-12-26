@@ -256,7 +256,10 @@ class Today:
         # What the source left out this time stays, except the due day: a day can be taken away.
         new = {name: value for name, value in row.items() if value or name == "due"}
         if old["state"] == "done":
-            if not row["due"] or row["due"] == old["due"]:
+            new_due = row["due"] and row["due"] != old["due"]
+            # A mail listed again on a later day needs the person again. A ticket may just be still open.
+            written_again = old["source"] == "mail" and old["closed_day"] < self.day.isoformat()
+            if not (new_due or written_again):
                 return "kept_closed"
             if self.open_count(old["source"]) >= MOST_OPEN[old["source"]]:
                 return "full"
