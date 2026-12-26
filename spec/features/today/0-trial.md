@@ -4,7 +4,7 @@ code: TD
 lane: feat/today (vam-marketplace), cut from feat/agent-apps
 phase: T0 (size S)
 title: Today, a two-week trial
-status: approved
+status: verified
 approved_by: Roshan, with the recommended answer to all five questions
 approved_at: 2026-12-26T04:57Z
 spec_page: https://claude.ai/artifact/HdJVx7G1KD3QBnw9srF7Rm

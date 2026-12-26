@@ -12,7 +12,7 @@ Spec: [`0-trial.md`](0-trial.md) (TD-R1 to TD-R39). Build plan page: https://cla
 | 1 | the app in `squrell-today/app/` | R1 to R11, R34, R35 |
 | 2 | `SKILLS.md`, listing 1.7.0, routines 1.0.1, `scripts/today-cost.ts` | R12 to R33, R36 to R39 |
 
-One pull request into `feat/today`, no CI.
+One pull request into `feat/today` (#44), no CI. Plan approved by Roshan on 2026-12-26, with fixed item numbers.
 
 ### Readings the spec leaves open
 
@@ -43,7 +43,7 @@ One pull request into `feat/today`, no CI.
 
 | Check | Result |
 |---|---|
-| `bun test tests` | see the pull request |
+| `bun test tests` | 128 pass (#44) |
 | VAM's own manifest, page and publish-rule check (VAM `ac27c6e6`), once | accepts the page with an empty, an ordinary and a full list |
 | VAM's `vam-ask` with the skill's six questions | all answered, none cut, with a full list |
 | `vam catalog validate --strict` on the listing's four artifacts | no error, no warning |
