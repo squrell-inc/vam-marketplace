@@ -96,7 +96,7 @@ SELECT item, state, title, why, due, next, position, waiting_on, same_as FROM it
 
 ```sql
 -- open_you
-SELECT item, state, title, substr(why, 1, 60) AS why, due, substr(next, 1, 60) AS next, position, waiting_on, same_as FROM items WHERE source = 'you' AND state IN ('todo', 'working', 'waiting', 'later') ORDER BY item
+SELECT item, state, title, substr(why, 1, 50) AS why, due, substr(next, 1, 50) AS next, position, same_as FROM items WHERE source = 'you' AND state IN ('todo', 'working', 'waiting', 'later') ORDER BY item
 ```
 
 One item in full, with its id at the source and its link, and every item joined with it:
@@ -197,9 +197,9 @@ for the other report.
    - Leave out a line without an id or a title, and every line after the tenth.
 
    If there is no `ITEM` line, press `add` with no rows, so the app knows that this source was read.
-   Do that only if the report has at least one line that starts with SPRINT, MEETING or CLOSED, or
-   ends with `END`. A report with none of these did not do the job, for example because a sign-in
-   has expired: treat it as failed, as in step 5.
+   Do that only if the report ends with `END` and holds nothing but its fixed lines. If it has no
+   `ITEM` line and says something else, for example that a sign-in has expired, or if it was cut, it
+   did not do the job: treat it as failed, as in step 5.
 3. For the `CLOSED` lines, ask `source_ids` to find the item numbers, then press `clear` with a row
    of `item` and `reason` for each, the reason at most 160 characters. A `CLOSED` line counts only for
    an id that the fire asked about: look at the ids in the message of your own delegate_run call in

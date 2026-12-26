@@ -282,7 +282,9 @@ describe("the Today app", () => {
     app.agent("new_day");
     app.agent("add", { source: "mail", rows: [ticket(2)] });
     app.agent("sort", { rows: [{ item: 1, position: 1, same_as: 2 }, { item: 2, position: 1 }] });
-    expect(app.person("done", { item: 2 }).state.trial).toMatchObject({ shown: 1, did_yourself: 1 });
+    expect(app.person("done", { item: 2 }).state.trial).toMatchObject({ shown: 1, did_yourself: 1, added: 1 });
+    app.person("undo", { item: 2 });
+    expect(app.person("not_task", { item: 1 }).state.trial).toMatchObject({ shown: 1, not_task: 1, not_task_share: 1 });
   });
 
   test("later comes back on its day, Friday to Monday (TD-R9)", () => {
@@ -395,6 +397,7 @@ describe("the Today app", () => {
     }
     for (let i = 0; i < 20; i++) app.person("add", { title: long(100), why: long(160), due: "2026-12-28" });
     app.agent("sort", { rows: Array.from({ length: 40 }, (_, i) => ({ item: i + 1, position: i + 1, next: long(160) })) });
+    for (let i = 1; i <= 40; i++) app.agent("wait", { item: i, on: long(100) });
     const q = queries();
     const size = (rows: unknown) => Buffer.byteLength(JSON.stringify(rows));
     const want: Record<string, number> = { wetrack: 10, mail: 10, you: 20 };

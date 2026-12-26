@@ -505,7 +505,7 @@ class Today:
                 continue
             past = history.setdefault(item, [])
             if what == "added":
-                added.add(item)
+                added.add(head_of[item])
             elif what == "shown":
                 first_shown.setdefault(head_of[item], date.fromisoformat(e["day"]))
             elif what in ("started_suggested", "started_other", "cleared", "done", "not_task", "later"):
@@ -528,7 +528,7 @@ class Today:
             elif workdays_after(day, self.day) >= WORKDAYS_TO_ANSWER:
                 waiting += 1
 
-        dropped = sum("not_task" in dict(past).values() for past in history.values())
+        dropped = len({head_of[item] for item, past in history.items() if "not_task" in dict(past).values()})
         # From the first morning to the last one that ran. A morning that never ran is a missed one.
         workdays = missed = 0
         if days:

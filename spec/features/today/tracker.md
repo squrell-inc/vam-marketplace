@@ -33,7 +33,8 @@ One pull request into `feat/today`, no CI.
 - **Workdays and missed mornings** run from the first to the last morning that ran.
 - **The assistant** may add an item with source `you` when the person asks for it in words.
 - **A handed-over item** gets the title `Today item <number>: ...`, so its report closes the item.
-- **A report without any of the fixed lines** (such as "please reconnect") counts as failed.
+- **A report with no `ITEM` line** counts as an update only when it is whole and holds nothing but its fixed
+  lines. "Please reconnect" counts as failed.
 - **A late report** of an earlier morning is saved too, and gets one line.
 - **An open list question** leaves links out, and shortens the reason of the person's own items, so a full
   list fits 16 KiB. `one_item` gives one item in full.
