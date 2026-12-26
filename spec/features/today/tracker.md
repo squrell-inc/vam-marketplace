@@ -21,10 +21,11 @@ One pull request into `feat/today` (#44), no CI. Plan approved by Roshan on 2026
 - **Joined items** are one item: any of their numbers works, and a press changes all of them. They take
   the first of these states that one of them has: working, waiting, later, to do. So a mail that joins
   an item the person put off does not bring it back early. In the counts they are one, with one answer.
-- **A `done` item comes back** only when the report gives a due day and it differs from the saved one.
+- **A `done` ticket comes back** only when the report gives a due day and it differs from the saved one.
   A report without a due day does not bring it back.
 - **An update** keeps the old why, link and next step where the report left them empty. The due day is
   always taken from the report.
+- **A `done` mail** also comes back when a report on a later day lists it again (Roshan, 2026-12-26).
 - **Coming back** splits a joined item: only the reported one opens again.
 - **Undo** lasts until something else changes the item. It works also when ten items of the source are
   open, so a source can hold a few more than ten for a while.
@@ -52,7 +53,6 @@ One pull request into `feat/today` (#44), no CI. Plan approved by Roshan on 2026
 
 ### Known gaps, from the spec's own rules
 
-- TD-R4: a new mail in a conversation that is `done` does not come back, unless its due day changed.
 - TD-R8: a joined pair closes together, so an answered mail also closes its ticket on the list.
 
 ### After the release
