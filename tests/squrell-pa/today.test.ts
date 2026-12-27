@@ -801,7 +801,7 @@ describe("the cost script", () => {
 
 describe("the listing", () => {
   test("the listing ships the Today skill (TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.7.0");
+    expect(listing().ref).toBe("squrell-pa-v1.9.0");
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: "listings/squrell-pa/skills/squrell-today" });
     const m = json("listings/squrell-pa/skills/squrell-today/manifest.json");
     expect(m.resourceId.urn).toBe(TODAY_URN);
@@ -824,10 +824,10 @@ describe("the listing", () => {
     expect(routines).not.toContain("routine thread");
   });
 
-  test("the tool rules are unchanged (TD-R37)", () => {
-    // The seventeen rules themselves are pinned in listing.test.ts.
+  test("the tool rules are pinned (TD-R37, CH-R300)", () => {
+    // The eighteen rules themselves are pinned in listing.test.ts.
     expect(agent().permissions.tools.default).toBe("deny");
-    expect(agent().permissions.tools.rules).toHaveLength(17);
+    expect(agent().permissions.tools.rules).toHaveLength(18);
   });
 
   test("Today is a quiet trial (TD-R38)", () => {
