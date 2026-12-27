@@ -18,7 +18,7 @@ One pull request into the lane, no CI. No model and no node was used.
 
 | Check | Result |
 |---|---|
-| `bun test tests` | 215 pass |
+| `bun test tests` | 217 pass |
 | VAM's own manifest and page check (VAM `643a390e`), once, with an empty, a 1.7, an ordinary and a full page | accepted; the 1.7 page draws |
 | VAM's `vam-ask` with the skill's nine questions, on six full sources | all answered, none cut |
 | `vam catalog validate --strict` | the same 20 warnings as before the phase, none from `squrell-pa` |
@@ -29,9 +29,18 @@ One pull request into the lane, no CI. No model and no node was used.
 
 The item rows, `begin`, item numbers and the `link` field are as in 1.7. The hand-off message now asks every source for a web link.
 
+### Review
+
+A separate read-only reviewer checked every requirement. It found gaps in the skill's steps: setting up again lost the list,
+two tries could stall, a refused try was not told, and a lost agent's way out was missing when nothing started. All are fixed.
+
 ### Known gaps
 
 - A change of sources within an hour after the app's update does not see a round that the 1.7 app started. Its reports would be lost.
+- A source whose hand-off was refused or failed also counts as "asked and not reported" (OA-R20), so dropping it waits
+  up to an hour after the round.
+- A report that comes only after the next round began counts for that next round: its "not updated" note goes, and a
+  change of sources is allowed although the new report is still out.
 - Items closed because their source was dropped count as "Closed at the source before an answer".
 - The skill's text grew from 16 KB to 24 KB. Each round reads it at the fire and, if it is no longer in the thread, at a report.
 

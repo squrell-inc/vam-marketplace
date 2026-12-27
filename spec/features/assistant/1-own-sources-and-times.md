@@ -4,7 +4,8 @@ code: OA (OA1 uses OA-R1 to OA-R49)
 lane: feat/assistant
 phase: OA1 (size M)
 title: Your own sources and times
-status: approved
+status: verified
+verified_at: 2026-12-27, on the lane; the five checks by hand and OA-R34 are open
 approved_by: Roshan, with both recommended answers (the button `set_sources`, and the setup question)
 approved_at: 2026-12-27T09:29Z
 owner_page: https://claude.ai/artifact/3kQcMVR7YXYLJpF71YjNo9
@@ -307,9 +308,11 @@ They settle what the text above leaves open, and change no requirement.
 | R2 | `new_day` without `sources` also removes an older saved list, so the app follows the schedule's text |
 | R1 | "Exactly that list": a text is saved as it came. An agent id has at most 200 characters and starts with `urn:vam:agent:`. No part holds the sign `\|` |
 | R7, R9 | Two more facts of the page data: `note_count`, because a page can't count, and the old names `workdays` and `missed_mornings`, now for rounds, so that the last page of 1.7 still shows |
-| R9 | A report counts for the round that asked it, also when it comes after midnight |
+| R9 | A report counts for the last round that began before it, so also when it comes after midnight. The app can't see that a report belongs to an earlier round, as in T0 |
 | R20 | The app's own answer says if a round of the last hour still waits, so the assistant needs no clock |
 | R24 | A hand-off that asks only `tickets` gets 24 as `<hours>`, since only messages use it |
+| R25 | Setting up again where the app still has a saved list, as after a stop, is a repair: it keeps that list |
+| R31 | When no hand-off started, the last line of the fire says it, since no morning message follows |
 | R28 | A late report of a source that was dropped meanwhile is not saved |
 
 ## Beside the open proposals

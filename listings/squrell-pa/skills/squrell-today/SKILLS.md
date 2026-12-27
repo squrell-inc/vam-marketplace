@@ -177,7 +177,9 @@ SELECT title, source FROM items WHERE state = 'dropped' ORDER BY closed_at DESC,
    schedule titled `Today` or a Today app, say so and offer to change or repair it, and never make
    a second one. A repair does only the steps below that are missing, and only in the workspace
    that Today lives in: with a schedule but no app here, Today is probably in another workspace,
-   so ask as in step 2 before you do anything here.
+   so ask as in step 2 before you do anything here. A repair keeps the saved list: if the app is here,
+   ask `sources`. If there is a row, that is the list for steps 6 to 8, also when the member named no
+   sources. Tell them which sources it has.
 2. If there is no Today, ask if this is a workspace made for Today. If it is not, tell the member how:
    make a new workspace named Today with Squrell PA, and write "set up Today" there. Set nothing up
    in another workspace.
@@ -190,11 +192,12 @@ SELECT title, source FROM items WHERE state = 'dropped' ORDER BY closed_at DESC,
    `title: "Today"`. The member can press **Pin** to keep it on their dashboard.
 5. Settle the sources. If the member named no sources, take WeTrack and mail: the message has no
    list, and you go on with step 6. If they named some:
+   - Before the first try, tell the member what step 7 says about "Always allow", because a try is a hand-off too.
    - Find the agent of each with `memory`, as in step 1 of "Adding, changing or dropping a source".
      If they may not use the agent of a source, leave that source out and say so.
    - Try each source that is not WeTrack or mail, as in step 3 there. The limits there hold too.
-   - After the last report, show all lines in one question. If they named neither WeTrack nor mail,
-     ask in it about WeTrack and mail too. Go on only on their yes.
+   - After the last report of a try, show all lines in one question. If no try is needed, ask it at once.
+     If they named neither WeTrack nor mail, ask in it about WeTrack and mail too. Go on only on their yes.
 6. Then call schedule_create with the `schedule` block. Change only this in it. If the member named
    sources, the `message` gets the whole list. If the member named a time or days, `when` gets
    those; without a wish it is 8:45 on workdays. Do not add `agentUrn` or
@@ -222,10 +225,13 @@ first, as in the next section, and change no source without it.
    agent, and change nothing.
 2. Look at the limits. If the change would leave no source, more than 6 sources or more than 4 agents, say
    which limit is met and offer what fits: pause or stop Today, or drop another source.
-3. Try a new source once, before you change anything: one delegate_run to its agent, titled
+3. Try a new source once, before you change anything. Choose the parts of its line from the member's words
+   and what the agent does: a short name, `messages` for mail or chats and `tickets` for anything with a
+   state or a due day, and what to look for. Then make one delegate_run to its agent, titled
    `Today try <name>`, with the hand-off message for this source only. `<hours>` is 72 and `<ids>`
-   is `none`. End the turn. Its report comes back into this chat, and you ask there if the member
-   wants it. Go on when they say yes. Dropping a source, or changing what one looks for, needs no try.
+   is `none`. Make all tries before you end the turn, one for each new source. Their reports come back
+   into this chat, and you ask there if the member wants them. If a try is denied or refused, no
+   report comes: say that and why, and ask if they still want it, at once or with the others. Go on when they say yes. Dropping a source, or changing what one looks for, needs no try.
 4. Ask `running`. If a source comes back, a round is still running: do not change the `run` block now,
    because the reports on their way would be lost. Say so, and offer to do it when the list is ready.
 5. Build the new text. Ask `sources` for the saved list, or take the default lines if there is no
@@ -299,7 +305,8 @@ A fire is a run that starts with the fire message. Nobody watches it.
 5. If a hand-off is denied or refused, do not try it again in this run, and go on with the others.
 6. End with one line, then task_complete. If at least one hand-off started: "Your list is on its
    way." Before it, name each source that was not asked and why, and each line that you left out. If none
-   started: "Today was not updated:" and the reason in a few words.
+   started: "Today was not updated:" and the reason in a few words. No morning message follows then, so if the
+   member may no longer use an agent, or it is gone, add here: "To stop asking it, write: drop <name>."
 
 ## A report
 
@@ -307,7 +314,7 @@ These are the reports of a round, one for each agent. They can come in one messa
 each one in this same turn; do not wait for the other reports.
 
 1. Look at your own delegate_run call with the same title in this thread: it has the sources and the
-   ids that this hand-off asked. The parts of a line are split by `|`, and the second one is the source.
+   ids that this hand-off asked. If two calls have this title, take the one whose sources the report names. The parts of a line are split by `|`, and the second one is the source.
    A line whose source this hand-off did not ask is not saved.
 2. Press `add` once for each source that this hand-off asked, with that source's `ITEM` lines as
    rows, in the order of the report: `source_id`, `title`, `why`, `due`, `link` and `next`. One bad
@@ -324,7 +331,7 @@ each one in this same turn; do not wait for the other reports.
    If a source has a `FAILED` line, do not press `add` for that source, and name it with its reason
    in the morning message.
 3. For the `CLOSED` lines, ask `source_ids` to find the item numbers, then press `clear` with a row
-   of `item` and `reason` for each, the reason at most 160 characters. A `CLOSED` line counts only for
+   of `item` and `reason` for each, the reason at most 160 characters and at most 40 rows in one press. A `CLOSED` line counts only for
    a source and an id that this hand-off asked about.
 4. If the report does not end with `END`, save its whole lines and drop a cut one. This part may be
    incomplete: say so in the morning message.

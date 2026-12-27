@@ -351,6 +351,15 @@ describe("the squrell-today skill: choosing the sources", () => {
     expect(md().replace(/\s+/g, " ")).toContain('If it starts with `Today try`, go to "The report of a try"');
   });
 
+  test("several new sources are tried together, and a refused try is told at once (OA-R13, OA-R14)", () => {
+    all(s(), [
+      "Make all tries before you end the turn",
+      "If a try is denied or refused, no report comes",
+      "ask if they still want it",
+      "Choose the parts of its line",
+    ]);
+  });
+
   test("a try changes nothing (OA-R14)", () => {
     all(t(), [
       "Press no button",
@@ -429,6 +438,13 @@ describe("the squrell-today skill: own times and setup", () => {
       "ask in it about WeTrack and mail too",
       "whole list",
       "may not use the agent of a source, leave that source out and say so",
+      "If no try is needed, ask it at once",
+      // Setting up again, after a stop or 90 days, must not lose the list.
+      "A repair keeps the saved list",
+    ]);
+    // A try is the first hand-off, so its card is explained before it (TD-R15).
+    expect(inOrder(setup(), ["Before the first try", '"Always allow"', "Try each"])).toBe(true);
+    all(setup(), [
     ]);
   });
 });
@@ -485,7 +501,14 @@ describe("the squrell-today skill: the round", () => {
     expect(md()).not.toMatch(/\bSPRINT\b|\bMEETING\b/);
   });
 
+  test("a report with many closed items, or a title used twice (OA-R28, OA-R29)", () => {
+    expect(manifest().actions.clear.input.rows.maxItems).toBe(40);
+    all(r(), ["at most 40 rows in one press", "If two calls have this title"]);
+  });
+
   test("a lost agent is named with a way out (OA-R31)", () => {
+    // Also when nothing started, since no morning message follows then.
+    all(f(), ["may no longer use", '"To stop asking it, write: drop <name>."']);
     all(m(), ["may no longer use its agent", "the agent is gone", '"To stop asking it, write: drop <name>."']);
   });
 
