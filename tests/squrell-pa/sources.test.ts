@@ -262,7 +262,7 @@ describe("the sources in the Today app", () => {
     app.sql(read("tests/squrell-pa/fixtures/today-1.7.sql"));
     app.at("2026-12-28", "09:00");
     const s = app.agent("set_sources", { sources: lines(DEFAULT_LINES) }).state;
-    for (const k of ["next_up", "more", "moving", "later", "closed"]) expect(s[k], k).toEqual(page[k]);
+    for (const k of ["next_up", "more", "moving", "later", "closed"]) expect(s[k], k).toEqual(page[k].map((i: any) => ({ ...i, chat_name: `${i.item}. ${i.title}` }))); // TD-R60
     // Mail was asked by the old app and did not report.
     expect(s.source_notes).toEqual([page.mail_note]);
     // Two mornings ran, on one mail was missing. The old app counted the free Friday too.

@@ -309,6 +309,7 @@ If `feat/agent-apps` reaches `main` first, `main` is merged into this lane.
 | 2026-12-27 | TD-R40 (new), TD-R37, the mail hand-off, out of scope | B | Roshan 2026-12-27 (build thread) | | Mail items get a link. Squrell PA 1.7.1 with `squrell-today` 1.0.1, and Microsoft 365 1.0.4. The mail reply may have 7,500 characters, because links are long. |
 | 2026-12-27 | TD-R10 | B | Roshan 2026-12-27 (layout recommendations, question 5) | #52 | The page has two columns: the list to work through, and everything else beside it. No field or button is lost. Part of 1.7.1. |
 | 2026-12-27 | TD-R40 | A | | #52 | A newer mail report without a usable link clears the item's older link, so **Open** never leads to an outdated place. |
+| 2026-12-27 | TD-R10, TD-R20, TD-R29 | B | Roshan 2026-12-27 (Start button spec) | | Each open item has **Start**, each started one **Continue**: TD-R60 to R63 in VAM's `spec/features/today/1-start-button.md`. The line "To start one, write to your assistant" goes away; writing "start 3" still works. |
 
 ## Questions to the owner
 
