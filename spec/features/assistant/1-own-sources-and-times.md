@@ -17,7 +17,7 @@ repos:
   - vam-marketplace   # the only one
 new_routes: []
 changed_routes: []
-new_tool_rules: []   # `remember` comes with OA2
+new_tool_rules: []   # `remember` comes with ME2
 new_app_buttons:
   - "`set_sources` in the Today app (approved by Roshan, 2026-12-27)"
 locked_decisions_relied_on:
@@ -307,7 +307,8 @@ asks every source for a web link, so a mail link shows as soon as the Microsoft 
 
 - `feat/assistant` in vam-marketplace was cut from `main`, which has `try_app` and the published 1.7.0. Before the build it takes in `feat/chores`, because this builds on Chores' Squrell PA. After that it can't be released before Chores.
 - One pull request into the lane, no CI. The tests come first, failing. `bun test tests` and `vam catalog validate --strict` run in the thread.
-- OA2 and the memory lane (ME2) also change this listing. The second one takes the next version.
+- ME2 (spec/features/memory/2-all-listings-may-remember.md) is built on this lane first, before Chores comes in, so that it can be used alone. OA1 then keeps ME2's rules and text.
+- Whichever change is merged first takes the next version of Squrell PA.
 
 ## Spec changes
 
