@@ -77,8 +77,8 @@ The spec is in VAM, `spec/features/today/1-start-button.md`; this repo holds Tod
 | TD-R63 | The README and the skill name v0.1.0-rc.11 |
 
 - **A node older than rc.11 can still install it.** `requiresNode` ignores the `-rc` part, so it can't tell rc.10 from rc.11.
-  There the page is refused, and the skill then says which VAM is needed and keeps the old app. So `feat/assistant` goes to
-  main only when the nodes run rc.11.
+  There the page is refused, and the skill then says which VAM is needed and keeps the old app. Roshan accepted this on
+  2026-12-28: only the team runs nodes, so older ones need no care.
 - The app makes each chat's name (`chat_name`): at most 100 characters, without characters that can't be seen, because VAM
   switches the button off for any other name.
 - The real page was drawn by VAM's own code and pressed in Squrell App, in Chromium with a made-up VAM. Not tried: a real
