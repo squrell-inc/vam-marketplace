@@ -805,7 +805,7 @@ describe("the cost script", () => {
 
 describe("the listing", () => {
   test("the listing ships the Today skill (TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.7.0");
+    expect(listing().ref).toBe("squrell-pa-v1.8.0");
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: "listings/squrell-pa/skills/squrell-today" });
     const m = json("listings/squrell-pa/skills/squrell-today/manifest.json");
     expect(m.resourceId.urn).toBe(TODAY_URN);
@@ -831,8 +831,9 @@ describe("the listing", () => {
   test("the tool rules are unchanged (TD-R37)", () => {
     // The rules themselves are pinned in listing.test.ts.
     expect(agent().permissions.tools.default).toBe("deny");
-    // Seventeen from 1.6.0, and `try_app`, which came with 1.7.0 from VAM's UA-R58. Today adds none.
-    expect(agent().permissions.tools.rules).toHaveLength(18);
+    // Seventeen from 1.6.0, and `try_app`, which came with 1.7.0 from VAM's UA-R58,
+    // and `remember` (ME-R200). Today adds none.
+    expect(agent().permissions.tools.rules).toHaveLength(19);
   });
 
   test("Today is a quiet trial (TD-R38)", () => {

@@ -18,6 +18,15 @@ and admits them read-only, marked as Squrell content.
 
 Licence: Apache-2.0 (see `LICENSE`).
 
+## Memory
+
+All listed agents may search and save memory: a preference or a correction that a member states in one
+chat is found again in a later chat with the same agent. Memory is per person and agent, so another
+agent doesn't see it.
+
+This works only on a node with the memory service. The node's operator installs it with
+`vam node init --broker memory`. Without it the agents work as before, and nothing is saved.
+
 ## How a node trusts it
 
 The Squrell node ships with this URL preconfigured: `https://github.com/squrell-inc/vam-marketplace`.
