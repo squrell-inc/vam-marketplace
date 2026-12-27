@@ -42,7 +42,7 @@ async function readChat(graph: Graph, chat: string, name: string | undefined, { 
   notEmptyHanded(reading, found);
   const out = shape(found, me, top);
   name ??= (await unlessMissing(() => newestChatNames(graph)))?.get(chat) ?? "";
-  return { name, ...out, more: out.more || (reading.left && !past) };
+  return { name, ...out, more: out.more || graph.slow || (reading.left && !past) };
 }
 
 async function readPerson(graph: Graph, person: string, wanted: Wanted) {
@@ -69,10 +69,11 @@ async function readChannel(graph: Graph, team: string, channel: string, { since,
   });
   notEmptyHanded(reading, found);
   const out = shape(found, me, top, (id) => place("post", team, channel, id));
+  const name = await channelNameOf(graph, team, channel);
   return {
-    name: await channelNameOf(graph, team, channel),
+    name,
     ...out,
-    more: out.more || reading.left,
+    more: out.more || graph.slow || reading.left,
     note: "Replies are not shown, and an older post may have new replies. For the replies, read the post's own `where`.",
   };
 }
@@ -81,10 +82,11 @@ async function readPost(graph: Graph, team: string, channel: string, post: strin
   const me = await graph.me();
   const { value, next } = await graph.page(repliesPath(team, channel, post), NEWEST);
   const out = shape(value.filter((m) => isWritten(m) && isAfter(m, since)), me, top);
+  const name = await channelNameOf(graph, team, channel);
   return {
-    name: await channelNameOf(graph, team, channel),
+    name,
     ...out,
-    more: out.more || value.length >= 50 || next !== "",
+    more: out.more || graph.slow || value.length >= 50 || next !== "",
     note: "These are the replies. The post itself is in the channel's list.",
   };
 }

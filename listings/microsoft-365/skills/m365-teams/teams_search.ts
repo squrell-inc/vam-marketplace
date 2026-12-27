@@ -1,9 +1,9 @@
 // teams_search: words in all chats and channels (POST /v1.0/search/query, a read that Microsoft offers only as POST).
-import { Graph, SlowError, ToolError, instant, runTool, text, time, whole, type Options } from "./lib/graph.ts";
+import { Graph, ToolError, instant, runTool, text, time, unreadable, whole, type Options } from "./lib/graph.ts";
 import { channelNames, newestChatNames, unlessMissing } from "./lib/lists.ts";
 import { personName } from "./lib/names.ts";
 import { place } from "./lib/places.ts";
-import { fit, plainText } from "./lib/words.ts";
+import { fit, nameOfSender, plainText } from "./lib/words.ts";
 
 const MATCHES = 25;
 const NAMED_TEAMS = 5;
@@ -55,20 +55,21 @@ export async function teamsSearch(args: Record<string, any>, options?: Options) 
   const graph = new Graph(options);
   const json = await graph.post("/v1.0/search/query", { requests: [request] });
 
-  const containers: any[] = (json?.value ?? []).flatMap((v: any) => v?.hitsContainers ?? []);
+  if (!Array.isArray(json.value)) throw unreadable();
+  const containers: any[] = json.value.flatMap((v: any) => v?.hitsContainers ?? []);
   const found = containers
     .flatMap((c) => c?.hits ?? [])
     .filter((h) => h?.resource && (since === undefined || time(h.resource.createdDateTime) >= since))
     .sort((a, b) => time(b.resource.createdDateTime) - time(a.resource.createdDateTime));
   const { kept, left } = fit(found.slice(0, top).map((h) => ({ text: summary(h.summary), resource: h.resource })));
 
-  const { names, slow } = await namesOf(graph, kept.map((m) => m.resource));
+  const names = await namesOf(graph, kept.map((m) => m.resource));
   return {
     messages: kept.map(({ text, resource }) => {
       const where = placeOf(resource);
       const sender = resource.from?.emailAddress;
       return {
-        from: personName(sender?.name ?? resource.from?.user?.displayName, sender?.address),
+        from: personName(sender?.name || nameOfSender(resource.from), sender?.address),
         at: resource.createdDateTime ?? "",
         text,
         ...(where ? { where } : {}),
@@ -76,7 +77,7 @@ export async function teamsSearch(args: Record<string, any>, options?: Options) 
         link: resource.webLink ?? "",
       };
     }),
-    more: left || slow || found.length > top || containers.some((c) => c?.moreResultsAvailable === true),
+    more: left || graph.slow || found.length > top || containers.some((c) => c?.moreResultsAvailable === true),
   };
 }
 
@@ -84,24 +85,15 @@ export async function teamsSearch(args: Record<string, any>, options?: Options) 
 const summary = (s: unknown) => plainText(String(s ?? "").replace(/<ddd\s*\/?>/gi, "…"));
 
 /** The names of the chats and channels of these matches. A name that can't be found out is empty. */
-async function namesOf(graph: Graph, resources: any[]) {
-  let slow = false;
-  const ask = (get: () => Promise<Map<string, string>>) =>
-    unlessMissing(() =>
-      get().catch((e) => {
-        slow ||= e instanceof SlowError;
-        throw e;
-      }),
-    );
+async function namesOf(graph: Graph, resources: any[]): Promise<(resource: any) => string> {
   const origins = resources.map(origin);
-  const chats = origins.some((o) => o.chat) ? await ask(() => newestChatNames(graph)) : undefined;
+  const chats = origins.some((o) => o.chat) ? await unlessMissing(() => newestChatNames(graph)) : undefined;
   const teams = [...new Set(origins.filter((o) => !o.chat && o.team && place("channel", o.team, o.channel)).map((o) => String(o.team)))].slice(0, NAMED_TEAMS);
-  const channels = teams.length > 0 ? await ask(() => channelNames(graph, teams)) : undefined;
-  const names = (resource: any): string => {
+  const channels = teams.length > 0 ? await unlessMissing(() => channelNames(graph, teams)) : undefined;
+  return (resource) => {
     const o = origin(resource);
     return (o.chat ? chats?.get(o.chat) : channels?.get(`${o.team}/${o.channel}`)) ?? "";
   };
-  return { names, slow };
 }
 
 if (import.meta.main) await runTool(teamsSearch);

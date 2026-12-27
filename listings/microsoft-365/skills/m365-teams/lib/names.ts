@@ -18,7 +18,7 @@ const same = (a: unknown, b: unknown) => String(a ?? "").toLowerCase() === Strin
 
 /** The people of a chat without the member, sorted by name. */
 export function others(chat: any, me: string): any[] {
-  const members = Array.isArray(chat?.members) ? chat.members : [];
+  const members = Array.isArray(chat?.members) ? chat.members.filter(Boolean) : [];
   const key = (m: any) => `${personName(m?.displayName)}\n${personName(m?.email)}\n${m?.userId ?? ""}`;
   return members.filter((m: any) => !same(m?.userId, me)).sort((a: any, b: any) => key(a).localeCompare(key(b), "en"));
 }

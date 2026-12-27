@@ -42,6 +42,8 @@ export class Graph {
   private readonly deadline: number;
   private readonly sleep: (ms: number) => Promise<unknown>;
   private ownId = "";
+  /** The time was up at some point, so the answer may lack something. */
+  slow = false;
 
   constructor(options: Options = {}) {
     this.deadline = Date.now() + (options.limitMs ?? LIMIT_MS);
@@ -50,7 +52,11 @@ export class Graph {
 
   /** The member's own id. */
   async me(): Promise<string> {
-    if (!this.ownId) this.ownId = String((await this.get("/v1.0/me", "$select=id"))?.id ?? "");
+    if (!this.ownId) {
+      const id = (await this.get("/v1.0/me", "$select=id")).id;
+      if (typeof id !== "string" || !id) throw unreadable();
+      this.ownId = id;
+    }
     return this.ownId;
   }
 
@@ -65,9 +71,10 @@ export class Graph {
   /** One page of a list. A next page takes only the query of Microsoft's link, never its host or path. */
   async page(path: string, query = ""): Promise<Page> {
     const json = await this.get(path, query);
-    const link = typeof json?.["@odata.nextLink"] === "string" ? json["@odata.nextLink"] : "";
+    if (!Array.isArray(json.value)) throw unreadable();
+    const link = typeof json["@odata.nextLink"] === "string" ? json["@odata.nextLink"] : "";
     const at = link.indexOf("?");
-    return { value: Array.isArray(json?.value) ? json.value : [], next: at < 0 ? "" : link.slice(at + 1).replace(/#.*$/s, "") };
+    return { value: json.value.filter(Boolean), next: at < 0 ? "" : link.slice(at + 1).replace(/#.*$/s, "") };
   }
 
   private async call(method: "GET" | "POST", path: string, query: string, body?: unknown): Promise<any> {
@@ -75,18 +82,19 @@ export class Graph {
     if (isBusy(answer.status)) {
       const wait = answer.retryAfter ?? DEFAULT_WAIT_S;
       if (wait > LONGEST_WAIT_S) throw busy(answer.retryAfter);
-      if (Date.now() + wait * 1000 >= this.deadline) throw new SlowError();
+      if (Date.now() + wait * 1000 >= this.deadline) throw this.timeUp();
       await this.sleep(wait * 1000);
       answer = await this.send(method, path, query, body);
       if (isBusy(answer.status)) throw busy(answer.retryAfter);
     }
     if (answer.status < 200 || answer.status >= 300) throw failure(path, answer);
+    if (!answer.json || typeof answer.json !== "object") throw unreadable();
     return answer.json;
   }
 
   private async send(method: string, path: string, query: string, body?: unknown): Promise<Answer> {
     const left = this.deadline - Date.now();
-    if (left <= 0) throw new SlowError();
+    if (left <= 0) throw this.timeUp();
     try {
       const res = await fetch(process.env.VAM_EGRESS_ENDPOINT || "http://127.0.0.1:3128", {
         method,
@@ -102,9 +110,14 @@ export class Graph {
       const text = await res.text();
       return { status: res.status, text, json: parse(text), retryAfter: seconds(res.headers.get("retry-after")) };
     } catch (e) {
-      if ((e as Error)?.name === "TimeoutError" || Date.now() >= this.deadline) throw new SlowError();
+      if ((e as Error)?.name === "TimeoutError" || Date.now() >= this.deadline) throw this.timeUp();
       throw e;
     }
+  }
+
+  private timeUp(): SlowError {
+    this.slow = true;
+    return new SlowError();
   }
 }
 
@@ -130,6 +143,9 @@ function seconds(header: string | null): number | undefined {
   const at = Date.parse(header);
   return Number.isNaN(at) ? undefined : Math.max(0, Math.ceil((at - Date.now()) / 1000));
 }
+
+/** An answer that isn't what was asked for must not look like an empty one. */
+export const unreadable = () => new ToolError("Microsoft Graph answered with something that can't be read. Try again.");
 
 const isBusy = (status: number) => status === 429 || status === 503 || status === 504;
 

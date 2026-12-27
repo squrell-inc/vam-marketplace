@@ -4,7 +4,7 @@ code: TM (TM2 uses TM-R100 to TM-R199)
 lane: feat/assistant
 phase: TM2 (size M)
 title: Read Teams
-status: approved
+status: verified
 approved_by: the owner, with all recommended answers, the points under "Beyond the design" included
 approved_at: 2026-12-27T20:26Z
 owner_page: https://claude.ai/artifact/Ew5HHi52yfBBCyh2EhJo66
@@ -120,33 +120,33 @@ A test of a text proves what the agent is told, not what a model does.
 ### The skill and its addresses
 
 **TM-R100** WHEN the skill is checked THE SYSTEM SHALL ship the four tools with exactly the settled addresses, methods, inputs and mark, and no other tool, card or path prefix.
-Proves: listing "the four tools have these addresses and the mark". Status: pending
+Proves: listing "the four tools have these addresses and the mark". Status: met
 
 **TM-R101** WHEN a tool sends a request THE SYSTEM SHALL send it to an address its manifest declares, with the connection's placeholder and no token. For a next page it SHALL take only the query of Microsoft's link, never its host or path.
-Proves: tools "every request is declared" (the stand-in for VAM refuses any other in every test), "a next page can't lead elsewhere". Status: pending
+Proves: tools "every request is declared" (the stand-in for VAM refuses any other in every test), "a next page can't lead elsewhere". Status: met
 
 **TM-R102** WHEN `where` is not one of the four forms, or a part has a character that a slot doesn't take (TM1), THE SYSTEM SHALL refuse it before any request. Each part SHALL be percent-encoded.
-Proves: tools "a bad place sends nothing", "each kind of place reaches its address". Status: pending
+Proves: tools "a bad place sends nothing", "each kind of place reaches its address". Status: met
 
 **TM-R103** WHEN a chat, person or channel is named THE SYSTEM SHALL use the one naming function with the settled forms, in every tool.
-Proves: tools "names of people, groups and channels" (0, 5, 6 and 25 people, no title, no address), "all tools name a chat and a channel alike". Status: pending
+Proves: tools "names of people, groups and channels" (0, 5, 6 and 25 people, no title, no address), "all tools name a chat and a channel alike". Status: met
 
 ### The tools
 
 **TM-R110** WHEN `teams_chats` runs THE SYSTEM SHALL look through chats and give those with a last message after `since`, newest first. A chat SHALL be `unread` when its last message is from someone else and later than the time the member last read it, or they never did. When the last message is a system message or a deleted one, it shows as `[system message]` or `[deleted]`. The chat SHALL then be `unread` by its time alone, so that a message before it is not missed.
-Proves: tools "chats are newest first and stop at since", "unread is judged by the last message" (also a system message after an unread one). Status: pending
+Proves: tools "chats are newest first and stop at since", "unread is judged by the last message" (also a system message after an unread one). Status: met
 
 **TM-R111** WHEN `teams_read` reads a chat THE SYSTEM SHALL give the newest `top` messages after `since`, oldest first, without system messages and deleted ones. It SHALL read at most four pages of 50, and stop when it has enough or a whole page is older than `since`. `name` is found among the 50 newest chats, or is empty.
-Proves: tools "a chat reads oldest first", "a page of system messages doesn't end the reading", "since is judged by the tool". Status: pending
+Proves: tools "a chat reads oldest first", "a page of system messages doesn't end the reading", "since is judged by the tool". Status: met
 
 **TM-R112** WHEN `where` is a person THE SYSTEM SHALL look through chats for the one-on-one chat with them and read it. WHEN there is none THE SYSTEM SHALL say so in `note`, with how many chats it looked through, and SHALL never create a chat. `more` is true if there were chats it didn't look through.
-Proves: tools "a person's chat is found", "no chat with a person is said and none is made" (all looked through, and 200 of more). Status: pending
+Proves: tools "a person's chat is found", "no chat with a person is said and none is made" (all looked through, and 200 of more). Status: met
 
 **TM-R113** WHEN `where` is a channel THE SYSTEM SHALL read at most four pages of 50 and give the newest `top` posts written after `since`, oldest first, each with its own `where`. Its own code sorts and filters them by the time they were written. `note` says that replies are not shown, and that an older post may have new replies. WHEN `where` is a post THE SYSTEM SHALL do the same with the 50 replies that Microsoft returns, and say in `note` that the post itself is in the channel's list. With 50 replies `more` is true. System messages and deleted ones are left out of both. `name` is the channel's name, or empty if it can't be found out.
-Proves: tools "a channel shows posts and says so", "a post shows its replies", "since and top in a channel and a post", "a missing channel name doesn't lose the posts". Status: pending
+Proves: tools "a channel shows posts and says so", "a post shows its replies", "since and top in a channel and a post", "a missing channel name doesn't lose the posts". Status: met
 
 **TM-R114** WHEN a message is given THE SYSTEM SHALL turn it into the settled plain text. One message SHALL have at most 4,000 characters, with `truncated` if cut. All messages of an answer SHALL have at most 20,000: the oldest are left out and `more` is true. `mine` is true for the member's own.
-Proves: tools "message text" (one case for each kind, broken HTML, plain text), "long answers keep the newest". Status: pending
+Proves: tools "message text" (one case for each kind, broken HTML, plain text), "long answers keep the newest". Status: met
 
 **TM-R115** WHEN `teams_search` runs THE SYSTEM SHALL ask Microsoft for 25 matches of `query`, `from` and the day before `since`, leave out what is older than `since`, and give the newest `top` with their text without tags. `where` is
 - the chat, if the match has `chatId`,
@@ -154,48 +154,48 @@ Proves: tools "message text" (one case for each kind, broken HTML, plain text), 
 - the channel, if only the team is named, and left out if not even that.
 
 `chat` is the name of a chat among the 50 newest, or of a channel in the first five teams of the matches, or empty. If only a name can't be found out, the matches SHALL still come.
-Proves: tools "search asks for words, sender and day", "a match leads to its chat, post or channel" (also a reply), "a missing name doesn't lose the match". Status: pending
+Proves: tools "search asks for words, sender and day", "a match leads to its chat, post or channel" (also a reply), "a missing name doesn't lose the match". Status: met
 
 **TM-R116** WHEN `teams_find` looks for a person THE SYSTEM SHALL match the start of the display, first or last name or the address in the member's own organization. For a chat it SHALL look through chats for the words in the title or people's names. For a team it SHALL match the team's name and give its channels, because a team itself can't be read. For a channel it SHALL go through at most 20 teams; "Sales > Offers" takes only teams that match "Sales". `note` says when not everything was looked through, and which teams refused to show their channels: one of them doesn't end the search.
-Proves: tools "a person is found by any part of the name" (also with an apostrophe), "a team brings its channels", "a channel in many teams", "a closed team is skipped and named", "nothing found says what was looked through". Status: pending
+Proves: tools "a person is found by any part of the name" (also with an apostrophe), "a team brings its channels", "a channel in many teams", "a closed team is skipped and named", "nothing found says what was looked through". Status: met
 
 ### Failures
 
 **TM-R120** WHEN Microsoft answers 403 to exactly `/chats`, `/me/joinedTeams`, `/users` or `/search/query`, or 403 to any other address of the skill with "scope" in its words (in any case), THE SYSTEM SHALL answer with failure text 1. WHEN it answers 403 or 404 in another way for one chat, channel, post or team THE SYSTEM SHALL answer with text 2, except where R113, R115 and R116 go on without it. Neither SHALL ever look like an empty result.
-Proves: tools "a missing permission says reconnect" (each address), "one closed chat is not a missing permission". VAM's side is proven in TM-R5. Unproven: Microsoft's real words, see the real test. Status: pending
+Proves: tools "a missing permission says reconnect" (each address), "one closed chat is not a missing permission". VAM's side is proven in TM-R5. Unproven: Microsoft's real words, see the real test. Status: met
 
 **TM-R121** WHEN Microsoft answers 429, 503 or 504 THE SYSTEM SHALL wait as long as `Retry-After` says (2 seconds without it) and try once more. If the wait is over 10 seconds, or the second try fails too, it SHALL answer with text 3.
-Proves: tools "too many requests waits once", "a long wait is reported". Status: pending
+Proves: tools "too many requests waits once", "a long wait is reported". Status: met
 
 **TM-R122** WHEN 25 seconds have passed since a tool started THE SYSTEM SHALL stop, waits included, and give what it has with `more` true, or text 4 if it has nothing. VAM ends a read tool after 30 seconds (`security.rs:2457`) and its answer would be lost.
-Proves: tools "a slow Teams gives what it has", "a slow Teams with nothing says so". Status: pending
+Proves: tools "a slow Teams gives what it has", "a slow Teams with nothing says so". Status: met
 
 ### The mark on mail
 
 **TM-R130** WHEN `m365-mail` 1.1.0 is installed THE SYSTEM SHALL have the mark on `mail_search`, `mail_read` and `calendar_list`, and on no other tool of the skill. The other four answer only with times or with what the agent sent. Nothing else in the skill changes. So saved choices no longer count in a chat that has read mail or meetings, until a new chat (TM-R21).
-Proves: listing "only the mail and calendar reads have the mark"; `tests/m365-mail/tools.test.ts` stays green. TM1 proves the pause. Status: pending
+Proves: listing "only the mail and calendar reads have the mark"; `tests/m365-mail/tools.test.ts` stays green. TM1 proves the pause. Status: met
 
 ### The agent and the listing
 
 **TM-R140** WHEN the Executive assistant is installed THE SYSTEM SHALL allow the four tools without a question, refer to `m365-teams` 1.0.0 and `m365-mail` 1.1.0, and carry the settled texts. Its other rules and the memory sentence at its end stay.
-Proves: listing "the assistant may read Teams and nothing more", "the assistant's text is the approved one"; `tests/memory/listings.test.ts` stays green. Status: pending
+Proves: listing "the assistant may read Teams and nothing more", "the assistant's text is the approved one"; `tests/memory/listings.test.ts` stays green. Status: met
 
 **TM-R141** WHEN the listing is read THE SYSTEM SHALL name the new skill in `marketplace.json`, and Teams in the listing's description and its README row. Its version is `microsoft-365-v1.2.0`, provisional until the release.
-Proves: listing "the listing ships both skills at the versions the assistant names". Status: pending
+Proves: listing "the listing ships both skills at the versions the assistant names". Status: met
 
 **TM-R142** WHEN the repository is validated THE SYSTEM SHALL accept exactly two findings: today's for `calendar_find_slots`, and the same words for `teams_search`, a read that Microsoft offers only as POST. `validate.yml` and the README's CI part say so. `VAM_COMMIT` moves to a VAM commit that has TM1.
-Proves: listing "the workflow accepts these two findings". `vam catalog validate --strict` and `vam connector validate` of the lane's VAM, run once in the build. Status: pending
+Proves: listing "the workflow accepts these two findings". `vam catalog validate --strict` and `vam connector validate` of the lane's VAM, run once in the build. Status: met
 
 ### VAM and the app
 
 **TM-R150** WHEN a node lists its connectors THE SYSTEM SHALL describe Microsoft 365 as "Mail, calendar and Teams in the member's own Microsoft 365 account, through Microsoft Graph." The file's `version` stays 1.1.0, because no release has it yet. The file is built into the node, so the text changes with the node's update.
-Proves: unit (`vam-spec`) `microsoft_365_names_teams`. Status: pending
+Proves: unit (`vam-spec`) `microsoft_365_names_teams`. Status: met
 
 **TM-R160** WHEN Microsoft 365 is connected and can sign in (`profile` is `entra`) THE SYSTEM SHALL show "Sign in again" beside "Disconnect" on its tile. It is disabled when the view is not `ready`, and a company account doesn't have it. `connectorTileView` gets a field for it, and `action` stays null. No other connector gets the button.
-Proves: new `src/components/mcp/ConnectorTiles.test.tsx` "Microsoft offers Sign in again", "not when the node isn't ready", "other connectors and a company account don't"; "connector tile states" in `oauthEntraProfile.test.ts` stays green. Status: pending
+Proves: new `src/components/mcp/ConnectorTiles.test.tsx` "Microsoft offers Sign in again", "not when the node isn't ready", "other connectors and a company account don't"; "connector tile states" in `oauthEntraProfile.test.ts` stays green. Status: met
 
 **TM-R161** WHEN the member presses it THE SYSTEM SHALL run the sign-in of Connect (`runConnectorFlow`) and never disconnect first. WHEN they cancel, or the sign-in fails before VAM is asked to save, THE SYSTEM SHALL send VAM nothing, so the old connection goes on. The title of the error is then "Could not sign in to Microsoft 365 again". WHEN it succeeds VAM replaces the row, its tokens and its list (TM-R4).
-Proves: `ConnectorTiles.test.tsx` "signing in again never disconnects"; `oauthEntraProfile.test.ts` "a cancelled sign-in sends nothing". Status: pending
+Proves: `ConnectorTiles.test.tsx` "signing in again never disconnects"; `oauthEntraProfile.test.ts` "a cancelled sign-in sends nothing". Status: met
 
 **TM-R170** WHEN TM2 is released THE SYSTEM SHALL go live in the order of "Release order", on the owner's word.
 Proves: Unproven (release step). Status: pending
@@ -265,3 +265,10 @@ Three known limits, as for Connect today:
 
 | date | requirement | class | approved by | PR | note |
 |---|---|---|---|---|---|
+| 2026-12-27 | TM-R111, R113, R115, R120 | A | found in the build | #55 | A name beside the answer is empty after any failure, a missing permission too. The messages still come |
+| 2026-12-27 | TM-R114 | A | found in the build | #55 | The title of a post in a channel is the first line of its text. The spec didn't name it, and some posts have little else |
+| 2026-12-27 | TM-R120 | A | found in the build | #55 | A 403 in plain text is VAM's own refusal (`proxy/mod.rs`), so it reads as "answered 403 (...)" and doesn't ask for a new sign-in |
+| 2026-12-27 | TM-R121, R122 | A | found in the build | #55 | A wait that would pass the 25 seconds isn't begun: the tool gives what it has, or text 4 |
+| 2026-12-27 | TM-R110, R114 | A | found in review | #55 | An attachment that Microsoft names without saying what it is shows as `[attachment]`, as in the preview of a chat's last message. A person without name and address is "unknown person" |
+| 2026-12-27 | TM-R115 | A | found in the build | #55 | A quote that isn't closed is left out of the search, and words with AND, OR or NOT stand in brackets before the sender and the day |
+| 2026-12-27 | TM-R120 | A | found in review | #55 | A good answer that can't be read is an error, never an empty result |

@@ -75,7 +75,9 @@ export function plainText(html: string, attachment: (id: string) => string = () 
   let out = "";
   let pre = 0;
   let link: { href: string; from: number } | null = null;
-  const newLine = () => {
+  const newLine = (opening = false) => {
+    // A paragraph that begins a list item stays behind its dash.
+    if (opening && /(^|\n)- $/.test(out)) return;
     out = out.replace(/ +$/, "");
     if (out && !out.endsWith("\n")) out += "\n";
   };
@@ -105,10 +107,10 @@ export function plainText(html: string, attachment: (id: string) => string = () 
     } else if (tag === "p") {
       // `<p>&nbsp;</p>` is how Teams writes an empty line.
       if (close && paragraph === "open" && /(^|\n) *$/.test(out) && out.trim()) out = `${out.replace(/ +$/, "")}\n`;
-      else newLine();
+      else newLine(!close);
       paragraph = close ? "" : "open";
     } else if (BLOCKS.has(tag)) {
-      newLine();
+      newLine(!close && tag !== "li");
       if (tag === "li" && !close) out += "- ";
     } else if (close) {
       if ((tag === "td" || tag === "th") && !/\s$/.test(out)) out += " ";
@@ -156,7 +158,8 @@ export function messageText(m: any): string {
   const byId = (id: string) => {
     const a = attachments.find((x) => x?.id === id);
     if (a) told.add(a);
-    return a ? attachmentText(a) : "";
+    // The preview of a chat's last message names an attachment without saying what it is.
+    return a ? attachmentText(a) : "[attachment]";
   };
   const content = String(m?.body?.content ?? "");
   const words = m?.body?.contentType === "html" ? plainText(content, byId) : content.trim();

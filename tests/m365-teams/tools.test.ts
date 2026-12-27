@@ -239,6 +239,7 @@ describe("names (TM-R103)", () => {
     expect(group([ME, person("Ben Roy"), person("Ana Silva")], "Launch")).toBe("Launch: Ana Silva, Ben Roy");
     expect(group([ME, person("Ben Roy"), person("Ana Silva")])).toBe("Ana Silva, Ben Roy");
     expect(group([ME, person("Ana Silva")], "Weekly review", "meeting")).toBe("Weekly review: Ana Silva");
+    expect(group([null, ME, person("Ana Silva"), { userId: "x" }])).toBe("unknown person, Ana Silva");
     expect(group([ME], "Launch")).toBe("Launch");
     expect(group([ME])).toBe("");
     expect(group([ME, ...many(5)])).toBe("P00 X, P01 X, P02 X, P03 X, P04 X");
@@ -522,6 +523,8 @@ describe("message text (TM-R114)", () => {
       ["<div>a<br>b<br/>c</div>", "a\nb\nc"],
       ["<p>one\n   two</p>\n<p>&nbsp;</p>\n<p>three</p>", "one two\n\nthree"],
       ["<ul><li>x</li><li>y</li></ul>", "- x\n- y"],
+      ["<ul><li><p>one</p></li><li><p>two</p></li><li></li><li>x</li></ul>", "- one\n- two\n-\n- x"],
+      ['<attachment id="unknown"></attachment>', "[attachment]"],
       ["<at id=\"0\">Ravi Kumar</at> hi", "@Ravi Kumar hi"],
       ["ok <emoji id=\"smile\" alt=\"🙂\" title=\"Smile\"></emoji>", "ok 🙂"],
       ["<img alt=\"😀\" itemtype=\"http://schema.skype.com/Emoji\" src=\"https://x/e.png\">", "😀"],
@@ -639,6 +642,12 @@ describe("teams_search (TM-R115)", () => {
     expect(out.messages.every((m: any) => m.chat === "")).toBe(true);
   });
 
+  test("an app's match names the app", async () => {
+    const resource = { id: "1", createdDateTime: at(1), from: { application: { displayName: "Build bot" } } };
+    routes["/search/query"] = { body: { value: [{ hitsContainers: [{ hits: [{ summary: "done", resource }] }] }] } };
+    expect((await run("teams_search", { query: "done" })).messages[0].from).toBe("Build bot");
+  });
+
   test("names are asked for only where a match needs them, for five teams at most", async () => {
     const hit = (i: number) => ({ summary: "x", resource: { id: `${i}`, createdDateTime: at(i), channelIdentity: { teamId: `t${i}`, channelId: "c" } } });
     routes["/search/query"] = { body: { value: [{ hitsContainers: [{ hits: range(7).map(hit), moreResultsAvailable: true }] }] } };
@@ -715,6 +724,11 @@ describe("teams_find (TM-R116)", () => {
     expect(out.more).toBe(true);
     expect(out.note).toContain("20 of 23 teams");
     expect(seen.filter((s) => s.path.endsWith("/channels"))).toHaveLength(20);
+  });
+
+  test("teams on a second page are found too", async () => {
+    Object.assign(routes, TEAMS, { "/me/joinedTeams": pages([[{ id: "team-it", displayName: "IT" }], [{ id: "team-sales", displayName: "Sales" }]]) });
+    expect((await run("teams_find", { name: "offers", kind: "channel" })).matches).toEqual([{ name: "Sales > Offers", where: CHANNEL }]);
   });
 
   test("a closed team is skipped and named", async () => {
@@ -796,6 +810,26 @@ describe("failures (TM-R120 to R122)", () => {
     await expect(run("teams_chats", {})).rejects.toThrow("answered 401 (InvalidAuthenticationToken: Access token has expired.)");
   });
 
+  test("an answer that can't be read is not an empty one", async () => {
+    const calls: [string, string, Record<string, unknown>][] = [
+      ["/me", "teams_chats", {}],
+      ["/chats", "teams_chats", {}],
+      ["/chats", "teams_read", { where: "person:u-ravi" }],
+      [CHAT_MESSAGES, "teams_read", { where: CHAT }],
+      ["/search/query", "teams_search", { query: "x" }],
+      ["/users", "teams_find", { name: "Ana", kind: "person" }],
+      ["/me/joinedTeams", "teams_find", { name: "Ana", kind: "team" }],
+    ];
+    for (const [path, name, args] of calls) {
+      for (const body of ["<html>a proxy's page</html>", "", "{}"]) {
+        const before = routes[path];
+        routes[path] = { body };
+        await expect(run(name, args), `${name} ${path} ${body}`).rejects.toThrow("can't be read");
+        routes[path] = before;
+      }
+    }
+  });
+
   test("VAM's own refusal is not Microsoft's", async () => {
     // VAM refuses with one line of plain text. Signing in again wouldn't help.
     routes["/chats"] = { status: 403, body: "microsoft-365 is not enabled on this node" };
@@ -849,6 +883,9 @@ describe("failures (TM-R120 to R122)", () => {
     routes["/search/query"] = { body: recorded("search.json") };
     routes["/chats"] = { delay: 1500, body: {} };
     expect(await run("teams_search", { query: "offer" }, 400)).toMatchObject({ messages: [{ chat: "" }, {}, {}, {}], more: true });
+    routes["/chats"] = { body: recorded("chats.json") };
+    Object.assign(routes, TEAMS, { "/teams/team-sales/channels": { delay: 1500, body: {} } });
+    expect(await run("teams_search", { query: "offer" }, 400)).toMatchObject({ messages: [{ chat: "Launch: Ana Silva, Ben Roy" }, { chat: "" }, {}, {}], more: true });
     Object.assign(routes, TEAMS, { "/teams/team-it/channels": { delay: 1500, body: {} } });
     const channels = await run("teams_find", { name: "general", kind: "channel" }, 400);
     expect(channels).toMatchObject({ matches: [{ name: "Sales > General" }], more: true });

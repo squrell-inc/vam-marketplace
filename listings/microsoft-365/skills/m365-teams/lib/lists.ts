@@ -51,12 +51,24 @@ export async function newestChatNames(graph: Graph): Promise<Map<string, string>
   return new Map(value.map((c) => [String(c?.id), chatName(c, me)]));
 }
 
+/** A list that is short in practice, with the pages it may still have. */
+async function whole(graph: Graph, path: string, query = ""): Promise<any[]> {
+  const page = await graph.page(path, query);
+  const all = page.value;
+  for (let n = 1, next = page.next; n < PAGES && next; n++) {
+    const more = await graph.page(path, next);
+    all.push(...more.value);
+    next = more.next;
+  }
+  return all;
+}
+
 export async function joinedTeams(graph: Graph): Promise<any[]> {
-  return (await graph.page("/v1.0/me/joinedTeams")).value;
+  return whole(graph, "/v1.0/me/joinedTeams");
 }
 
 export async function channelsOf(graph: Graph, team: string): Promise<any[]> {
-  return (await graph.page(channelsPath(team), "$select=id,displayName")).value;
+  return whole(graph, channelsPath(team), "$select=id,displayName");
 }
 
 /** The names of these teams' channels, by `team/channel`. A team that shows none is left out. */

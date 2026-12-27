@@ -47,3 +47,44 @@ two tries could stall, a refused try was not told, and a lost agent's way out wa
 ### At the release
 
 Settle the version of Squrell PA (`marketplace.json`, `listing.test.ts`, `today.test.ts`). It waits for the end of the ten trial days and for Chores (OA-R34).
+
+## Phase TM2: read Teams
+
+Spec: [`2-teams-read.md`](2-teams-read.md) (TM-R100 to TM-R170). Build plan page, approved by the owner on 2026-12-27: https://claude.ai/artifact/FsbPQBXRWdtdoxdbcpYXFp
+
+| Wave | Builds | Requirements | Pull request |
+|---|---|---|---|
+| 0 | `tests/m365-teams/`, failing first | all of this repo | #55 |
+| 1 | the skill `m365-teams` 1.0.0 | R100 to R122 | #55 |
+| 2 | the mark on mail reads, the Executive assistant, listing 1.2.0, the workflow | R130 to R142 | #55 |
+| 3 | the connector's text in VAM, "Sign in again" in Squrell App | R150, R160, R161 | VAM #595, Squrell-App #169 |
+
+No CI, no model, no node and no real Microsoft account was used.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `bun test tests` | 277 pass |
+| `vam catalog validate`, `vam connector validate` (VAM `c3d38d62`) with the workflow's own filter | exactly the two accepted findings |
+| `cargo test -p vam-spec --lib connector` | 93 pass |
+| Squrell-App `vitest run`, `tsc` | 2,987 of 2,988 pass; `PinTile.test.tsx` failed once under load and passes alone |
+| the tile at 390 and 1280 pixels wide, with a made-up VAM | looked at |
+
+### Review
+
+A separate read-only reviewer checked every requirement and tried odd answers. It found a good answer that can't be read shown as an empty
+result, an attachment missing from a chat's preview, an app's name missing in search, list items broken into lines, and `more` false after
+a slow name. All are fixed, each with a test. Requirements: 21 of 22 met; TM-R170 is the release itself.
+
+### At the release
+
+- Order: nodes, app, listing (TM-R170). Settle the listing's version (`marketplace.json`, `listing.test.ts`).
+- Move `VAM_COMMIT` in `validate.yml`, and the commit in the README, from the lane to the released commit.
+- The owner's real test: seven steps in the spec. Only it can show Microsoft's words for a missing permission, whether search takes
+  `from:` and `sent>=` as sent, and which ids a real match names.
+
+### For TM3 and TM4
+
+- `lib/names.ts` has the naming function, `lib/places.ts` the places. A chat's name shows five people, so TM3 must compare more.
+- Each skill is installed alone, so nothing may be imported from `m365-mail`.
