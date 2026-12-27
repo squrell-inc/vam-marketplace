@@ -11,14 +11,39 @@ from datetime import date, datetime, timedelta
 
 DB = "data/today.db"
 INDIA = timedelta(hours=5, minutes=30)
-SOURCES = {"wetrack": "WeTrack", "mail": "Mail", "you": "You"}
-REPORTING = ("wetrack", "mail")  # the sources that other agents report for
-MOST_OPEN = {"wetrack": 10, "mail": 10, "you": 20}
+OWN = "you"  # the person's own items; every other source is one that an agent reports for
+# The list when the schedule has none: the two default lines of the skill.
+DEFAULT_SOURCES = (
+    {
+        "name": "wetrack",
+        "agent": "WeTrack assistant",
+        "urn": "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
+        "kind": "tickets",
+        "look_for": "my tickets that are overdue, due within two working days, waiting for me, or high priority in"
+        " the current sprint. One NOTE with the days left in the sprint and how many of my tickets are open",
+    },
+    {
+        "name": "mail",
+        "agent": "Executive assistant",
+        "urn": "urn:vam:agent:hub.squrell.cloud/squrell/executive-assistant",
+        "kind": "messages",
+        "look_for": "mail that waits for my answer or action. One NOTE for each of today's meetings, with start and"
+        " end in India time",
+    },
+)
+DEFAULT_NAMES = {source["name"] for source in DEFAULT_SOURCES}
+MOST_SOURCES = 6
+MOST_AGENTS = 4
+SOURCE_NAME = re.compile(r"[a-z0-9-]{1,20}")
+AGENT_ID = re.compile(r"urn:vam:agent:[^\s|]{1,186}")
+KINDS = ("messages", "tickets")
+MOST_OPEN = 10
+MOST_OPEN_OWN = 20
 # Joined items take the first of these states that one of them has.
 OPEN = ("working", "waiting", "later", "todo")
 FIRST_SHOWN = 7
 WORKDAYS_TO_ANSWER = 3
-LIMITS = {"title": 100, "why": 160, "next": 160, "reason": 160, "on": 100}
+LIMITS = {"title": 100, "why": 160, "next": 160, "reason": 160, "on": 100, "agent": 60, "look_for": 300}
 SOURCE_ID = re.compile(r"[A-Za-z0-9_\-=+/.:#]{1,200}")
 LINK = re.compile(r"https://[^\s<>\"]+")
 
@@ -98,6 +123,58 @@ def day_value(values, name, at=""):
         raise bad(f"{at}{name} must be a day as YYYY-MM-DD, or left out") from None
 
 
+def source_part(row, name, at):
+    """A text of a source line, kept as it came: the line must read the same in the schedule."""
+    raw = row.get(name)
+    if not isinstance(raw, str) or not raw.strip():
+        raise bad(f"{at}{name} is missing")
+    if len(raw) > LIMITS[name]:
+        raise bad(f"{at}{name} has {len(raw)} characters, at most {LIMITS[name]} fit")
+    if "|" in raw or len(raw.splitlines()) > 1 or re.search(r"[\x00-\x1f\x7f]", raw):
+        raise bad(f"{at}{name} must be on one line, without the sign |")
+    return raw
+
+
+def read_sources(raw):
+    """The list of sources as it is saved, or the first fault in it."""
+    if not isinstance(raw, list) or not raw:
+        raise bad("sources must have at least one source")
+    if len(raw) > MOST_SOURCES:
+        raise bad(f"sources has {len(raw)} rows, at most {MOST_SOURCES} sources fit")
+    names, agents, sources = set(), set(), []
+    for n, row in enumerate(raw, 1):
+        at = f"row {n}, "
+        if not isinstance(row, dict):
+            raise bad(f"{at}a source needs name, agent, urn, kind and look_for")
+        name, urn, kind = row.get("name"), row.get("urn"), row.get("kind")
+        if not (isinstance(name, str) and SOURCE_NAME.fullmatch(name)):
+            raise bad(f"{at}name must be 1 to 20 small letters, digits or -")
+        if name == OWN:
+            raise bad(f"{at}{OWN} is the person's own and can't be in the list")
+        if name in names:
+            raise bad(f"{at}{name} is in the list twice")
+        agent = source_part(row, "agent", at)
+        if not (isinstance(urn, str) and AGENT_ID.fullmatch(urn)):
+            raise bad(f"{at}urn must be an agent's id, such as urn:vam:agent:..., at most 200 characters")
+        if kind not in KINDS:
+            raise bad(f"{at}kind must be messages or tickets")
+        look_for = source_part(row, "look_for", at)
+        names.add(name)
+        agents.add(urn)
+        if len(agents) > MOST_AGENTS:
+            raise bad(f"{at}this is one agent too many, at most {MOST_AGENTS} agents fit")
+        sources.append({"name": name, "agent": agent, "urn": urn, "kind": kind, "look_for": look_for})
+    return sources
+
+
+def label(source):
+    """What the page calls a source. It needs no list, so items of a dropped source keep it."""
+    if source == "wetrack":
+        return "WeTrack"
+    words = source.replace("-", " ")
+    return words[:1].upper() + words[1:]
+
+
 def next_workday(day):
     day += timedelta(days=1)
     while day.weekday() > 4:
@@ -132,6 +209,17 @@ class Today:
 
     def rows(self, sql, *args):
         return self.db.execute(sql, args).fetchall()
+
+    def sources(self):
+        """The saved list, or the default two."""
+        saved = self.rows("select value from meta where key = 'sources'")
+        return json.loads(saved[0][0]) if saved else DEFAULT_SOURCES
+
+    def save_sources(self, sources):
+        # As plain text, so that a full list fits one answer of a question.
+        self.db.execute(
+            "insert or replace into meta values ('sources', ?)", (json.dumps(sources, ensure_ascii=False),)
+        )
 
     def event(self, what, item=None, source=None):
         self.db.execute(
@@ -179,25 +267,41 @@ class Today:
             "select count(*) from items where source = ? and state in ('working', 'waiting', 'todo', 'later')", source
         )[0][0]
 
+    def most_open(self, source):
+        return MOST_OPEN_OWN if source == OWN else MOST_OPEN
+
     # ---- the assistant's buttons
 
+    def set_sources(self, values):
+        sources = read_sources(values.get("sources"))
+        self.save_sources(sources)
+        return {"message": "Sources: " + ", ".join(label(source["name"]) for source in sources)}
+
     def new_day(self, values):
+        # The round follows the schedule's text: a schedule without a list means the default two.
+        if values.get("sources") is None:
+            self.db.execute("delete from meta where key = 'sources'")
+        else:
+            self.save_sources(read_sources(values["sources"]))
         today = self.day.isoformat()
         back = self.rows(
             "select * from items where state = 'later' and back_on <= ? and same_as is null", today
         )
         for row in back:
             self.move(row, "back")
-        self.db.execute("insert or replace into meta values ('new_day', ?)", (self.now,))
         self.event("new_day")
+        for source in self.sources():
+            self.event("source_asked", source=source["name"])
         return {"message": f"The day has started. {len(back)} came back from Later.", "back": len(back)}
 
     def add(self, values):
         if self.who == "person":
             return self.add_own(values)
         source = values.get("source")
-        if source not in SOURCES:
-            raise bad("source must be wetrack, mail or you, with the items in rows")
+        if not source or not isinstance(source, str):
+            raise bad("source is missing: send it with the items in rows")
+        if source != OWN and source not in {listed["name"] for listed in self.sources()}:
+            raise bad(f"{source} is not a source of this list")
         if any(values.get(name) for name in ("title", "why", "due")):
             raise bad("send the items in rows, not in title, why and due")
         rows = [
@@ -214,17 +318,16 @@ class Today:
                 left_out.append(row["source_id"] or row["title"])
             else:
                 counts[outcome] += 1
-        if source in REPORTING:
-            self.db.execute("insert or replace into meta values (?, ?)", (f"updated_{source}", self.now))
+        if source != OWN:
             self.event("source_updated", source=source)
-        message = f"{SOURCES[source]}: {counts['added']} added, {counts['updated']} updated"
+        message = f"{label(source)}: {counts['added']} added, {counts['updated']} updated"
         if left_out:
-            message += f". {len(left_out)} left out, because {MOST_OPEN[source]} are open"
+            message += f". {len(left_out)} left out, because {self.most_open(source)} are open"
         return {"message": message, **counts, "left_out": left_out}
 
     def read_row(self, row, at, source):
         source_id = row.get("source_id") or None
-        if source_id is None and source in REPORTING:
+        if source_id is None and source != OWN:
             raise bad(f"{at}source_id is missing")
         if source_id is not None and not (isinstance(source_id, str) and SOURCE_ID.fullmatch(source_id)):
             raise bad(f"{at}source_id may hold only letters, digits and _ - = + / . : #, at most 200")
@@ -241,7 +344,7 @@ class Today:
         }
 
     def insert(self, source, row):
-        if self.open_count(source) >= MOST_OPEN[source]:
+        if self.open_count(source) >= self.most_open(source):
             return "full"
         cursor = self.db.execute(
             "insert into items (source, source_id, title, why, due, link, next) values (?, ?, ?, ?, ?, ?, ?)",
@@ -257,11 +360,12 @@ class Today:
         new = {name: value for name, value in row.items() if value or name == "due"}
         if old["state"] == "done":
             new_due = row["due"] and row["due"] != old["due"]
-            # A mail listed again on a later day needs the person again. A ticket may just be still open.
-            written_again = old["source"] == "mail" and old["closed_day"] < self.day.isoformat()
+            # A message listed again on a later day needs the person again. A ticket may just be still open.
+            kind = next((s["kind"] for s in self.sources() if s["name"] == old["source"]), None)
+            written_again = kind == "messages" and old["closed_day"] < self.day.isoformat()
             if not (new_due or written_again):
                 return "kept_closed"
-            if self.open_count(old["source"]) >= MOST_OPEN[old["source"]]:
+            if self.open_count(old["source"]) >= self.most_open(old["source"]):
                 return "full"
             # It comes back alone: what it was joined with stays closed, and no undo reaches across.
             for member in self.group(old):
@@ -339,7 +443,7 @@ class Today:
             if not head["next"]:
                 continue
             # A joined item counts for the source that reported it, not as the person's own.
-            shown = next((m for m in self.group(head) if m["source"] in REPORTING), head)
+            shown = next((m for m in self.group(head) if m["source"] != OWN), head)
             if not self.rows(
                 "select 1 from events where item = ? and what = 'shown' and day = ?", shown["item"], today
             ):
@@ -380,9 +484,9 @@ class Today:
             "link": "",
             "next": "",
         }
-        if self.insert("you", row) == "full":
+        if self.insert(OWN, row) == "full":
             raise Refused(
-                "list_full", f"{MOST_OPEN['you']} of your own items are open, so this one was not added: {row['title']}"
+                "list_full", f"{MOST_OPEN_OWN} of your own items are open, so this one was not added: {row['title']}"
             )
         return {"message": "Added", "item": self.rows("select max(item) from items")[0][0]}
 
@@ -430,7 +534,12 @@ class Today:
     def shown(self, row):
         """One item as the page shows it."""
         group = self.group(row)
-        sources = [name for key, name in SOURCES.items() if any(m["source"] == key for m in group)]
+        # In the order of the list, then the dropped ones, then the person's own.
+        listed = [source["name"] for source in self.sources()]
+        sources = sorted(
+            {m["source"] for m in group},
+            key=lambda name: (name == OWN, listed.index(name) if name in listed else len(listed), name),
+        )
         due = min((m["due"] for m in group if m["due"]), default=None)
         today = self.day.isoformat()
         return {
@@ -439,26 +548,34 @@ class Today:
             "why": row["why"],
             "due": nice(due) if due else "",
             "flag": "" if not due or due > today else "Today" if due == today else "Overdue",
-            "source": " and ".join(sources),
+            "source": " and ".join(map(label, sources)),
             "next": row["next"],
             "link": next((m["link"] for m in group if m["link"]), ""),
         }
 
-    def source_note(self, source):
-        """Empty, or that the source has not reported since the day began."""
-        meta = dict(self.rows("select key, value from meta"))
-        updated, began = meta.get(f"updated_{source}"), meta.get("new_day")
-        if not began or (updated and updated >= began):
-            return ""
-        if not updated:
-            return f"{SOURCES[source]}: not updated yet"
-        last = self.rows(
-            "select max(day) from events where what = 'source_updated' and source = ?", source
-        )[0][0]
-        return f"{SOURCES[source]}: not updated since {nice(last)}"
+    def source_notes(self):
+        """One text for each listed source that the last round asked and that has not reported since."""
+        began = self.rows("select max(id) from events where what = 'new_day'")[0][0]
+        if began is None:
+            return []
+        asked = {e["source"] for e in self.rows("select source from events where what = 'source_asked' and id > ?", began)}
+        notes = []
+        for source in (listed["name"] for listed in self.sources()):
+            # A round of an older app did not note what it asked: it was always the default two.
+            if source not in (asked or DEFAULT_NAMES):
+                continue
+            last = self.rows(
+                "select max(id) as id, max(day) as day from events where what = 'source_updated' and source = ?", source
+            )[0]
+            if last["id"] is None:
+                notes.append(f"{label(source)}: not updated yet")
+            elif last["id"] < began:
+                notes.append(f"{label(source)}: not updated since {nice(last['day'])}")
+        return notes
 
     def state(self):
         todo = [self.shown(row) for row in self.heads("todo")]
+        notes = self.source_notes()
         closed = self.rows(
             "select i.* from items i where same_as is null and closed_day = ? and state in ('done', 'dropped')"
             " order by closed_at desc, (select max(id) from events e where e.item = i.item) desc",
@@ -467,8 +584,8 @@ class Today:
         return {
             "day": nice(self.day.isoformat()),
             "updated_at": self.now,
-            "wetrack_note": self.source_note("wetrack"),
-            "mail_note": self.source_note("mail"),
+            "source_notes": notes,
+            "note_count": len(notes),
             "next_up": todo[:FIRST_SHOWN],
             "more": todo[FIRST_SHOWN:],
             "more_count": len(todo[FIRST_SHOWN:]),
@@ -494,17 +611,21 @@ class Today:
         }
 
     def trial(self):
-        """The counts of the trial (TD-R35), for WeTrack and mail together."""
+        """The counts of the trial (TD-R35, OA-R9), for all sources but the person's own."""
         head_of = dict(self.rows("select item, coalesce(same_as, item) from items"))
         added, first_shown, history = set(), {}, {}
-        days, reported = [], {}
+        # By the day of each round: the sources it asked, and those that reported before the next one.
+        asked, reported, round_day = {}, {}, None
         for e in self.rows("select * from events order by id"):
             what, item = e["what"], e["item"]
             if what == "new_day":
-                days.append(e["day"])
-            elif what == "source_updated":
-                reported.setdefault(e["day"], set()).add(e["source"])
-            if e["source"] not in REPORTING or item is None:
+                round_day = e["day"]
+                asked.setdefault(round_day, set())
+            elif what == "source_asked":
+                asked[round_day].add(e["source"])
+            elif what == "source_updated" and round_day:
+                reported.setdefault(round_day, set()).add(e["source"])
+            if e["source"] in (None, OWN) or item is None:
                 continue
             past = history.setdefault(item, [])
             if what == "added":
@@ -532,15 +653,8 @@ class Today:
                 waiting += 1
 
         dropped = len({head_of[item] for item, past in history.items() if "not_task" in dict(past).values()})
-        # From the first morning to the last one that ran. A morning that never ran is a missed one.
-        workdays = missed = 0
-        if days:
-            day, last = date.fromisoformat(min(days)), date.fromisoformat(max(days))
-            while day <= last:
-                if day.weekday() < 5:
-                    workdays += 1
-                    missed += not reported.get(day.isoformat(), set()) >= set(REPORTING)
-                day += timedelta(days=1)
+        # A round of an older app did not note what it asked: it was always the default two.
+        missed = sum(not (names or DEFAULT_NAMES) <= reported.get(day, set()) for day, names in asked.items())
         return {
             "shown": len(first_shown),
             "accepted": answers["started_suggested"],
@@ -551,14 +665,15 @@ class Today:
             "added": len(added),
             "not_task": dropped,
             "not_task_share": dropped / len(added) if added else 0,
-            "workdays": workdays,
+            # The two names are from the first version, so that its last page still shows.
+            "workdays": len(asked),
             "missed_mornings": missed,
         }
 
 
 # ---- one press -------------------------------------------------------------------------------
 
-ASSISTANT = ("new_day", "clear", "sort", "begin", "wait")
+ASSISTANT = ("set_sources", "new_day", "clear", "sort", "begin", "wait")
 PERSON = ("done", "later", "not_task", "undo")
 
 
