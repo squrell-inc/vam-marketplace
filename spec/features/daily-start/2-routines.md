@@ -314,3 +314,7 @@ two-day check of child threads. DS3 is a checklist, not a spec.
 | 2026-12-07 | DS-R122 | A | orchestrator (fast-track), under Roshan's fast-track instruction | memory M3 | The ref moves to `squrell-pa-v1.2.0` (memory MP-R8); the tag is cut at release. |
 | 2026-12-08 | DS-R102 | A | Roshan (thread "Fix ask colleague routing") | AC4 | Three ask-colleague rules on `ask` (ask-colleague AC4-R1). |
 | 2026-12-08 | DS-R122 | A | Roshan (thread "Fix ask colleague routing") | AC4 | The ref moves to `squrell-pa-v1.3.0` (AC4-R4). |
+| 2026-12-26 | DS-R104 | B | Roshan 2026-12-26 (today T0 spec) | today T0 | The routines skill moves to 1.0.1, and the agent also references `squrell-today` 1.0.0 (TD-R37). |
+| 2026-12-26 | DS-R106 | B | Roshan 2026-12-26 (today T0 spec) | today T0 | The skill and its manifest name version 1.0.1. |
+| 2026-12-26 | DS-R108 | B | Roshan 2026-12-26 (today T0 spec) | today T0 | When a schedule titled `Today` is on, the setup says that Today already covers the morning, and makes a daily start only if the person still wants both (TD-R17). |
+| 2026-12-26 | DS-R122 | B | Roshan 2026-12-26 (today T0 spec) | today T0 | The ref moves to `squrell-pa-v1.7.0` (TD-R37). |
