@@ -25,7 +25,7 @@
         },
         "version": {
           "major": 1,
-          "minor": 2,
+          "minor": 3,
           "patch": 0
         }
       },
@@ -60,6 +60,7 @@
           { "target": "builtin:edit_file", "decision": "allow" },
           { "target": "builtin:page_publish", "decision": "allow" },
           { "target": "builtin:use_app", "decision": "allow" },
+          { "target": "builtin:try_app", "decision": "allow" },
           { "target": "builtin:run", "decision": "ask" }
         ]
       }

@@ -82,7 +82,7 @@ only and ships with the listing (PP-R2, PP-R8)".
 
 **PP-R9.** (1.5.0) WHEN the agent is read, THE SYSTEM SHALL hold `builtin:run` on `ask`, so every
 command the PA runs to test a handler waits for the member's approval.
-Proof: tests "the assistant has exactly the seventeen tool rules (...PP-R9, UA-R40)" and "the file tools and
+Proof: tests "the assistant has exactly the eighteen tool rules (...PP-R9, UA-R40, UA-R58)" and "the file tools and
 page_publish are allowed, run asks, and nothing deletes (PP-R1, PP-R9)".
 
 **PP-R10.** (1.5.0) WHEN the member asks for an app, tool, tracker or form, THE SYSTEM SHALL tell the
@@ -95,9 +95,9 @@ click-to-reveal sections was made instead of an app.
 
 **PP-R11.** (1.5.0) WHEN the skill is loaded, THE SYSTEM SHALL give the app folder (`page.blocks`,
 `page.json`, `handler.py`, data folder with the snapshot inside), the handler stdin/stdout contract,
-a test with `run`, and publish with `kind: "app"` and `path` naming `page.json`, with a to-do example
+a test with `try_app` on a copy (`run` before UA-R58), and publish with `kind: "app"` and `path` naming `page.json`, with a to-do example
 whose manifest follows VAM `app_manifest::validate` and whose actions are all declared.
-Proof: tests "the skill gives the app folder, handler contract, test with run and publish steps
+Proof: tests "the skill gives the app folder, handler contract, test with try_app and publish steps
 (PP-R11)" and "the to-do example manifest follows the page.json rules (PP-R11)". The example's
 `page.blocks` passed VAM `vam_spec::blocks::check` (kind app) at main 6f0de04; the handler ran.
 
@@ -115,9 +115,10 @@ instructions only and ships with the listing (PP-R2, PP-R12)".
 | DS-R104 | A | the agent also references `squrell-pages` 1.0.0 (PP-R2) |
 | DS-R120 | A | the listing ships a second skill (PP-R2) |
 | DS-R122 / AC4-R4 | A | ref moves to `squrell-pa-v1.4.0` (PP-R5), `squrell-pa-v1.4.1` (PP-R8), then `squrell-pa-v1.5.0` (PP-R12); `squrell-pa-v1.6.0` with VAM's agent-apps lane (UA-R17) |
-| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8), then 1.1.0 in 1.5.0 (PP-R12); 1.2.0 in 1.6.0 (UA-R17) |
+| PP-R2 | A | skill moves to 1.0.1 in 1.4.1 (PP-R8), then 1.1.0 in 1.5.0 (PP-R12); 1.2.0 in 1.6.0 (UA-R17); 1.3.0 in 1.7.0 (UA-R58) |
 | PP-R1 | B | `run` added on `ask` (PP-R9); Roshan chose "Apps, run on ask" (2026-12-10) |
 | PP-R7 | A | "a card cannot save input" becomes "make an app" (PP-R10) |
+| PP-R11, PP-R1 | B | the guide tests an app with `try_app` on a copy, not with `run`, and deletes no data; `builtin:try_app` on `allow` (VAM spec UA-R58; approved by the coordinator under Roshan's delegation, 2026-12-24 19:53Z) |
 | PP-R11 | B | the to-do example gains `description` and `askFirst`, and the guide says when a button asks first (VAM `spec/features/agent-apps/1-button-settings.md`, UA-R17; approved with that spec, 2026-12-24) |
 | PP-R11 | B | the to-do example gains `database`, the notes that tell an agent what the tables hold, and the guide has one sentence on it (VAM `spec/features/agent-apps/6-ask-the-data.md`, question 4; approved with that spec, 2026-12-24). A node without the feature ignores the key |
 | DS-R102 / AC4-R1 | B | sixteen rules become seventeen: `builtin:use_app` on `allow` (VAM `spec/features/agent-apps/2-use-app.md`, UA-R40; approved with that spec, 2026-12-24). It only offers the tool: VAM still shows its card where the button or the chat asks for one. A node without the tool ignores the rule |

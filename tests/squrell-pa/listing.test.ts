@@ -124,7 +124,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the seventeen tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40)", () => {
+  it("the assistant has exactly the eighteen tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40, UA-R58)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
@@ -145,15 +145,16 @@ describe("Squrell PA 1.1.0 agent", () => {
       { target: "builtin:schedule_get", decision: "allow" },
       { target: "builtin:schedule_list", decision: "allow" },
       { target: "builtin:schedule_update", decision: "ask" },
+      { target: "builtin:try_app", decision: "allow" },
       { target: "builtin:use_app", decision: "allow" },
       { target: "builtin:write_file", decision: "allow" },
     ]);
   });
 
-  it("the assistant references the routines skill at 1.0.1, the pages skill at 1.2.0 and the today skill at 1.0.0 (DS-R104, PP-R2, PP-R12, UA-R17, TD-R37)", () => {
+  it("the assistant references the routines skill at 1.0.1, the pages skill at 1.3.0 and the today skill at 1.0.0 (DS-R104, PP-R2, PP-R12, UA-R17, TD-R37)", () => {
     expect(agent().skillRefs).toEqual([
       { resourceId: { urn: SKILL_URN }, version: { major: 1, minor: 0, patch: 1 } },
-      { resourceId: { urn: PAGES_URN }, version: { major: 1, minor: 2, patch: 0 } },
+      { resourceId: { urn: PAGES_URN }, version: { major: 1, minor: 3, patch: 0 } },
       { resourceId: { urn: TODAY_URN }, version: { major: 1, minor: 0, patch: 0 } },
     ]);
   });
