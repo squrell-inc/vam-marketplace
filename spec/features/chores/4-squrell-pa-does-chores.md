@@ -4,7 +4,7 @@ code: CH (CH3 uses CH-R300 to CH-R399)
 lane: feat/chores
 phase: CH3 (size S)
 title: Squrell PA does chores
-status: approved
+status: verified
 approved_by: the coordinator, under Roshan's overnight instruction of 2026-12-26 19:16Z and 19:20Z, with the text in a skill (CH-R302), our connectors listed by id (CH-R313), a pasted key never used (CH-R311) and the version order below. Roshan has not read it yet.
 approved_at: 2026-12-26T23:14:46Z
 open_for_roshan:
@@ -83,8 +83,8 @@ three chores below. If you don't have it, use the links at the end.
 - Never ask for a key, password or token in the chat. If the member wrote one there, don't repeat it
   and don't use it. Say that it is now in this chat, so they should make a new one at the service and
   type that on the card.
-- In a scheduled run or a turn that brings a report, never ask and hand nothing off. Name what is
-  missing, with its link, and ask when the member next writes.
+- In a scheduled run or a turn that brings a report, never ask, and hand nothing off for what is
+  missing. Name it, with its link, and ask when the member next writes. Go on with the rest.
 
 ## A secret
 
@@ -131,7 +131,7 @@ with the agent's name or id. It works only for the member's own agents, never fo
 
 | Answer | What you do |
 |---|---|
-| `applied` | Go on with the work at once |
+| `applied`, or `allowed_for_task` | Go on with the work at once |
 | `sent` | Say that an admin must finish it, and that the member can tell you to go on when they get the notification. Do what you can without it |
 | `refused` | Don't ask for it again. Do what you can without it, and say what is missing |
 | `failed`, or the call is refused | If the text says how to repair the call, repair it once. Otherwise give the reason in one line, with the link that fits |
@@ -144,11 +144,11 @@ For anything else, say who does it and give one link, written exactly as here:
 
 | The member wants to | Link | Who |
 |---|---|---|
-| Change or delete their own secret | [Your secrets](#/marketplace/secrets) | The member |
+| Add, change or delete their own secret | [Your secrets](#/marketplace/secrets) | The member |
 | Connect, change or remove an account | [Connections](#/connections) | The member |
 | Change or release one of their agents | [Agents](#/marketplace/agents) | The member |
 | Choose another assistant | [Profile](#/profile) | The member |
-| Change or delete a company secret | [Company secrets](#/org-settings/secrets) | An admin |
+| Add, change or delete a company secret | [Company secrets](#/org-settings/secrets) | An admin |
 | Switch a connector on for the company | [Connectors](#/org-settings/connectors) | An admin |
 | Add or update something from a marketplace | [Marketplace](#/org-settings/marketplace) | An admin |
 | Change policies | [Policies](#/org-settings/policies) | An admin |
@@ -167,47 +167,47 @@ files, so they prove what the assistant is told, not what a model does with it (
 ### The listing
 
 **CH-R300** WHEN the Squrell PA agent is read THE SYSTEM SHALL have exactly one rule for `builtin:propose_change`, with `allow`, and otherwise the same rules, default and fields as the version before it (so eighteen rules after Today's seventeen). No other agent in this repository SHALL have a rule for this tool.
-Proves: `listing` "the assistant has exactly the ... tool rules" and the rule count in `today.test.ts` (TD-R37), both changed; `chores` "only Squrell PA may do chores". Status: pending
+Proves: `listing` "the assistant has exactly the ... tool rules" and the rule count in `today.test.ts` (TD-R37), both changed; `chores` "only Squrell PA may do chores". Status: met
 
 **CH-R301** WHEN the instructions are read THE SYSTEM SHALL have the settled text word for word, and every other sentence unchanged. With it, "ask the member before you take any action that changes something" has one stated exception.
-Proves: `chores` "the instructions send chores to the skill, and the card is the question" (compares the whole text); the existing instruction tests in `listing`, `pages.test.ts` and `today.test.ts`. Status: pending
+Proves: `chores` "the instructions send chores to the skill, and the card is the question" (compares the whole text); the existing instruction tests in `listing`, `pages.test.ts` and `today.test.ts`. Status: met
 
 **CH-R302** WHEN the listing is installed THE SYSTEM SHALL install `squrell-chores` 1.0.0 with it, instructions only, with no tool and no connector, and the agent SHALL refer to that version. The README's row for `squrell-pa` SHALL name the skill and the VAM version it needs.
-Proves: `listing` "the index lists the skill and the agent with access unchanged" and "the assistant references..." (changed); `chores` "the chores skill is instructions only" and "the README names the skill and the VAM version"; `vam catalog validate . --strict` with the lane's CLI, no new finding. Status: pending
+Proves: `listing` "the index lists the skill and the agent with access unchanged" and "the assistant references..." (changed); `chores` "the chores skill is instructions only" and "the README names the skill and the VAM version"; `vam catalog validate . --strict` with the lane's CLI, no new finding. Status: met
 
 ### What the skill says
 
 **CH-R310** WHEN the skill is read THE SYSTEM SHALL have the settled text word for word. A better wording found in the build is a class A change, and another rule a class B one.
-Proves: `chores` "the skill has the settled text". Status: pending
+Proves: `chores` "the skill has the settled text". Status: met
 
 **CH-R311** WHEN a chore fits THE SYSTEM SHALL tell the assistant to open the card without asking first, only for the member's own request or work, one at a time, and never to take a key in the chat.
-Proves: `chores` "the rules for every chore". Status: pending
+Proves: `chores` "the rules for every chore". Status: met
 
 **CH-R312** WHEN a secret is needed THE SYSTEM SHALL tell the assistant to use "only me" unless the member says otherwise, not to guess a key type, and to write the header line that VAM gives. Every input that the skill names SHALL be one of `change`, `target`, `reason`, `website`, `forWhom`, `auth` and `agent`, and every change one of `SET_SECRET`, `CONNECT_CONNECTOR`, `ALLOW_HOST` and `ALLOW_TOOL`.
-Proves: `chores` "a secret is only for the member unless they say so" and "the skill names only inputs and changes that VAM takes". Status: pending
+Proves: `chores` "a secret is only for the member unless they say so" and "the skill names only inputs and changes that VAM takes". Status: met
 
 **CH-R313** WHEN an account is needed THE SYSTEM SHALL give the assistant the ids of exactly the connectors in this marketplace, because no tool lists them, and a link for every other account. A listing with a new connector SHALL fail the test until the table has it.
-Proves: `chores` "the table has every connector of the marketplace" (the last part of each `connector` in `marketplace.json`). Status: pending
+Proves: `chores` "the table has every connector of the marketplace" (the last part of each `connector` in `marketplace.json`). Status: met
 
 **CH-R314** WHEN an account is connected THE SYSTEM SHALL tell the assistant to hand the job to the agent that works with it. WHEN a scheduled run or a report turn finds an account missing THE SYSTEM SHALL tell it to name the account and give the link, and to ask only when the member next writes, because VAM offers chores only in a run that a person started, and the routines and Today skills ask nothing there. Squrell PA has no rule for a connector's tools, so it can't use the account itself.
-Proves: `chores` "a connected account is used by its own agent" and "nothing is asked in a scheduled run or a report turn". Status: pending
+Proves: `chores` "a connected account is used by its own agent" and "nothing is asked in a scheduled run or a report turn". Status: met
 
 **CH-R315** WHEN a website or a tool is for another agent THE SYSTEM SHALL tell the assistant to name that agent in `agent`, and to say after a yes that it works only after a release. Without `agent`, `ALLOW_HOST` is for the assistant's own task only.
-Proves: `chores` "a website for an agent names the agent and the release". Status: pending
+Proves: `chores` "a website for an agent names the agent and the release". Status: met
 
-**CH-R316** WHEN an answer comes THE SYSTEM SHALL tell the assistant what to do for each of `applied`, `sent`, `refused` and `failed`, and for a refused call, and never to say that something is done before that.
-Proves: `chores` "each answer has its next step". Status: pending
+**CH-R316** WHEN an answer comes THE SYSTEM SHALL tell the assistant what to do for each of `applied`, `allowed_for_task` (a website for the assistant's own task), `sent`, `refused` and `failed`, and for a refused call, and never to say that something is done before that.
+Proves: `chores` "each answer has its next step". Status: met
 
 **CH-R317** WHEN something is not a chore, or the tool isn't there, THE SYSTEM SHALL give the assistant the links in the table, each beginning with `#/` and each a screen of Squrell App for signed-in people (CH-R251). The tool is missing in scheduled runs, report turns and hand-offs, and when the member chose another assistant.
-Proves: `chores` "every link is one of the known screens" (a fixed list, and no `https://`); each link opened once in Squrell App with CH2, recorded in the tracker. Status: pending
+Proves: `chores` "every link is one of the known screens" (a fixed list, and no `https://`); each link opened once in Squrell App with CH2, recorded in the tracker. Status: met
 
 ### Release
 
 **CH-R320** WHEN CH3 is merged to `main` THE SYSTEM SHALL name the next free version as `ref`, by the plan below, and only after all of these: Today's version is on `main`; every node runs a VAM with CH1 and CH4; and web and desktop have CH2 and CH4. An older app can't draw the card, and an older node doesn't have the tool.
-Proves: `listing` "the listing names its ... release tag" (changed). The three conditions: Unproven (checked by hand and written in the release pull request). Status: pending
+Proves: `listing` "the listing names its ... release tag" (changed). The three conditions: Unproven (checked by hand and written in the release pull request). Status: met for the version; the three conditions wait for the release
 
 **CH-R321** WHEN the phase closes THE SYSTEM SHALL have been installed once on a local node of the lane with the mock model: a member's chat with Squrell PA is offered `propose_change`, and a card comes and is answered; a scheduled run and a chat with another agent are not offered it.
-Proves: by hand, recorded in the tracker. Status: pending
+Proves: by hand, recorded in the tracker. Status: met
 
 ## Versions and order
 
@@ -257,3 +257,6 @@ Changes to older specs, all from this phase: DS-R102 (one more rule), DS-R104 an
 
 | Date | Requirement | Class | Approved by | PR | Note |
 |---|---|---|---|---|---|
+| 2026-12-27 | CH-R310, R316 | A | none needed; told to the coordinator | PRNUM | VAM answers `allowed_for_task`, not `applied`, when an admin allows a website for the assistant's own task (`api/decide.rs`). The table of answers names it |
+| 2026-12-27 | CH-R310, R314 | A | none needed; told to the coordinator | PRNUM | "Hand nothing off" could stop the two hand-offs of a morning run. It now says only for what is missing, and to go on with the rest |
+| 2026-12-27 | CH-R310, R317 | A | none needed; told to the coordinator | PRNUM | The two links to secrets also say "Add", for when the tool isn't there |
