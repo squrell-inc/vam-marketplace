@@ -1,0 +1,104 @@
+# Today: one work list. Blocks has no arithmetic, so handler.py works out every text and count.
+root = Page("Today", [notes, first, rest, moving, later, closed, own, trial], subtitle: data.day)
+
+notes = Column([
+  Text(data.wetrack_note, tone: "warning", size: "small", when: data.wetrack_note != ""),
+  Text(data.mail_note, tone: "warning", size: "small", when: data.mail_note != ""),
+  Text("To start one, write to your assistant: start 3", tone: "muted", size: "small"),
+], gap: "small")
+
+first = Section("Do next", [List(data.next_up, open_item, empty: "Nothing to do right now")])
+rest = Section("After that ({data.more_count})", [List(data.more, open_item)], when: data.more_count > 0)
+
+open_item = Column([
+  Row([
+    Heading("{item.item}. {item.title}", level: 3),
+    Badge(item.flag, tone: {Overdue: "danger", _: "warning"}, when: item.flag != ""),
+  ], gap: "small"),
+  Text("Next: {item.next}", when: item.next != ""),
+  Text(item.why, tone: "muted", size: "small", when: item.why != ""),
+  Row([
+    Text(item.source, tone: "muted", size: "small", when: item.due == ""),
+    Text("{item.source}, due {item.due}", tone: "muted", size: "small", when: item.due != ""),
+    Link("Open", item.link, when: item.link != ""),
+  ], gap: "medium"),
+  Row([
+    Button("Done", "done", values: {item: item.item}, tone: "neutral"),
+    Button("Later", "later", values: {item: item.item}, tone: "neutral"),
+    Button("Not a task", "not_task", values: {item: item.item}, tone: "neutral"),
+  ], gap: "small"),
+], gap: "small")
+
+moving = Section("Working and waiting", [List(data.moving, moving_item, empty: "Nothing started")])
+moving_item = Column([
+  Row([
+    Heading("{item.item}. {item.title}", level: 3),
+    Badge(item.status, tone: {Working: "accent", _: "info"}),
+    Badge(item.flag, tone: {Overdue: "danger", _: "warning"}, when: item.flag != ""),
+  ], gap: "small"),
+  Text(item.on, when: item.on != ""),
+  Text("Next: {item.next}", when: item.next != ""),
+  Text(item.why, tone: "muted", size: "small", when: item.why != ""),
+  Row([
+    Text(item.source, tone: "muted", size: "small", when: item.due == ""),
+    Text("{item.source}, due {item.due}", tone: "muted", size: "small", when: item.due != ""),
+    Link("Open", item.link, when: item.link != ""),
+  ], gap: "medium"),
+  Row([
+    Button("Done", "done", values: {item: item.item}, tone: "neutral"),
+    Button("Not a task", "not_task", values: {item: item.item}, tone: "neutral"),
+  ], gap: "small"),
+], gap: "small")
+
+later = Section("Later", [List(data.later, later_item, empty: "Nothing put off")])
+later_item = Column([
+  Heading("{item.item}. {item.title}", level: 3),
+  Text("Next: {item.next}", when: item.next != ""),
+  Text(item.why, tone: "muted", size: "small", when: item.why != ""),
+  Row([
+    Text(item.back, tone: "muted", size: "small"),
+    Text(item.source, tone: "muted", size: "small", when: item.due == ""),
+    Text("{item.source}, due {item.due}", tone: "muted", size: "small", when: item.due != ""),
+    Link("Open", item.link, when: item.link != ""),
+  ], gap: "medium"),
+  Row([
+    Button("Undo", "undo", values: {item: item.item}, tone: "neutral"),
+    Button("Done", "done", values: {item: item.item}, tone: "neutral"),
+  ], gap: "small"),
+], gap: "small")
+
+closed = Section("Closed today", [List(data.closed, closed_item, empty: "Nothing closed yet")])
+closed_item = Column([
+  Row([
+    Heading("{item.item}. {item.title}", level: 3),
+    Badge(item.status, tone: {Done: "success", _: "muted"}),
+  ], gap: "small"),
+  Text(item.why, tone: "muted", size: "small", when: item.why != ""),
+  Text("Next: {item.next}", tone: "muted", size: "small", when: item.next != ""),
+  Text("Closed: {item.reason}", tone: "muted", size: "small", when: item.reason != ""),
+  Row([
+    Text(item.source, tone: "muted", size: "small", when: item.due == ""),
+    Text("{item.source}, due {item.due}", tone: "muted", size: "small", when: item.due != ""),
+    Link("Open", item.link, when: item.link != ""),
+  ], gap: "medium"),
+  Button("Undo", "undo", values: {item: item.item}, tone: "neutral", when: item.can_undo),
+], gap: "small")
+
+own = Section("Add your own", [Form("add", [
+  Input("title", "What", required: true, maxLength: 100),
+  Input("why", "Why it matters", maxLength: 160),
+  Date("due", "Due"),
+], submit: "Add")])
+
+trial = Section("Trial counts so far", [
+  Text("WeTrack and mail together, without your own items.", tone: "muted", size: "small"),
+  KeyValue("Suggestions shown in the first seven", number(data.trial.shown)),
+  KeyValue("Accepted as suggested", number(data.trial.accepted)),
+  KeyValue("Started, but changed", number(data.trial.changed)),
+  KeyValue("Did it yourself", number(data.trial.did_yourself)),
+  KeyValue("Closed at the source before an answer", number(data.trial.closed_at_source)),
+  KeyValue("No answer after three workdays", number(data.trial.no_answer)),
+  KeyValue("Not a task", "{number(data.trial.not_task)} of {number(data.trial.added)} added ({percent(data.trial.not_task_share)})"),
+  KeyValue("Workdays", number(data.trial.workdays)),
+  KeyValue("Mornings with a missing source", number(data.trial.missed_mornings)),
+], collapsed: true)
