@@ -4,7 +4,8 @@ code: ME (ME2 uses ME-R200 to ME-R299)
 lane: feat/assistant
 phase: ME2 (size S)
 title: All eight listings may search and save memory
-status: approved
+status: verified
+verified_at: 2026-12-27, on the lane; the versions are settled again at the release (ME-R206)
 approved_by: Roshan, with the settled text and one release with the lane
 approved_at: 2026-12-27T09:29:04Z
 owner_page: https://claude.ai/artifact/Jv3jwnkKMRKsRPk9gufH1P
@@ -62,19 +63,19 @@ In Squrell PA they stand before "Finish with task_complete.", in the others at t
 agent may do and is told, not what a model does with it.
 
 **ME-R200** WHEN the agent of any of the eight listings is read THE SYSTEM SHALL have exactly one rule for `builtin:memory` and exactly one for `builtin:remember`, both `allow`. That is 15 new rules, because Squrell PA already has the first.
-Proves: `memory` "all eight agents may search and save". Status: pending
+Proves: `memory` "all eight agents may search and save". Status: met
 
 **ME-R201** WHEN the agents are compared with `main` before this phase THE SYSTEM SHALL have no other difference than the new rules and the settled text: every older rule keeps its target and decision, and the default stays `deny`.
-Proves: a comparison of the eight `agent.json` files in the build, field by field, with its output in the pull request; `memory` "the default stays deny"; `listing` "the assistant has exactly the ... tool rules" and the rule count in `today.test.ts`, both one higher. Status: pending
+Proves: a comparison of the eight `agent.json` files in the build, field by field, with its output in the pull request; `memory` "the default stays deny"; `listing` "the assistant has exactly the ... tool rules" and the rule count in `today.test.ts`, both one higher. Status: met
 
 **ME-R202** WHEN the instructions of any of the eight are read THE SYSTEM SHALL have the settled text once, word for word. Every other sentence is unchanged (ME-R201).
-Proves: `memory` "saving needs no question first". Status: pending
+Proves: `memory` "saving needs no question first". Status: met
 
 **ME-R203** WHEN the README is read THE SYSTEM SHALL say that all listed agents may search and save memory, that this works only on a node with the memory service, with the command that installs it, and that without it the agents work as before.
-Proves: `memory` "the README says what memory needs". Status: pending
+Proves: `memory` "the README says what memory needs". Status: met
 
 **ME-R204** WHEN the repository is checked with the released rc.10 `vam` (`catalog validate .` and `connector validate .`) THE SYSTEM SHALL give no finding that the commit before didn't give. Cornerstone is included, although the workflow leaves it out.
-Proves: by hand in the build, both outputs compared and recorded in the tracker. The release workflow checks again with its own older `vam` (`19eb9b0`), which takes any built-in tool name in a rule (read in its code). Status: pending
+Proves: by hand in the build, both outputs compared and recorded in the tracker. The release workflow checks again with its own older `vam` (`19eb9b0`), which takes any built-in tool name in a rule (read in its code). Status: met
 
 **ME-R205** WHEN the real listings are installed on a local node built from `v0.1.0-rc.10`, with the mock model, THE SYSTEM SHALL behave like this:
 
@@ -85,10 +86,10 @@ Proves: by hand in the build, both outputs compared and recorded in the tracker.
 | A run that no person started: a schedule, a hand-off from Squrell PA, a report | A save is refused with `memory_scope_refused:`, a search works |
 | A node without the memory service | `remember` isn't offered, `memory` has no kind `personal` or `space`, and the run ends well |
 
-Proves: by hand, recorded in the tracker. VAM's own scenarios hold the rules in general: `the-assistant-recalls-a-personal-preference-in-a-new-thread`, `memory-kinds-are-absent-without-the-memory-broker`. Status: pending
+Proves: by hand, recorded in the tracker. VAM's own scenarios hold the rules in general: `the-assistant-recalls-a-personal-preference-in-a-new-thread`, `memory-kinds-are-absent-without-the-memory-broker`. Status: met
 
 **ME-R206** WHEN the change is merged to `main` THE SYSTEM SHALL name in each of the eight `ref`s the next free version of that listing at that moment, above its last release tag. This spec fixes no number.
-Proves: `memory` "every listing has a new version" (each `ref` differs from the one at `a3a172d`); the release workflow refuses a version that is not above the last tag. The two tests that hold Squrell PA's tag (`listing` and `today.test.ts`) get the number chosen at the merge. Status: pending
+Proves: `memory` "every listing has a new version" (each `ref` differs from the one at `a3a172d`); the release workflow refuses a version that is not above the last tag. The two tests that hold Squrell PA's tag (`listing` and `today.test.ts`) get the number chosen at the merge. Status: met on the lane, and checked again at the release: another change of Squrell PA may take the number first
 
 ## Nodes and order
 
@@ -136,6 +137,7 @@ Changes to older specs, all from this phase.
 
 | Date | Requirement | Class | Approved by | PR | Note |
 |---|---|---|---|---|---|
-| 2026-12-27 | DS-R102, TD-R37 | B | the owner, in the design (section 5) | | Squrell PA has one more rule, `builtin:remember` |
-| at the merge | DS-R122, TD-R37 | A | | | The next free version |
-| 2026-12-27 | CH-R300, CH-R301 | B | the owner, with this spec | | When Chores comes in: one more rule, and the settled text |
+| 2026-12-27 | DS-R102, TD-R37 | B | the owner, in the design (section 5) | #51 | Squrell PA has one more rule, `builtin:remember` |
+| at the merge | DS-R122, TD-R37 | A | | #51 | The next free version |
+| 2026-12-27 | ME-R200 to R206 | A | none needed; told to the coordinator | #51 | The lane took in Chores first, because OA1 waited for it. This phase was built on a branch cut before that, so it can still be used alone |
+| 2026-12-27 | CH-R300, CH-R301, CH-R320 | B | the owner, with this spec | #51 | When Chores comes in: one more rule, and the settled text |
