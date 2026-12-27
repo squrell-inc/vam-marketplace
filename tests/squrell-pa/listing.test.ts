@@ -126,7 +126,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the nineteen tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40, UA-R58, CH-R300)", () => {
+  it("the assistant has exactly the twenty tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40, UA-R58, CH-R300, ME-R200)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
@@ -140,6 +140,7 @@ describe("Squrell PA 1.1.0 agent", () => {
       { target: "builtin:page_publish", decision: "allow" },
       { target: "builtin:propose_change", decision: "allow" },
       { target: "builtin:read_file", decision: "allow" },
+      { target: "builtin:remember", decision: "allow" },
       { target: "builtin:request_decline", decision: "ask" },
       { target: "builtin:request_reply", decision: "ask" },
       { target: "builtin:run", decision: "ask" },
@@ -374,8 +375,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.9.0 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37, CH-R320)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.9.0");
+  it("the listing names its 1.10.0 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37, CH-R320, ME-R206)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.10.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
