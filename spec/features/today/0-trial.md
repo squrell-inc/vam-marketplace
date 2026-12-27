@@ -302,6 +302,7 @@ If `feat/agent-apps` reaches `main` first, `main` is merged into this lane.
 | 2026-12-26 | DS-R104, DS-R106, DS-R108, DS-R122 (daily-start) | B | Roshan 2026-12-26 (this spec) | | Routines skill 1.0.1 checks for Today; the agent has a third skill; the listing is 1.7.0. Same rows to add there. |
 | 2026-12-27 | TD-R37 | B | VAM UA-R58, approved with that spec | #49 | 1.7.0 also ships the `try_app` change (#41): one more tool rule, eighteen in all, and `squrell-pages` 1.3.0. Today itself adds no rule. |
 | 2026-12-26 | TD-R4 | B | Roshan 2026-12-26 (decision card in the build thread) | | A `done` mail item comes back when a later day's report lists it again, so a new reply is not hidden. Tickets keep the old rule. |
+| 2026-12-27 | TD-R3, R4, R5, R7, R11, R12, R15, R20 to R25, R33, R35, R37 | B | Roshan 2026-12-27 (assistant OA1 spec) | | The member chooses the sources and the time; WeTrack and mail at 8:45 are the defaults. See `spec/features/assistant/1-own-sources-and-times.md`. |
 
 ## Questions to the owner
 
