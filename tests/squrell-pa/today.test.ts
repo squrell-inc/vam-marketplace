@@ -402,7 +402,22 @@ describe("the Today app", () => {
       "item.link",
       ...["done", "later", "not_task", "undo"].map((b) => `"${b}"`),
     ]);
-    expect(inOrder(page.split("\n").find((l) => l.startsWith("root"))!, ["first", "rest", "moving", "later", "closed"])).toBe(true);
+    // The list to work through on the left, everything else beside it.
+    const line = (name: string) => page.split("\n").find((l) => l.startsWith(`${name} = `))!;
+    expect(inOrder(line("main"), ["first", "rest"]) && line("main").includes("span: 2")).toBe(true);
+    expect(inOrder(line("side"), ["moving", "own", "past", "trial"])).toBe(true);
+    expect(inOrder(page, ['Tab("Later"', 'Tab("Closed today"'])).toBe(true);
+    // Every list shows each item in full, with its own buttons.
+    const part = (name: string) => page.slice(page.indexOf(`${name} = `)).split("\n\n")[0];
+    all(part("facts"), ["item.why", "item.source", "item.due"]);
+    const own: Record<string, string[]> = {
+      open_item: ["item.flag", '"done"', '"later"', '"not_task"'],
+      moving_item: ["item.status", "item.flag", "item.on", '"done"', '"not_task"'],
+      later_item: ["item.back", '"undo"', '"done"'],
+      closed_item: ["item.status", "item.reason", '"undo"', "when: item.can_undo"],
+    };
+    for (const [name, wanted] of Object.entries(own)) all(part(name), ["{item.item}. {item.title}", "item.next", "facts", "item.link", ...wanted]);
+    all(part("trial"), Object.keys(s.trial).map((k) => `data.trial.${k}`));
   });
 
   test("a mail's link is kept only when it opens Outlook (TD-R40)", () => {
@@ -415,6 +430,9 @@ describe("the Today app", () => {
     });
     const saved = app.query("SELECT link FROM items ORDER BY item").map((r) => r[0]);
     expect(saved).toEqual([...kept, ...dropped.map(() => "")]);
+    // A refused link also takes the item's older link away. No link at all leaves it.
+    app.agent("add", { source: "mail", rows: [{ source_id: "c0", title: "Mail 0", link: dropped[0] }, { source_id: "c1", title: "Mail 1", link: "" }] });
+    expect(app.query("SELECT link FROM items WHERE source_id IN ('c0', 'c1') ORDER BY item").map((r) => r[0])).toEqual(["", kept[1]]);
   });
 
   test("a full list fits its answers (TD-R11)", () => {

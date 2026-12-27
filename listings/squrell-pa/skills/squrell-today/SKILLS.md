@@ -192,7 +192,8 @@ for the other report.
    the report: `source_id`, `title`, `why`, `due`, `link` and `next`. One bad value loses the whole
    press, so make each row fit first:
    - Send as an empty text: `none`, a `due` that is not a day as YYYY-MM-DD, and a link that is not
-     `https` or is over 300 characters.
+     `https` or is over 300 characters. For `mail`, also a link that does not start with
+     `https://outlook.`.
    - If a text is too long, shorten it: `title` 100 characters, `why` and `next` 160.
    - Leave out a line without an id or a title, and every line after the tenth.
 
