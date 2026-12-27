@@ -210,11 +210,15 @@
           "path": "listings/squrell-pa/skills/squrell-today"
         },
         {
+          "kind": "skill",
+          "path": "listings/squrell-pa/skills/squrell-chores"
+        },
+        {
           "kind": "agent",
           "path": "listings/squrell-pa/agents/pa"
         }
       ],
-      "ref": "squrell-pa-v1.7.0",
+      "ref": "squrell-pa-v1.9.0",
       "requiresNode": ">=0.1.0",
       "access": {
         "default": {
