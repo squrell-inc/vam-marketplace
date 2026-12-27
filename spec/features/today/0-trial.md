@@ -4,7 +4,7 @@ code: TD
 lane: feat/today (vam-marketplace), cut from feat/agent-apps
 phase: T0 (size S)
 title: Today, a two-week trial
-status: verified
+status: shipped
 approved_by: Roshan, with the recommended answer to all five questions
 approved_at: 2026-12-26T04:57Z
 spec_page: https://claude.ai/artifact/HdJVx7G1KD3QBnw9srF7Rm
@@ -16,7 +16,7 @@ new_routes: []
 changed_routes: []
 new_permissions: []   # Squrell PA's seventeen tool rules stay as they are
 id_range: T0 uses TD-R1 to TD-R39
-depends_on: the release with use_app, app button marks, "Always allow" and app questions, on the node (VAM feat/agent-apps, feat/always-allow)
+depends_on: VAM v0.1.0-rc.10, the release with use_app, app button marks, "Always allow" and app questions, on the node (VAM feat/agent-apps, feat/always-allow)
 depends_on_specs:
   - VAM agent-apps/1-button-settings.md (UA-R1 to UA-R13), 2-use-app.md (UA-R18 to UA-R40), 6-ask-the-data.md (UA-R80 to UA-R97)
   - VAM always-allow/1-saved-choices.md (AA-R8 to AA-R20)
