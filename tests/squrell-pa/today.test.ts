@@ -1,4 +1,6 @@
-// T0 (spec/features/today/0-trial.md): the Today app, the squrell-today skill and the cost script.
+// T0 (spec/features/today/0-trial.md): the Today app, the squrell-today skill and the cost script,
+// with the changes of OA1 (spec/features/assistant/1-own-sources-and-times.md). Its new parts are in
+// sources.test.ts.
 // No network and no model. Each test names the requirement it proves. "App test" runs the app's
 // handler.py on a copy; "text test" reads the skill, whose fixed phrases are listed in
 // spec/features/today/tracker.md.
@@ -6,7 +8,22 @@ import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { costPerDay, render } from "../../scripts/today-cost";
-import { App, APP_DIR, manifest, numbers, ROOT, SKILL_DIR, ticket } from "./today-app";
+import {
+  ANSWER_BYTES,
+  App,
+  APP_DIR,
+  inOrder,
+  manifest,
+  md,
+  numbers,
+  openItems,
+  part,
+  queries,
+  ROOT,
+  size,
+  source,
+  ticket,
+} from "./today-app";
 
 // Each press starts Python, as VAM does, so a test of many presses is slow on a busy machine.
 setDefaultTimeout(30_000);
@@ -15,35 +32,12 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const json = (p: string) => JSON.parse(read(p));
 const agent = () => json("listings/squrell-pa/agents/pa/agent.json").spec;
 const listing = () => json("marketplace.json").listings.find((l: any) => l.id === "squrell-pa");
-const md = () => readFileSync(join(SKILL_DIR, "SKILLS.md"), "utf8");
 
 const TODAY_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-today";
 const ROUTINES_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines";
-const BUTTONS = ["add", "begin", "clear", "done", "later", "new_day", "not_task", "sort", "undo", "wait"];
-
-/** The text under one `## ` heading, with runs of spaces read as one space. */
-function part(heading: string): string {
-  const text = md();
-  const start = text.indexOf(`\n## ${heading}\n`);
-  if (start < 0) throw new Error(`SKILLS.md has no "## ${heading}"`);
-  const rest = text.slice(start + heading.length + 5);
-  const end = rest.search(/\n## /);
-  return (end < 0 ? rest : rest.slice(0, end)).replace(/\s+/g, " ");
-}
-
-/** The skill's own queries, by the name in the comment on their first line. */
-function queries(): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of md().matchAll(/```sql\n-- (\w+)\n([\s\S]*?)\n```/g)) out[m[1]] = m[2];
-  return out;
-}
+const BUTTONS = ["add", "begin", "clear", "done", "later", "new_day", "not_task", "set_sources", "sort", "undo", "wait"];
 
 const fixed = () => JSON.parse(md().match(/```json\n([\s\S]*?)\n```/)![1]);
-
-const inOrder = (text: string, words: string[]) => {
-  let at = -1;
-  return words.every((w) => (at = text.indexOf(w, at + 1)) >= 0);
-};
 
 const all = (text: string, words: string[]) => {
   for (const w of words) expect(text).toContain(w);
@@ -92,10 +86,11 @@ describe("the Today app", () => {
     for (const v of Object.values<any>(m.actions.add.input)) expect(v.required ?? false).toBe(false);
   });
 
-  test("only the right presser gets through (TD-R3)", () => {
+  test("only the right presser gets through (TD-R3, OA-R3)", () => {
     app.agent("add", { source: "wetrack", rows: [ticket(1)] });
     const cases: [string, "agent" | "person", Record<string, unknown>, RegExp][] = [
       ["new_day", "person", {}, /assistant/],
+      ["set_sources", "person", { sources: [source("notion")] }, /assistant/],
       ["clear", "person", { rows: [{ item: 1, reason: "x" }] }, /assistant/],
       ["sort", "person", { rows: [{ item: 1, position: 1 }] }, /assistant/],
       ["begin", "person", { item: 1, how: "suggested" }, /assistant/],
@@ -164,7 +159,7 @@ describe("the Today app", () => {
     expect(app.query("SELECT count(*) FROM events WHERE item = 2 AND what = 'reopened'")).toEqual([[1]]);
   });
 
-  test("ten open items for each source (TD-R5)", () => {
+  test("ten open items for each source (TD-R5, OA-R6)", () => {
     const rows = (from: number, n: number) => Array.from({ length: n }, (_, i) => ticket(from + i));
     app.agent("add", { source: "wetrack", rows: rows(1, 8) });
     // An update does not count as a new item.
@@ -177,6 +172,13 @@ describe("the Today app", () => {
     ]);
     // Mail has its own ten.
     expect(app.agent("add", { source: "mail", rows: rows(1, 10) }).result.left_out).toEqual([]);
+    // And so has any other source.
+    app.agent("set_sources", { sources: [source("notion")] });
+    expect(app.agent("add", { source: "notion", rows: rows(1, 10) }).result.left_out).toEqual([]);
+    expect(app.agent("add", { source: "notion", rows: [ticket(11), ticket(1)] }).result).toMatchObject({
+      updated: 1,
+      left_out: ["WT-11"],
+    });
     for (let i = 0; i < 20; i++) app.person("add", { title: `Mine ${i}` });
     const full = app.press("person", "add", { title: "One more" });
     expect(full.ok).toBe(false);
@@ -226,15 +228,14 @@ describe("the Today app", () => {
     app.agent("new_day");
     app.agent("add", { source: "wetrack", rows: [ticket(1)] });
     let s = app.agent("add", { source: "mail", rows: [ticket(2)] }).state;
-    expect([s.wetrack_note, s.mail_note]).toEqual(["", ""]);
+    expect(s.source_notes).toEqual([]);
     app.at("2026-12-29");
     app.agent("new_day");
     s = app.agent("add", { source: "wetrack", rows: [] }).state; // no rows is an answer too
-    expect(s.wetrack_note).toBe("");
-    expect(s.mail_note).toBe("Mail: not updated since Mon 28 Dec");
+    expect(s.source_notes).toEqual(["Mail: not updated since Mon 28 Dec"]);
     expect(numbers(s.next_up)).toEqual([1, 2]);
     // The person's own item says nothing about a source.
-    expect(app.person("add", { title: "Mine" }).state.mail_note).not.toBe("");
+    expect(app.person("add", { title: "Mine" }).state.source_notes).toHaveLength(1);
   });
 
   test("a joined item closes both (TD-R8)", () => {
@@ -405,42 +406,56 @@ describe("the Today app", () => {
     expect(inOrder(page.split("\n").find((l) => l.startsWith("root"))!, ["first", "rest", "moving", "later", "closed"])).toBe(true);
   });
 
-  test("a full list fits its answers (TD-R11)", () => {
+  test("a full list fits its answers (TD-R11, OA-R11)", () => {
     const long = (n: number) => "अ".repeat(n);
-    const row = (source: string, i: number) => ({
-      source_id: `${source}${i}`.padEnd(200, "x"),
+    const names = ["a", "b", "c", "d", "e", "f"].map((n) => n.repeat(20));
+    const row = (name: string, i: number) => ({
+      source_id: `${name}${i}`.padEnd(200, "x"),
       title: long(100),
       why: long(160),
       next: long(160),
       due: "2026-12-28",
       link: "https://x.example/".padEnd(300, "y"),
     });
-    for (const s of ["wetrack", "mail"]) {
-      app.agent("add", { source: s, rows: Array.from({ length: 10 }, (_, i) => row(s, i)) });
-    }
+    const full = (list: string[]) =>
+      list.map((name, i) =>
+        source(name, {
+          agent: long(60),
+          urn: `urn:vam:agent:example.com/acme/${i % 4}`.padEnd(200, "x"),
+          look_for: long(300),
+        }),
+      );
+    app.agent("new_day", { sources: full(names) });
+    for (const s of names) app.agent("add", { source: s, rows: Array.from({ length: 10 }, (_, i) => row(s, i)) });
     for (let i = 0; i < 20; i++) app.person("add", { title: long(100), why: long(160), due: "2026-12-28" });
-    app.agent("sort", { rows: Array.from({ length: 40 }, (_, i) => ({ item: i + 1, position: i + 1, next: long(160) })) });
-    // As after 40 presses of `wait`; done in one step, because each press takes a while.
-    app.sql(`UPDATE items SET state = 'waiting', waiting_on = '${long(100)}'`);
+    // As after a sort and 80 presses of `wait`; done in one step, because each press takes a while.
+    app.sql(`UPDATE items SET state = 'waiting', waiting_on = '${long(100)}', next = '${long(160)}', position = item`);
     const q = queries();
-    const size = (rows: unknown) => Buffer.byteLength(JSON.stringify(rows));
-    const want: Record<string, number> = { wetrack: 10, mail: 10, you: 20 };
-    for (const [source, n] of Object.entries(want)) {
-      const rows = app.query(q[`open_${source}`]);
-      expect(rows.length, source).toBe(n);
-      expect(size(rows), source).toBeLessThanOrEqual(16 * 1024);
-    }
-    const ids = app.query(q.source_ids);
-    expect(ids.length).toBe(20);
-    expect(size(ids)).toBeLessThanOrEqual(16 * 1024);
+    const fits = (sql: string, rows: number, what: string) => {
+      const got = app.query(sql);
+      expect(got.length, what).toBe(rows);
+      expect(size(got), what).toBeLessThanOrEqual(ANSWER_BYTES);
+      return got;
+    };
+    for (const name of names) fits(openItems(name), 10, name);
+    fits(q.open_you, 20, "you");
+    fits(q.source_ids, 60, "source_ids");
+    expect(JSON.parse(fits(q.sources, 1, "sources")[0][0])).toEqual(full(names));
+    expect(fits(q.open_counts, 7, "open_counts")).toEqual([...names.map((n) => [n, 10]), ["you", 20]]);
+    expect(fits(q.last_reports, 6, "last_reports")[0]).toEqual([names[0], "2026-12-28"]);
     // One item in full, by its number.
-    const [one] = app.query(q.one_item.replace("<number>", "40"));
-    expect(JSON.stringify(one)).toContain(long(160));
+    expect(JSON.stringify(fits(q.one_item.replace("<number>", "80"), 1, "one_item"))).toContain(long(160));
+    // With the kept items of a dropped source, the ids take two answers: the rest is asked by number.
+    app.sql("UPDATE items SET source = 'kept' WHERE source = 'you'; UPDATE items SET source_id = item || '-' || substr(hex(zeroblob(100)), 1, 190) WHERE source = 'kept'");
+    const first = app.query(q.source_ids);
+    expect(size(first)).toBeGreaterThan(ANSWER_BYTES);
+    const cut = first.slice(0, 50);
+    const rest = app.query(q.source_ids.replace("ORDER BY", `AND item > ${cut.at(-1)![0]} ORDER BY`));
+    expect(size(rest)).toBeLessThanOrEqual(ANSWER_BYTES);
+    expect([...cut, ...rest]).toEqual(first);
     // More than 30 items marked "Not a task", again in one step.
     app.sql(`UPDATE items SET state = 'dropped', closed_at = '2026-12-28T03:15:00Z', closed_day = '2026-12-28'`);
-    const dropped = app.query(q.not_tasks);
-    expect(dropped.length).toBe(30);
-    expect(size(dropped)).toBeLessThanOrEqual(16 * 1024);
+    fits(q.not_tasks, 30, "not_tasks");
   });
 
   test("an older database opens (TD-R19)", () => {
@@ -528,7 +543,7 @@ describe("the Today app", () => {
     t = app.person("undo", { item: 4 }).state.trial;
     expect(t.not_task).toBe(1);
 
-    // Three workdays later 3, 4 and 6 have no answer. On two mornings a source is missing.
+    // Three workdays later 3, 4 and 6 have no answer. On one morning a source is missing.
     app.at(days[1]);
     app.agent("new_day");
     app.agent("add", { source: "wetrack" });
@@ -536,7 +551,7 @@ describe("the Today app", () => {
     app.agent("new_day");
     app.agent("add", { source: "wetrack" });
     expect(app.agent("add", { source: "mail" }).state.trial.no_answer).toBe(0);
-    // Thursday: nothing ran at all. A tap on that day does not count it yet.
+    // Thursday: nothing ran at all, so it is no round. A tap on that day changes nothing (OA-R9).
     app.at(days[3], "12:00");
     app.person("add", { title: "Mine again" });
     for (const day of days.slice(4)) {
@@ -546,7 +561,7 @@ describe("the Today app", () => {
       app.agent("add", { source: "mail" });
     }
     t = app.agent("new_day").state.trial;
-    expect(t).toMatchObject({ shown: 6, no_answer: 3, workdays: 10, missed_mornings: 2 });
+    expect(t).toMatchObject({ shown: 6, no_answer: 3, workdays: 9, missed_mornings: 1 });
     // A late answer still counts as one.
     t = app.agent("begin", { item: 3, how: "suggested" }).state.trial;
     expect(t).toMatchObject({ accepted: 2, no_answer: 2 });
@@ -564,11 +579,6 @@ describe("the Today app", () => {
     expect(app.at("2026-12-29").agent("new_day").state.trial.no_answer).toBe(1);
   });
 });
-
-const READ_ONLY_TICKETS =
-  "Read only: do not create, change, comment on, move or delete anything. Find at most 10 of my tickets that I must act on now: overdue, due within two working days, waiting for me, or high priority in the current sprint. Also check these tickets: <ids>. Your final reply is all I get, so put everything in it, under 6000 characters, in these lines and nothing else. SPRINT | days left | my open tickets. CLOSED | ticket id | reason, for each checked ticket that is finished, cancelled or no longer mine. ITEM | ticket id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part.";
-const READ_ONLY_MAIL =
-  "Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. MEETING | start in India time | end | subject, for each of today's meetings. CLOSED | conversationId | reason, for each checked conversation that I answered or that needs nothing more. ITEM | conversationId | sender and subject | why it matters now | due date as YYYY-MM-DD or none | none | next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part.";
 
 describe("the squrell-today skill: setting up", () => {
   const s = () => part("Setting up Today");
@@ -607,7 +617,7 @@ describe("the squrell-today skill: setting up", () => {
       },
     });
     all(s(), [
-      "call schedule_create with the `schedule` block exactly",
+      "call schedule_create with the `schedule` block",
       "90 days",
       "first round at once",
       "Before the first hand-off",
@@ -630,7 +640,7 @@ describe("the squrell-today skill: setting up", () => {
   });
 
   test("stopping keeps the list (TD-R18)", () => {
-    const c = part("Changing, pausing or stopping Today");
+    const c = part("Changing the time, pausing or stopping Today");
     all(c, ["schedule_update", "schedule_delete", '"enabled": false', "keep the app and its data", "switch a paused Daily start on again"]);
     const rules = agent().permissions.tools.rules;
     for (const t of ["schedule_update", "schedule_delete"]) {
@@ -639,7 +649,7 @@ describe("the squrell-today skill: setting up", () => {
   });
 
   test("an update keeps the data (TD-R19)", () => {
-    const c = part("Changing, pausing or stopping Today");
+    const c = part("Changing the time, pausing or stopping Today");
     const command = c.match(/`(cp [^`]*)`/)![1];
     for (const f of ["page.json", "page.blocks", "handler.py"]) expect(command).toContain(`/app/${f}`);
     expect(command).not.toContain("data");
@@ -649,43 +659,31 @@ describe("the squrell-today skill: setting up", () => {
 });
 
 describe("the squrell-today skill: each morning", () => {
-  test("the fire's steps and the two exact messages (TD-R20)", () => {
-    expect(fixed().handoffs).toEqual([
-      {
-        agentUrn: "urn:vam:agent:hub.squrell.cloud/squrell/wetrack-assistant",
-        title: "Today <date>: tickets",
-        message: READ_ONLY_TICKETS,
-      },
-      {
-        agentUrn: "urn:vam:agent:hub.squrell.cloud/squrell/executive-assistant",
-        title: "Today <date>: mail and meetings",
-        message: READ_ONLY_MAIL,
-      },
-    ]);
+  test("the fire's steps (TD-R20)", () => {
     const f = part("A morning fire");
-    expect(inOrder(f, ["`new_day`", "`source_ids`", "delegate_run"])).toBe(true);
+    // The message itself is pinned in sources.test.ts.
+    expect(inOrder(f, ["`source_ids`", "`new_day`", "delegate_run"])).toBe(true);
     all(f, [
-      "Make both delegate_run calls before you end the turn",
+      "before you end the turn",
       "never pass `threadId`",
       "`<date>`",
       "`<ids>`",
       "`<hours>`",
-      "72 on a Monday and on the first round, else 24",
       "Put nothing else into a message",
     ]);
   });
 
   test("a refused hand-off is not retried (TD-R21)", () => {
-    all(part("A morning fire"), ["do not try it again in this run", "go on with the other", "Today was not updated:"]);
+    all(part("A morning fire"), ["do not try it again in this run", "go on with the others", "Today was not updated:"]);
   });
 
   test("each report is saved when it comes (TD-R22)", () => {
     all(part("A report"), [
       "in this same turn",
-      "do not wait for the other report",
+      "do not wait for the other reports",
       "press `add`",
       "press `clear`",
-      "only for an id that the fire asked about",
+      "only for a source and an id that this hand-off asked about",
       "`none`",
       "not `https`",
       "shorten",
@@ -710,7 +708,7 @@ describe("the squrell-today skill: each morning", () => {
       "at most 120 words",
       "first three items with their numbers",
       "today's meetings",
-      "sprint",
+      "`NOTE`",
       "missing and why",
       "reconnect",
     ]);
@@ -760,7 +758,7 @@ describe("the squrell-today skill: working on an item", () => {
   });
 
   test("a flagged thread gets a fresh start (TD-R33)", () => {
-    const c = part("Changing, pausing or stopping Today");
+    const c = part("Changing the time, pausing or stopping Today");
     all(c, [
       "asks at every press",
       "VAM flagged a text in this thread",
@@ -804,31 +802,31 @@ describe("the cost script", () => {
 });
 
 describe("the listing", () => {
-  test("the listing ships the Today skill (TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.10.0");
+  test("the listing ships the Today skill (TD-R37, OA-R33)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.11.0");
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: "listings/squrell-pa/skills/squrell-today" });
     const m = json("listings/squrell-pa/skills/squrell-today/manifest.json");
     expect(m.resourceId.urn).toBe(TODAY_URN);
-    expect(m.version).toEqual({ major: 1, minor: 0, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 1, patch: 0 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
-    all(md(), [`id: "${TODAY_URN}"`, 'name: "squrell-today"', 'version: "1.0.0"']);
+    all(md(), [`id: "${TODAY_URN}"`, 'name: "squrell-today"', 'version: "1.1.0"']);
     const refs = Object.fromEntries(agent().skillRefs.map((r: any) => [r.resourceId.urn, r.version]));
-    expect(refs[TODAY_URN]).toEqual({ major: 1, minor: 0, patch: 0 });
+    expect(refs[TODAY_URN]).toEqual({ major: 1, minor: 1, patch: 0 });
     expect(refs[ROUTINES_URN]).toEqual({ major: 1, minor: 0, patch: 1 });
     expect(json("listings/squrell-pa/skills/squrell-routines/manifest.json").version).toEqual({ major: 1, minor: 0, patch: 1 });
     const si: string = agent().systemInstructions;
     const sentences = si.split(/(?<=\.) (?=[A-Z])/);
     const today = sentences.filter((x) => x.includes("squrell-today"));
     expect(today).toHaveLength(1);
-    all(today[0], ["Today", "fire", "report", "load the squrell-today skill first"]);
+    all(today[0], ["Today", "to change what Today asks or when", "fire", "report", "load the squrell-today skill first"]);
     const routines = sentences.find((x) => x.includes("squrell-routines"))!;
     all(routines, ["Daily start or Monday brief thread"]);
     expect(routines).not.toContain("Today");
     expect(routines).not.toContain("routine thread");
   });
 
-  test("the tool rules are pinned (TD-R37, UA-R58, CH-R300, ME-R200)", () => {
+  test("the tool rules are pinned (TD-R37, UA-R58, CH-R300, ME-R200, OA-R33)", () => {
     // The rules themselves are pinned in listing.test.ts.
     expect(agent().permissions.tools.default).toBe("deny");
     // Seventeen from 1.6.0, `try_app` from VAM's UA-R58, `propose_change` from Chores, and `remember`
@@ -841,6 +839,7 @@ describe("the listing", () => {
     expect(agent().description).not.toMatch(/\bToday\b/);
     const row = read("README.md").split("\n").find((l) => l.startsWith("| `squrell-pa` |"))!;
     expect(row).toMatch(/`squrell-today`[^|]*trial/);
+    expect(row).toContain("choose which agents it asks and at what time"); // OA-R33
     all(part("Rules"), ["Set up nothing and do not mention Today unless the person asks for it"]);
     expect(existsSync(join(ROOT, "spec/features/today/tracker.md"))).toBe(true);
   });

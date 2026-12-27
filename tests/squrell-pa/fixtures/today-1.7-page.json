@@ -1,0 +1,71 @@
+{
+  "day": "Mon 28 Dec",
+  "updated_at": "2026-12-28T03:15:00Z",
+  "wetrack_note": "",
+  "mail_note": "Mail: not updated since Thu 24 Dec",
+  "next_up": [
+    {
+      "item": 2,
+      "title": "Ticket 2",
+      "why": "due soon",
+      "due": "",
+      "flag": "",
+      "source": "WeTrack",
+      "next": "Answer ticket 2",
+      "link": ""
+    },
+    {
+      "item": 6,
+      "title": "Call the bank",
+      "why": "card",
+      "due": "",
+      "flag": "",
+      "source": "You",
+      "next": "",
+      "link": ""
+    }
+  ],
+  "more": [],
+  "more_count": 0,
+  "moving": [
+    {
+      "item": 1,
+      "title": "Ticket 1",
+      "why": "due soon",
+      "due": "",
+      "flag": "",
+      "source": "WeTrack",
+      "next": "Answer ticket 1",
+      "link": "https://wetrack.example/1",
+      "status": "Working",
+      "on": ""
+    }
+  ],
+  "later": [
+    {
+      "item": 3,
+      "title": "Ticket 3",
+      "why": "due soon",
+      "due": "",
+      "flag": "",
+      "source": "WeTrack",
+      "next": "Answer ticket 3",
+      "link": "",
+      "back": "Back on Tue 29 Dec"
+    }
+  ],
+  "closed": [],
+  "trial": {
+    "shown": 5,
+    "accepted": 1,
+    "changed": 0,
+    "did_yourself": 1,
+    "closed_at_source": 0,
+    "no_answer": 0,
+    "added": 5,
+    "not_task": 1,
+    "not_task_share": 0.2,
+    "workdays": 3,
+    "missed_mornings": 2
+  }
+}
