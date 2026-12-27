@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-today"
 name: "squrell-today"
-version: "1.0.0"
+version: "1.0.1"
 description: "Set up and run Today, the member's daily work list: each workday morning collect what they must act on from the WeTrack and Executive assistants into the Today app, sort it, and help them work through it"
 ---
 
@@ -58,7 +58,7 @@ Copy these exactly. Do not change times, zones, wording or modes.
     {
       "agentUrn": "urn:vam:agent:hub.squrell.cloud/squrell/executive-assistant",
       "title": "Today <date>: mail and meetings",
-      "message": "Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. MEETING | start in India time | end | subject, for each of today's meetings. CLOSED | conversationId | reason, for each checked conversation that I answered or that needs nothing more. ITEM | conversationId | sender and subject | why it matters now | due date as YYYY-MM-DD or none | none | next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part."
+      "message": "Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 7500 characters, in these lines and nothing else. MEETING | start in India time | end | subject, for each of today's meetings. CLOSED | conversationId | reason, for each checked conversation that I answered or that needs nothing more. ITEM | conversationId | sender and subject | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. The web link is the link that mail_read gives for the newest mail of the conversation, copied exactly; write none if there is no link, and for the last items if the reply gets too long. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part."
     }
   ]
 }

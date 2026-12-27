@@ -50,7 +50,7 @@ writes to the assistant to act. Two weeks of counts show if the suggestions are 
 - Other agents pressing Today's buttons, the invitation, and "let this agent in" (T1).
 - A Start button that opens a thread, and colleagues' requests on the list (T2).
 - A place in the sidebar, saving facts to memory, mail and WeTrack adding by themselves (T3). Teams.
-- Dragging items, and links to mails: the mail tool gives no link.
+- Dragging items.
 - Changing the Monday brief.
 - Your own filter for what the other agents look for, such as "only this sprint" (design section 3). The messages are fixed, so the counts compare day by day.
 
@@ -87,7 +87,7 @@ open items or `none`, `<hours>` 72 on a Monday and on the first round, else 24.
 | `agentUrn` ends in | `title` | `message` |
 |---|---|---|
 | `wetrack-assistant` | `Today <date>: tickets` | `Read only: do not create, change, comment on, move or delete anything. Find at most 10 of my tickets that I must act on now: overdue, due within two working days, waiting for me, or high priority in the current sprint. Also check these tickets: <ids>. Your final reply is all I get, so put everything in it, under 6000 characters, in these lines and nothing else. SPRINT \| days left \| my open tickets. CLOSED \| ticket id \| reason, for each checked ticket that is finished, cancelled or no longer mine. ITEM \| ticket id \| title \| why it matters now \| due date as YYYY-MM-DD or none \| web link or none \| next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the \| sign inside a part.` |
-| `executive-assistant` | `Today <date>: mail and meetings` | `Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. MEETING \| start in India time \| end \| subject, for each of today's meetings. CLOSED \| conversationId \| reason, for each checked conversation that I answered or that needs nothing more. ITEM \| conversationId \| sender and subject \| why it matters now \| due date as YYYY-MM-DD or none \| none \| next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the \| sign inside a part.` |
+| `executive-assistant` | `Today <date>: mail and meetings` | `Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 7500 characters, in these lines and nothing else. MEETING \| start in India time \| end \| subject, for each of today's meetings. CLOSED \| conversationId \| reason, for each checked conversation that I answered or that needs nothing more. ITEM \| conversationId \| sender and subject \| why it matters now \| due date as YYYY-MM-DD or none \| web link or none \| next step. The web link is the link that mail_read gives for the newest mail of the conversation, copied exactly; write none if there is no link, and for the last items if the reply gets too long. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the \| sign inside a part.` |
 
 ## Requirements
 
@@ -115,6 +115,9 @@ Status: met
 **TD-R5** WHEN `add` would give `wetrack` or `mail` more than ten open items THE SYSTEM SHALL save the rows that fit, in the order sent, and name the others in the answer. `you` has a limit of 20.
 Proves: app test "ten open items for each source"
 Status: met
+
+**TD-R40** WHEN a mail row brings a link THE SYSTEM SHALL keep it only if it opens Outlook on the web, and else save the row without a link. The link comes from `mail_read` (`link`, `m365-mail` 1.0.4). An older mail agent gives none, and the item then has no **Open**.
+Proves: `a mail's link is kept only when it opens Outlook`. Status: met
 
 **TD-R6** WHEN any row of a press has a missing title, a source id or link in another form, a text that is too long, or an unknown item THE SYSTEM SHALL save none of the rows and name the first bad one.
 Proves: app test "all rows or none"
@@ -256,7 +259,7 @@ Status: met
 
 ### Listing and release
 
-**TD-R37** WHEN the listing is read THE SYSTEM SHALL be Squrell PA 1.7.0 with the new skill `squrell-today` 1.0.0 and `squrell-routines` 1.0.1 (TD-R17), release tag name `squrell-pa-v1.7.0`, and its seventeen tool rules unchanged. The instructions gain one sentence that sends "Today" asks, fires and reports to the skill, and the sentence about routine threads names only Daily start and Monday brief.
+**TD-R37** WHEN the listing is read THE SYSTEM SHALL be Squrell PA 1.7.1 with the skill `squrell-today` 1.0.1 and `squrell-routines` 1.0.1 (TD-R17), release tag name `squrell-pa-v1.7.1`, and its seventeen tool rules unchanged. The instructions gain one sentence that sends "Today" asks, fires and reports to the skill, and the sentence about routine threads names only Daily start and Monday brief.
 Proves: tests "the listing ships the Today skill" and "the tool rules are unchanged"; the existing `listing.test.ts`, with the new versions
 Status: met
 
@@ -302,6 +305,7 @@ If `feat/agent-apps` reaches `main` first, `main` is merged into this lane.
 | 2026-12-26 | DS-R104, DS-R106, DS-R108, DS-R122 (daily-start) | B | Roshan 2026-12-26 (this spec) | | Routines skill 1.0.1 checks for Today; the agent has a third skill; the listing is 1.7.0. Same rows to add there. |
 | 2026-12-27 | TD-R37 | B | VAM UA-R58, approved with that spec | #49 | 1.7.0 also ships the `try_app` change (#41): one more tool rule, eighteen in all, and `squrell-pages` 1.3.0. Today itself adds no rule. |
 | 2026-12-26 | TD-R4 | B | Roshan 2026-12-26 (decision card in the build thread) | | A `done` mail item comes back when a later day's report lists it again, so a new reply is not hidden. Tickets keep the old rule. |
+| 2026-12-27 | TD-R40 (new), TD-R37, the mail hand-off, out of scope | B | Roshan 2026-12-27 (build thread) | | Mail items get a link. Squrell PA 1.7.1 with `squrell-today` 1.0.1, and Microsoft 365 1.0.4. The mail reply may have 7,500 characters, because links are long. |
 
 ## Questions to the owner
 
