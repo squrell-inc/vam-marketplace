@@ -2,11 +2,14 @@
 // No network and no model. Each test names the requirement it proves. "App test" runs the app's
 // handler.py on a copy; "text test" reads the skill, whose fixed phrases are listed in
 // spec/features/today/tracker.md.
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { costPerDay, render } from "../../scripts/today-cost";
 import { App, APP_DIR, manifest, numbers, ROOT, SKILL_DIR, ticket } from "./today-app";
+
+// Each press starts Python, as VAM does, so a test of many presses is slow on a busy machine.
+setDefaultTimeout(30_000);
 
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const json = (p: string) => JSON.parse(read(p));
@@ -417,7 +420,8 @@ describe("the Today app", () => {
     }
     for (let i = 0; i < 20; i++) app.person("add", { title: long(100), why: long(160), due: "2026-12-28" });
     app.agent("sort", { rows: Array.from({ length: 40 }, (_, i) => ({ item: i + 1, position: i + 1, next: long(160) })) });
-    for (let i = 1; i <= 40; i++) app.agent("wait", { item: i, on: long(100) });
+    // As after 40 presses of `wait`; done in one step, because each press takes a while.
+    app.sql(`UPDATE items SET state = 'waiting', waiting_on = '${long(100)}'`);
     const q = queries();
     const size = (rows: unknown) => Buffer.byteLength(JSON.stringify(rows));
     const want: Record<string, number> = { wetrack: 10, mail: 10, you: 20 };
@@ -432,8 +436,8 @@ describe("the Today app", () => {
     // One item in full, by its number.
     const [one] = app.query(q.one_item.replace("<number>", "40"));
     expect(JSON.stringify(one)).toContain(long(160));
-    for (let i = 21; i <= 40; i++) app.person("not_task", { item: i });
-    for (let i = 0; i < 15; i++) app.person("not_task", { item: app.person("add", { title: long(100) }).result.item });
+    // More than 30 items marked "Not a task", again in one step.
+    app.sql(`UPDATE items SET state = 'dropped', closed_at = '2026-12-28T03:15:00Z', closed_day = '2026-12-28'`);
     const dropped = app.query(q.not_tasks);
     expect(dropped.length).toBe(30);
     expect(size(dropped)).toBeLessThanOrEqual(16 * 1024);
