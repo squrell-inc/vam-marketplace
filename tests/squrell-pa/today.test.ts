@@ -430,9 +430,15 @@ describe("the Today app", () => {
     });
     const saved = app.query("SELECT link FROM items ORDER BY item").map((r) => r[0]);
     expect(saved).toEqual([...kept, ...dropped.map(() => "")]);
-    // A refused link also takes the item's older link away. No link at all leaves it.
+    // The newest report decides: a refused link, or none, takes a mail's older link away. A ticket keeps its link.
     app.agent("add", { source: "mail", rows: [{ source_id: "c0", title: "Mail 0", link: dropped[0] }, { source_id: "c1", title: "Mail 1", link: "" }] });
-    expect(app.query("SELECT link FROM items WHERE source_id IN ('c0', 'c1') ORDER BY item").map((r) => r[0])).toEqual(["", kept[1]]);
+    expect(app.query("SELECT link FROM items WHERE source_id IN ('c0', 'c1') ORDER BY item").map((r) => r[0])).toEqual(["", ""]);
+    app.agent("add", { source: "wetrack", rows: [ticket(1, { link: "https://wetrack.example/1" })] });
+    app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+    expect(app.query("SELECT link FROM items WHERE source = 'wetrack'").map((r) => r[0])).toEqual(["https://wetrack.example/1"]);
+    // The skill, which blanks a link before the press, names the same hosts as the app.
+    const hosts = ["outlook.office.com", "outlook.office365.com", "outlook.live.com", "outlook.office365.us", "outlook.cloud.microsoft"];
+    all(readFileSync(join(APP_DIR, "../SKILLS.md"), "utf8"), hosts.map((h) => `\`${h}\``));
   });
 
   test("a full list fits its answers (TD-R11)", () => {

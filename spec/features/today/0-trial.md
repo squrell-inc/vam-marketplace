@@ -116,7 +116,7 @@ Status: met
 Proves: app test "ten open items for each source"
 Status: met
 
-**TD-R40** WHEN a mail row brings a link THE SYSTEM SHALL keep it only if it opens Outlook on the web, and else save the row without a link; an older link of that item goes too. The link comes from `mail_read` (`link`, `m365-mail` 1.0.4). An older mail agent gives none, and the item then has no **Open**.
+**TD-R40** WHEN a mail row brings a link THE SYSTEM SHALL keep it only if it opens Outlook on the web, and else save the row without a link; a newer report without a usable link also takes the item's older link away. The link comes from `mail_read` (`link`, `m365-mail` 1.0.4). An older mail agent gives none, and the item then has no **Open**.
 Proves: `a mail's link is kept only when it opens Outlook`. Status: met
 
 **TD-R6** WHEN any row of a press has a missing title, a source id or link in another form, a text that is too long, or an unknown item THE SYSTEM SHALL save none of the rows and name the first bad one.
@@ -307,7 +307,7 @@ If `feat/agent-apps` reaches `main` first, `main` is merged into this lane.
 | 2026-12-26 | TD-R4 | B | Roshan 2026-12-26 (decision card in the build thread) | | A `done` mail item comes back when a later day's report lists it again, so a new reply is not hidden. Tickets keep the old rule. |
 | 2026-12-27 | TD-R40 (new), TD-R37, the mail hand-off, out of scope | B | Roshan 2026-12-27 (build thread) | | Mail items get a link. Squrell PA 1.7.1 with `squrell-today` 1.0.1, and Microsoft 365 1.0.4. The mail reply may have 7,500 characters, because links are long. |
 | 2026-12-27 | TD-R10 | B | Roshan 2026-12-27 (layout recommendations, question 5) | #52 | The page has two columns: the list to work through, and everything else beside it. No field or button is lost. Part of 1.7.1. |
-| 2026-12-27 | TD-R40 | A | | #52 | A refused link also clears the item's older link, so **Open** never leads to an outdated place. |
+| 2026-12-27 | TD-R40 | A | | #52 | A newer mail report without a usable link clears the item's older link, so **Open** never leads to an outdated place. |
 
 ## Questions to the owner
 

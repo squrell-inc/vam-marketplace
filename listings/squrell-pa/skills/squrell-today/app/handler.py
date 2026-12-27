@@ -233,8 +233,8 @@ class Today:
         link = row.get("link") or ""
         if link and not (isinstance(link, str) and len(link) <= 300 and LINK.fullmatch(link)):
             raise bad(f"{at}link must start with https:// and have at most 300 characters")
-        if link and source == "mail" and not MAIL_LINK.fullmatch(link):
-            link = None  # refused: the row is saved without a link, and an older link goes too
+        if source == "mail" and not MAIL_LINK.fullmatch(link):
+            link = ""
         return {
             "source_id": source_id,
             "title": text(row, "title", at, required=True),
@@ -249,7 +249,7 @@ class Today:
             return "full"
         cursor = self.db.execute(
             "insert into items (source, source_id, title, why, due, link, next) values (?, ?, ?, ?, ?, ?, ?)",
-            (source, row["source_id"], row["title"], row["why"], row["due"], row["link"] or "", row["next"]),
+            (source, row["source_id"], row["title"], row["why"], row["due"], row["link"], row["next"]),
         )
         self.event("added", cursor.lastrowid, source)
         return "added"
@@ -257,10 +257,10 @@ class Today:
     def update(self, old, row):
         if old["state"] == "dropped":
             return "kept_closed"
-        # What the source left out this time stays, except the due day: a day can be taken away.
-        new = {name: value for name, value in row.items() if value or name == "due"}
-        if row["link"] is None:
-            new["link"] = ""
+        # What the source left out this time stays, except the due day: a day can be taken away. A mail's
+        # link goes too, since the older one opens an older mail.
+        taken = ("due", "link") if old["source"] == "mail" else ("due",)
+        new = {name: value for name, value in row.items() if value or name in taken}
         if old["state"] == "done":
             new_due = row["due"] and row["due"] != old["due"]
             # A mail listed again on a later day needs the person again. A ticket may just be still open.
