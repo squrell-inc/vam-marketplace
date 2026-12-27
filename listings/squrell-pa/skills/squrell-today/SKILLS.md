@@ -90,7 +90,7 @@ round a day. If they want more, say so and ask for the time.
 **The hand-off message,** the same for each agent. Repeat the last line for each source of that agent:
 
 ```text
-Read only: do not send, draft, book, accept, create, change, comment on, move or delete anything. Find what needs me now in the sources below: at most 10 items in all, the most important first. Read a message before you list it. For a source of messages, look at the last <hours> hours. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. CLOSED | source | id | reason, for each checked id that is finished, answered, cancelled or no longer mine. ITEM | source | id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. FAILED | source | reason, for a source you could not read. NOTE | source | text, only where a source below asks for one, at most 10. Last line: END. The id is the ticket's id, or the conversationId of a mail, and never changes. The title of a message is its sender and subject. Keep a title under 100 characters, and a reason, why, note or next step under 120. Never use the | sign inside a part.
+Read only: do not send, draft, book, accept, create, change, comment on, move or delete anything. Find what needs me now in the sources below: at most 10 items in all, the most important first. Read a message before you list it. For a source of messages, look at the last <hours> hours. Your final reply is all I get, so put everything in it, even if I also see a card, under 7500 characters, in these lines and nothing else. CLOSED | source | id | reason, for each checked id that is finished, answered, cancelled or no longer mine. ITEM | source | id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. FAILED | source | reason, for a source you could not read. NOTE | source | text, only where a source below asks for one, at most 10. Last line: END. The id is the ticket's id, or the conversationId of a mail, and never changes. The title of a message is its sender and subject. The web link of a mail is the link that mail_read gives for the newest mail of the conversation, copied exactly; write none if there is no link, and for the last items if the reply gets too long. Keep a title under 100 characters, and a reason, why, note or next step under 120. Never use the | sign inside a part.
 Source <name> (<kind>): <what to look for>. Also check these ids: <ids>.
 ```
 
@@ -320,7 +320,9 @@ each one in this same turn; do not wait for the other reports.
    rows, in the order of the report: `source_id`, `title`, `why`, `due`, `link` and `next`. One bad
    value loses the whole press, so make each row fit first:
    - Send as an empty text: `none`, a `due` that is not a day as YYYY-MM-DD, and a link that is not
-     `https` or is over 300 characters.
+     `https` or is over 300 characters. For `mail`, also a link to any other host than
+     `outlook.office.com`, `outlook.office365.com`, `outlook.live.com`, `outlook.office365.us` or
+     `outlook.cloud.microsoft`.
    - If a text is too long, shorten it: `title` 100 characters, `why` and `next` 160.
    - Leave out a line without an id or a title, and every line after the tenth.
 

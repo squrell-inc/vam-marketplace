@@ -13,6 +13,7 @@ export function shape(m: any) {
     subject: m?.subject ?? "",
     receivedAt: m?.receivedDateTime ?? "",
     conversationId: m?.conversationId ?? "",
+    link: m?.webLink ?? "",
     body: body.slice(0, MAX_BODY),
     truncated: body.length > MAX_BODY,
   };
@@ -20,7 +21,7 @@ export function shape(m: any) {
 
 export async function mailRead(args: Record<string, any>) {
   const id = messageId(args);
-  const select = "id,subject,from,toRecipients,ccRecipients,receivedDateTime,conversationId,body";
+  const select = "id,subject,from,toRecipients,ccRecipients,receivedDateTime,conversationId,webLink,body";
   const { json } = await graph("GET", `/v1.0/me/messages/${id}?$select=${select}`, undefined, {
     Prefer: 'outlook.body-content-type="text"',
   });
