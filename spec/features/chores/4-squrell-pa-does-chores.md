@@ -257,6 +257,6 @@ Changes to older specs, all from this phase: DS-R102 (one more rule), DS-R104 an
 
 | Date | Requirement | Class | Approved by | PR | Note |
 |---|---|---|---|---|---|
-| 2026-12-27 | CH-R310, R316 | A | none needed; told to the coordinator | PRNUM | VAM answers `allowed_for_task`, not `applied`, when an admin allows a website for the assistant's own task (`api/decide.rs`). The table of answers names it |
-| 2026-12-27 | CH-R310, R314 | A | none needed; told to the coordinator | PRNUM | "Hand nothing off" could stop the two hand-offs of a morning run. It now says only for what is missing, and to go on with the rest |
-| 2026-12-27 | CH-R310, R317 | A | none needed; told to the coordinator | PRNUM | The two links to secrets also say "Add", for when the tool isn't there |
+| 2026-12-27 | CH-R310, R316 | A | none needed; told to the coordinator | #48 | VAM answers `allowed_for_task`, not `applied`, when an admin allows a website for the assistant's own task (`api/decide.rs`). The table of answers names it |
+| 2026-12-27 | CH-R310, R314 | A | none needed; told to the coordinator | #48 | "Hand nothing off" could stop the two hand-offs of a morning run. It now says only for what is missing, and to go on with the rest |
+| 2026-12-27 | CH-R310, R317 | A | none needed; told to the coordinator | #48 | The two links to secrets also say "Add", for when the tool isn't there |
