@@ -1,0 +1,53 @@
+{
+  "value": [
+    {
+      "id": "19:launch@thread.v2",
+      "topic": "Launch",
+      "chatType": "group",
+      "webUrl": "https://teams.microsoft.com/l/chat/19%3Alaunch%40thread.v2/0",
+      "viewpoint": { "isHidden": false, "lastMessageReadDateTime": "2026-12-20T09:00:00Z" },
+      "lastMessagePreview": {
+        "id": "1", "createdDateTime": "2026-12-20T10:00:00.123Z", "isDeleted": false, "messageType": "message",
+        "body": { "contentType": "html", "content": "<p>Ready for <at id=\"0\">Mia Member</at>?</p>" },
+        "from": { "application": null, "device": null, "user": { "id": "u-ben", "displayName": "Ben Roy" } }
+      },
+      "members": [
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
+        { "displayName": "Ben Roy", "userId": "u-ben", "email": "ben@example.com" },
+        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com" }
+      ]
+    },
+    {
+      "id": "19:me_ravi@unq.gbl.spaces",
+      "topic": null,
+      "chatType": "oneOnOne",
+      "webUrl": "https://teams.microsoft.com/l/chat/19%3Ame_ravi%40unq.gbl.spaces/0",
+      "viewpoint": { "isHidden": false, "lastMessageReadDateTime": "2026-12-20T09:30:00Z" },
+      "lastMessagePreview": {
+        "id": "2", "createdDateTime": "2026-12-20T09:30:00Z", "isDeleted": false, "messageType": "message",
+        "body": { "contentType": "text", "content": "See you at 5 < 6" },
+        "from": { "application": null, "device": null, "user": { "id": "u-ravi", "displayName": "Ravi Kumar" } }
+      },
+      "members": [
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
+        { "displayName": "Ravi Kumar", "userId": "u-ravi", "email": "ravi@example.com" }
+      ]
+    },
+    {
+      "id": "19:meeting_abc@thread.v2",
+      "topic": "Weekly review",
+      "chatType": "meeting",
+      "webUrl": "https://teams.microsoft.com/l/chat/19%3Ameeting_abc%40thread.v2/0",
+      "viewpoint": { "isHidden": false, "lastMessageReadDateTime": "2026-12-19T07:00:00Z" },
+      "lastMessagePreview": {
+        "id": "3", "createdDateTime": "2026-12-19T08:00:00Z", "isDeleted": false, "messageType": "message",
+        "body": { "contentType": "text", "content": "My own words" },
+        "from": { "application": null, "device": null, "user": { "id": "u-me", "displayName": "Mia Member" } }
+      },
+      "members": [
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
+        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com" }
+      ]
+    }
+  ]
+}
