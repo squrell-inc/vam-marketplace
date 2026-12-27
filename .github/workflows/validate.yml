@@ -26,11 +26,13 @@ env:
   # The vam ref (commit, tag or branch) whose `vam catalog validate` is the reference check.
   # Pin it to a release commit or tag in a pull request.
   VAM_REPO: squrell-inc/VAM
-  VAM_COMMIT: 19eb9b0c427f03b9fda8006592321165c4ff78af  # VAM agent access release (#160)
+  VAM_COMMIT: c3d38d622656dbd59c044db4de39ceb3f5bdce49  # VAM feat/assistant with TM1 (#593); at the release, the released commit
   BUN_VERSION: "1.4.4"
-  # The one finding the Microsoft 365 listing is allowed to have: Graph's findMeetingTimes is a POST
-  # that only computes suggestions, so the tool is READ_ONLY and declares a POST.
-  ACCEPTED_FINDING: "tool 'calendar_find_slots': a READ_ONLY tool declares an egress method other than GET or HEAD"
+  # The two findings the Microsoft 365 listing is allowed to have, one per line. Both tools only read, but
+  # Graph offers them as POST: findMeetingTimes computes suggestions, and search/query searches.
+  ACCEPTED_FINDINGS: |
+    tool 'calendar_find_slots': a READ_ONLY tool declares an egress method other than GET or HEAD
+    tool 'teams_search': a READ_ONLY tool declares an egress method other than GET or HEAD
   # Listings left out of the gate (space-separated ids). Each run prints them.
   # cornerstone: REST connector + `csod` binding + `{subdomain}.csod.com` are fixed; write tools
   # still declare POST/PATCH via `pathPrefixes` (catalog warnings under --strict). Excluded until
@@ -76,18 +78,18 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      - name: Validate the repository (strict, one accepted finding)
+      - name: Validate the repository (strict, two accepted findings)
         run: |
           set -euo pipefail
           export PATH="$HOME/vam-cli:$PATH"
           "$HOME/vam-cli/vam" --version || true
           .github/scripts/gated-root.sh . "$RUNNER_TEMP/gated"
           gate() {
-            # $1: label, then the command. Fails on an error or on any finding except the accepted one.
+            # $1: label, then the command. Fails on an error or on any finding except the accepted ones.
             local label="$1"; shift
             local out
             out="$("$@" || true)"
-            if ! echo "$out" | jq -e --arg ok "$ACCEPTED_FINDING" '.ok == true and ([.findings[] | select(.message != $ok)] | length) == 0' >/dev/null; then
+            if ! echo "$out" | jq -e --arg ok "$ACCEPTED_FINDINGS" '.ok == true and ([.findings[] | select(.message | IN($ok | split("\n")[]) | not)] | length) == 0' >/dev/null; then
               echo "::error::$label failed"; echo "$out" | jq -r '.findings[]? | "\(.level) \(.listing) \(.path): \(.message)"' 2>/dev/null || echo "$out"
               return 1
             fi
@@ -138,7 +140,7 @@ jobs:
             # At a tag, a listing tagged before the Phase 7 node may lack tests/connector-test.json:
             # a tag cannot change, so that one warning is accepted here. The repository step above
             # still fails on it for the current tree. Every other finding fails, as there.
-            if ! echo "$out" | jq -e --arg ok "$ACCEPTED_FINDING" '.ok == true and ([.findings[] | select(.message != $ok and (.message | endswith("`vam connector test` has nothing to run") | not))] | length) == 0' >/dev/null; then
+            if ! echo "$out" | jq -e --arg ok "$ACCEPTED_FINDINGS" '.ok == true and ([.findings[] | select((.message | IN($ok | split("\n")[]) | not) and (.message | endswith("`vam connector test` has nothing to run") | not))] | length) == 0' >/dev/null; then
               echo "::error::$ref does not validate"; echo "$out" | jq -r '.findings[] | "\(.level) \(.path): \(.message)"'; fail=1
             else
               echo "$ref validates"

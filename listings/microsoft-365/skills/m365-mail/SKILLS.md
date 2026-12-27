@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/m365-mail"
 name: "m365-mail"
-version: "1.0.4"
+version: "1.1.0"
 description: "Read the member's Microsoft 365 mail and calendar; draft, send and book only with their approval"
 ---
 

@@ -7,7 +7,7 @@ and admits them read-only, marked as Squrell content.
 
 | Listing | Installs |
 |---|---|
-| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM. |
+| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the `m365-teams` skill (read Teams chats and channels, search them, find people; it sends nothing), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM, and a VAM release that has the Teams permissions; an older node keeps the version it has. |
 | `notion` | a connector for Notion's hosted MCP server (search and fetch run freely, creating pages asks first), the `notion-workspace` skill, the Publish meeting notes playbook, the Notion assistant agent. |
 | `wetrack` | a connector for WeTrack's hosted MCP server at `https://wetrack.vithiit.com/api/mcp` (reads run freely, ticket, comment and sprint writes ask first), the `wetrack-workspace` skill, the File a ticket playbook, the WeTrack assistant agent. |
 | `welead` | a connector for WeLead's hosted MCP server at `https://welead.vithiit.com/mcp` (reads run freely, lead, client, comment and approval writes ask first), the `welead-workspace` skill, the Create a lead playbook, the WeLead assistant agent. |
@@ -108,13 +108,13 @@ request into a lane or working branch runs no CI; run the checks below yourself 
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
 
-The pinned ref is the VAM agent access release (`19eb9b0`, VAM #160). Move it in a pull request
-when a new node release changes the rules.
+The pinned ref is VAM's assistant lane with the Teams permissions (`c3d38d6`, VAM #593), until a release has
+them. Move it in a pull request when a new node release changes the rules.
 
 - runs `vam catalog validate --strict` and `vam connector validate --strict` (the listing rules the node
-  applies at install: bindings, hosts, the connector file) on the repository. The one accepted warning
-  is `calendar_find_slots` being READ_ONLY while it POSTs (Graph's `findMeetingTimes` is a POST that
-  only suggests times); any other finding fails the run;
+  applies at install: bindings, hosts, the connector file) on the repository. The two accepted warnings
+  are `calendar_find_slots` and `teams_search` being READ_ONLY while they POST (Graph's `findMeetingTimes`
+  only suggests times, and its `search/query` only searches); any other finding fails the run;
 - runs `vam connector test` on each listing's `tests/connector-test.json`, offline, behind the node's
   egress screen. A remote MCP listing (notion, wetrack, welead) is checked and has nothing to run.
   microsoft-365 has no test file: its connector is built into the node, and `vam connector test` checks
