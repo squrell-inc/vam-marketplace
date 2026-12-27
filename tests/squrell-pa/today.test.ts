@@ -402,7 +402,43 @@ describe("the Today app", () => {
       "item.link",
       ...["done", "later", "not_task", "undo"].map((b) => `"${b}"`),
     ]);
-    expect(inOrder(page.split("\n").find((l) => l.startsWith("root"))!, ["first", "rest", "moving", "later", "closed"])).toBe(true);
+    // The list to work through on the left, everything else beside it.
+    const line = (name: string) => page.split("\n").find((l) => l.startsWith(`${name} = `))!;
+    expect(inOrder(line("main"), ["first", "rest"]) && line("main").includes("span: 2")).toBe(true);
+    expect(inOrder(line("side"), ["moving", "own", "past", "trial"])).toBe(true);
+    expect(inOrder(page, ['Tab("Later"', 'Tab("Closed today"'])).toBe(true);
+    // Every list shows each item in full, with its own buttons.
+    const part = (name: string) => page.slice(page.indexOf(`${name} = `)).split("\n\n")[0];
+    all(part("facts"), ["item.why", "item.source", "item.due"]);
+    const own: Record<string, string[]> = {
+      open_item: ["item.flag", '"done"', '"later"', '"not_task"'],
+      moving_item: ["item.status", "item.flag", "item.on", '"done"', '"not_task"'],
+      later_item: ["item.back", '"undo"', '"done"'],
+      closed_item: ["item.status", "item.reason", '"undo"', "when: item.can_undo"],
+    };
+    for (const [name, wanted] of Object.entries(own)) all(part(name), ["{item.item}. {item.title}", "item.next", "facts", "item.link", ...wanted]);
+    all(part("trial"), Object.keys(s.trial).map((k) => `data.trial.${k}`));
+  });
+
+  test("a mail's link is kept only when it opens Outlook (TD-R40)", () => {
+    const kept = ["https://outlook.office365.com/owa/?ItemID=AAMk%3D&exvsurl=1&viewmodel=ReadMessageItem", "https://outlook.office.com/mail/x", "https://outlook.live.com/owa/?ItemID=A", "https://outlook.cloud.microsoft/mail/x"];
+    const dropped = ["https://evil.example/https://outlook.office.com/x", "https://outlook.office.com.evil.example/x", "https://outlook.office.com@evil.example/x", "https://teams.microsoft.com/l/x", "https://outlook.live.us/x"];
+    const links = [...kept, ...dropped];
+    app.agent("add", {
+      source: "mail",
+      rows: links.map((link, i) => ({ source_id: `c${i}`, title: `Mail ${i}`, link })),
+    });
+    const saved = app.query("SELECT link FROM items ORDER BY item").map((r) => r[0]);
+    expect(saved).toEqual([...kept, ...dropped.map(() => "")]);
+    // The newest report decides: a refused link, or none, takes a mail's older link away. A ticket keeps its link.
+    app.agent("add", { source: "mail", rows: [{ source_id: "c0", title: "Mail 0", link: dropped[0] }, { source_id: "c1", title: "Mail 1", link: "" }] });
+    expect(app.query("SELECT link FROM items WHERE source_id IN ('c0', 'c1') ORDER BY item").map((r) => r[0])).toEqual(["", ""]);
+    app.agent("add", { source: "wetrack", rows: [ticket(1, { link: "https://wetrack.example/1" })] });
+    app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+    expect(app.query("SELECT link FROM items WHERE source = 'wetrack'").map((r) => r[0])).toEqual(["https://wetrack.example/1"]);
+    // The skill, which blanks a link before the press, names the same hosts as the app.
+    const hosts = ["outlook.office.com", "outlook.office365.com", "outlook.live.com", "outlook.office365.us", "outlook.cloud.microsoft"];
+    all(readFileSync(join(APP_DIR, "../SKILLS.md"), "utf8"), hosts.map((h) => `\`${h}\``));
   });
 
   test("a full list fits its answers (TD-R11)", () => {
@@ -413,7 +449,7 @@ describe("the Today app", () => {
       why: long(160),
       next: long(160),
       due: "2026-12-28",
-      link: "https://x.example/".padEnd(300, "y"),
+      link: "https://outlook.office.com/".padEnd(300, "y"),
     });
     for (const s of ["wetrack", "mail"]) {
       app.agent("add", { source: s, rows: Array.from({ length: 10 }, (_, i) => row(s, i)) });
@@ -568,7 +604,7 @@ describe("the Today app", () => {
 const READ_ONLY_TICKETS =
   "Read only: do not create, change, comment on, move or delete anything. Find at most 10 of my tickets that I must act on now: overdue, due within two working days, waiting for me, or high priority in the current sprint. Also check these tickets: <ids>. Your final reply is all I get, so put everything in it, under 6000 characters, in these lines and nothing else. SPRINT | days left | my open tickets. CLOSED | ticket id | reason, for each checked ticket that is finished, cancelled or no longer mine. ITEM | ticket id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part.";
 const READ_ONLY_MAIL =
-  "Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. MEETING | start in India time | end | subject, for each of today's meetings. CLOSED | conversationId | reason, for each checked conversation that I answered or that needs nothing more. ITEM | conversationId | sender and subject | why it matters now | due date as YYYY-MM-DD or none | none | next step. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part.";
+  "Read only: do not send, draft, book, accept or change anything. Look at mail from the last <hours> hours and find at most 10 conversations that wait for my answer or action. Read each one before you list it. Also check these conversations: <ids>. Your final reply is all I get, so put everything in it, even if I also see a card, under 7500 characters, in these lines and nothing else. MEETING | start in India time | end | subject, for each of today's meetings. CLOSED | conversationId | reason, for each checked conversation that I answered or that needs nothing more. ITEM | conversationId | sender and subject | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. The web link is the link that mail_read gives for the newest mail of the conversation, copied exactly; write none if there is no link, and for the last items if the reply gets too long. Last line: END. Keep a title under 100 characters, and a reason, why or next step under 120. Never use the | sign inside a part.";
 
 describe("the squrell-today skill: setting up", () => {
   const s = () => part("Setting up Today");
@@ -805,16 +841,16 @@ describe("the cost script", () => {
 
 describe("the listing", () => {
   test("the listing ships the Today skill (TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.7.0");
+    expect(listing().ref).toBe("squrell-pa-v1.7.1");
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: "listings/squrell-pa/skills/squrell-today" });
     const m = json("listings/squrell-pa/skills/squrell-today/manifest.json");
     expect(m.resourceId.urn).toBe(TODAY_URN);
-    expect(m.version).toEqual({ major: 1, minor: 0, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 0, patch: 1 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
-    all(md(), [`id: "${TODAY_URN}"`, 'name: "squrell-today"', 'version: "1.0.0"']);
+    all(md(), [`id: "${TODAY_URN}"`, 'name: "squrell-today"', 'version: "1.0.1"']);
     const refs = Object.fromEntries(agent().skillRefs.map((r: any) => [r.resourceId.urn, r.version]));
-    expect(refs[TODAY_URN]).toEqual({ major: 1, minor: 0, patch: 0 });
+    expect(refs[TODAY_URN]).toEqual({ major: 1, minor: 0, patch: 1 });
     expect(refs[ROUTINES_URN]).toEqual({ major: 1, minor: 0, patch: 1 });
     expect(json("listings/squrell-pa/skills/squrell-routines/manifest.json").version).toEqual({ major: 1, minor: 0, patch: 1 });
     const si: string = agent().systemInstructions;

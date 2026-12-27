@@ -21,7 +21,7 @@
           "path": "listings/microsoft-365/agents/executive-assistant"
         }
       ],
-      "ref": "microsoft-365-v1.0.3",
+      "ref": "microsoft-365-v1.0.4",
       "requiresNode": ">=0.1.0"
     },
     {
@@ -214,7 +214,7 @@
           "path": "listings/squrell-pa/agents/pa"
         }
       ],
-      "ref": "squrell-pa-v1.7.0",
+      "ref": "squrell-pa-v1.7.1",
       "requiresNode": ">=0.1.0",
       "access": {
         "default": {

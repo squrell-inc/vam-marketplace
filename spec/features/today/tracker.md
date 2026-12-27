@@ -58,3 +58,10 @@ One pull request into `feat/today` (#44), no CI. Plan approved by Roshan on 2026
 ### After the release
 
 The five trial checks of the spec, on Roshan's node. Then ten workdays, and a short report.
+
+## Trial feedback
+
+- 2026-12-27, Roshan: an item must show its source, and be started and discussed in its own chat from the app.
+  - Source: 1.7.1 gives mail items a link (TD-R40). A mail that Teams sent about a chat opens that mail, not the chat.
+  - Start button: moved forward from T2, with its own spec. Requests from colleagues still wait for the trial.
+- 2026-12-27, Roshan: apps look stacked. 1.7.1 gives Today two columns (TD-R10). Checked with the page checker and renderer of VAM v0.1.0-rc.10; not yet pressed on a real node.

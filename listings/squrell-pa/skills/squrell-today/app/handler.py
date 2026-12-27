@@ -21,6 +21,8 @@ WORKDAYS_TO_ANSWER = 3
 LIMITS = {"title": 100, "why": 160, "next": 160, "reason": 160, "on": 100}
 SOURCE_ID = re.compile(r"[A-Za-z0-9_\-=+/.:#]{1,200}")
 LINK = re.compile(r"https://[^\s<>\"]+")
+# A mail's link opens only Outlook on the web. Any other address may come from the mail's own text.
+MAIL_LINK = re.compile(r"https://outlook\.(office\.com|office365\.com|live\.com|office365\.us|cloud\.microsoft)/[^\s<>\"]+")
 
 # Table: columns. A column that an older database lacks is added when it is opened.
 TABLES = {
@@ -231,6 +233,8 @@ class Today:
         link = row.get("link") or ""
         if link and not (isinstance(link, str) and len(link) <= 300 and LINK.fullmatch(link)):
             raise bad(f"{at}link must start with https:// and have at most 300 characters")
+        if source == "mail" and not MAIL_LINK.fullmatch(link):
+            link = ""
         return {
             "source_id": source_id,
             "title": text(row, "title", at, required=True),
@@ -253,8 +257,10 @@ class Today:
     def update(self, old, row):
         if old["state"] == "dropped":
             return "kept_closed"
-        # What the source left out this time stays, except the due day: a day can be taken away.
-        new = {name: value for name, value in row.items() if value or name == "due"}
+        # What the source left out this time stays, except the due day: a day can be taken away. A mail's
+        # link goes too, since the older one opens an older mail.
+        taken = ("due", "link") if old["source"] == "mail" else ("due",)
+        new = {name: value for name, value in row.items() if value or name in taken}
         if old["state"] == "done":
             new_due = row["due"] and row["due"] != old["due"]
             # A mail listed again on a later day needs the person again. A ticket may just be still open.

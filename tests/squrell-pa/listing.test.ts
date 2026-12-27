@@ -151,11 +151,11 @@ describe("Squrell PA 1.1.0 agent", () => {
     ]);
   });
 
-  it("the assistant references the routines skill at 1.0.1, the pages skill at 1.3.0 and the today skill at 1.0.0 (DS-R104, PP-R2, PP-R12, UA-R17, TD-R37)", () => {
+  it("the assistant references the routines skill at 1.0.1, the pages skill at 1.3.0 and the today skill at 1.0.1 (DS-R104, PP-R2, PP-R12, UA-R17, TD-R37)", () => {
     expect(agent().skillRefs).toEqual([
       { resourceId: { urn: SKILL_URN }, version: { major: 1, minor: 0, patch: 1 } },
       { resourceId: { urn: PAGES_URN }, version: { major: 1, minor: 3, patch: 0 } },
-      { resourceId: { urn: TODAY_URN }, version: { major: 1, minor: 0, patch: 0 } },
+      { resourceId: { urn: TODAY_URN }, version: { major: 1, minor: 0, patch: 1 } },
     ]);
   });
 
@@ -369,8 +369,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.7.0 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.7.0");
+  it("the listing names its 1.7.1 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.7.1");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
