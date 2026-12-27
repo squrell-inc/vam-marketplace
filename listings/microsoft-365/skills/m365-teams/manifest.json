@@ -1,0 +1,134 @@
+{
+  "resourceId": {
+    "urn": "urn:vam:skill:hub.squrell.cloud/squrell/m365-teams"
+  },
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "description": "Read the member's Microsoft Teams chats and channels, search them, and find people. Nothing is sent.",
+  "requiresConnector": "urn:vam:connector:hub.squrell.cloud/squrell/microsoft-365",
+  "tools": [
+    {
+      "name": "teams_chats",
+      "description": "Lists the member's Teams chats with their last message, newest first. `since` leaves out older ones, `unreadOnly` gives what they haven't read. `top` is at most 20 (default 10). Channels are not in it.",
+      "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"since\":{\"type\":\"string\",\"description\":\"A date and time with a zone, like 2026-11-19T00:00:00Z.\"},\"unreadOnly\":{\"type\":\"boolean\"},\"top\":{\"type\":\"integer\"}}}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"chats\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"where\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"kind\":{\"type\":\"string\",\"enum\":[\"person\",\"group\",\"meeting\"]},\"lastFrom\":{\"type\":\"string\"},\"lastText\":{\"type\":\"string\"},\"lastAt\":{\"type\":\"string\"},\"unread\":{\"type\":\"boolean\"},\"link\":{\"type\":\"string\"}}}},\"more\":{\"type\":\"boolean\"}},\"required\":[\"chats\",\"more\"]}",
+      "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
+      "bringsOutsideWords": true,
+      "localExec": {
+        "command": "bun",
+        "entrypoint": "./teams_chats.ts"
+      },
+      "egress": [
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "GET"
+          ],
+          "paths": [
+            "/v1.0/me",
+            "/v1.0/chats"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "teams_read",
+      "description": "Reads the messages of one `where`, oldest first: a chat, a person's one-on-one chat, a channel's posts, or the replies to a post. `since` leaves out older ones. `top` is how many of the newest, at most 25 (default 15).",
+      "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"where\":{\"type\":\"string\",\"description\":\"From an answer of a Teams tool.\"},\"since\":{\"type\":\"string\",\"description\":\"A date and time with a zone, like 2026-11-19T00:00:00Z.\"},\"top\":{\"type\":\"integer\"}},\"required\":[\"where\"]}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"messages\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"from\":{\"type\":\"string\"},\"at\":{\"type\":\"string\"},\"text\":{\"type\":\"string\"},\"mine\":{\"type\":\"boolean\"},\"truncated\":{\"type\":\"boolean\"},\"where\":{\"type\":\"string\"}}}},\"more\":{\"type\":\"boolean\"},\"note\":{\"type\":\"string\"}},\"required\":[\"name\",\"messages\",\"more\"]}",
+      "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
+      "bringsOutsideWords": true,
+      "localExec": {
+        "command": "bun",
+        "entrypoint": "./teams_read.ts"
+      },
+      "egress": [
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "GET"
+          ],
+          "paths": [
+            "/v1.0/me",
+            "/v1.0/chats",
+            "/v1.0/me/joinedTeams",
+            "/v1.0/teams/{id}/channels",
+            "/v1.0/chats/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages/{id}/replies"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "teams_search",
+      "description": "Searches words in all of the member's Teams chats and channels, newest first. `from` is the sender's name, `since` leaves out older ones. `top` is at most 25 (default 10). A match's `where` opens the messages around it with teams_read.",
+      "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\"},\"from\":{\"type\":\"string\"},\"since\":{\"type\":\"string\",\"description\":\"A date and time with a zone, like 2026-11-19T00:00:00Z.\"},\"top\":{\"type\":\"integer\"}},\"required\":[\"query\"]}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"messages\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"from\":{\"type\":\"string\"},\"at\":{\"type\":\"string\"},\"text\":{\"type\":\"string\"},\"where\":{\"type\":\"string\"},\"chat\":{\"type\":\"string\"},\"link\":{\"type\":\"string\"}}}},\"more\":{\"type\":\"boolean\"}},\"required\":[\"messages\",\"more\"]}",
+      "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
+      "bringsOutsideWords": true,
+      "localExec": {
+        "command": "bun",
+        "entrypoint": "./teams_search.ts"
+      },
+      "egress": [
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "GET"
+          ],
+          "paths": [
+            "/v1.0/me",
+            "/v1.0/chats",
+            "/v1.0/me/joinedTeams",
+            "/v1.0/teams/{id}/channels"
+          ]
+        },
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "POST"
+          ],
+          "paths": [
+            "/v1.0/search/query"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "teams_find",
+      "description": "Finds a person in the member's organization, one of their teams, a channel (also as \"Team > Channel\") or a chat by `name` (2 to 100 characters). A team comes with its channels.",
+      "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"kind\":{\"type\":\"string\",\"enum\":[\"person\",\"team\",\"channel\",\"chat\"]}},\"required\":[\"name\",\"kind\"]}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"matches\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"where\":{\"type\":\"string\"},\"channels\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"where\":{\"type\":\"string\"}}}}}}},\"more\":{\"type\":\"boolean\"},\"note\":{\"type\":\"string\"}},\"required\":[\"matches\",\"more\"]}",
+      "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
+      "bringsOutsideWords": true,
+      "localExec": {
+        "command": "bun",
+        "entrypoint": "./teams_find.ts"
+      },
+      "egress": [
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "GET"
+          ],
+          "paths": [
+            "/v1.0/me",
+            "/v1.0/chats",
+            "/v1.0/users",
+            "/v1.0/me/joinedTeams",
+            "/v1.0/teams/{id}/channels"
+          ]
+        }
+      ]
+    }
+  ]
+}
