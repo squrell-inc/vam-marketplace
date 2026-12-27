@@ -181,6 +181,7 @@
           "properties": {
             "item": {"type": "integer"},
             "title": {"type": "string"},
+            "chat_name": {"type": "string"},
             "why": {"type": "string"},
             "due": {"type": "string"},
             "flag": {"type": "string"},
@@ -197,6 +198,7 @@
           "properties": {
             "item": {"type": "integer"},
             "title": {"type": "string"},
+            "chat_name": {"type": "string"},
             "why": {"type": "string"},
             "due": {"type": "string"},
             "flag": {"type": "string"},
@@ -214,6 +216,7 @@
           "properties": {
             "item": {"type": "integer"},
             "title": {"type": "string"},
+            "chat_name": {"type": "string"},
             "why": {"type": "string"},
             "due": {"type": "string"},
             "flag": {"type": "string"},
@@ -232,6 +235,7 @@
           "properties": {
             "item": {"type": "integer"},
             "title": {"type": "string"},
+            "chat_name": {"type": "string"},
             "why": {"type": "string"},
             "due": {"type": "string"},
             "flag": {"type": "string"},
@@ -249,6 +253,7 @@
           "properties": {
             "item": {"type": "integer"},
             "title": {"type": "string"},
+            "chat_name": {"type": "string"},
             "why": {"type": "string"},
             "due": {"type": "string"},
             "flag": {"type": "string"},

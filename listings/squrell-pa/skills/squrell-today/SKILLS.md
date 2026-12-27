@@ -9,8 +9,8 @@ description: "Set up and run Today, the member's daily work list: each workday m
 
 Today is one list of what the member must act on. It is an app in its own workspace. In each round
 you ask other agents what is waiting, write it into the app, and put it in order with a next step
-for each item. The member chooses which agents you ask, and when. They tap in the app, and write to
-you to start an item. This is a trial: the app counts how often your suggestions were right.
+for each item. The member chooses which agents you ask, and when. They tap in the app. **Start**
+and **Continue** there open a new chat with "start 3" or "continue 3" in its box, which they send. This is a trial: the app counts how often your suggestions were right.
 
 This skill has no tools of its own. You use `use_app`, `delegate_run`, `memory`, the schedule tools,
 and in setup `run` and `page_publish`. Use it in these situations:
@@ -24,7 +24,7 @@ and in setup `run` and `page_publish`. Use it in these situations:
 - A message holds `<vam:report ...>` blocks whose `Title:` starts with `Today` and a date: go to
   "A report". If it starts with `Today try`, go to "The report of a try".
   If it starts with `Today item`, go to "Working on an item".
-- The member asks about their list or an item, such as "start 3": go to "Working on an item".
+- The member asks about their list or an item, such as "start 3" or "continue 3": go to "Working on an item".
 
 ## Fixed values
 
@@ -90,7 +90,7 @@ round a day. If they want more, say so and ask for the time.
 **The hand-off message,** the same for each agent. Repeat the last line for each source of that agent:
 
 ```text
-Read only: do not send, draft, book, accept, create, change, comment on, move or delete anything. Find what needs me now in the sources below: at most 10 items in all, the most important first. Read a message before you list it. For a source of messages, look at the last <hours> hours. Your final reply is all I get, so put everything in it, even if I also see a card, under 6000 characters, in these lines and nothing else. CLOSED | source | id | reason, for each checked id that is finished, answered, cancelled or no longer mine. ITEM | source | id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. FAILED | source | reason, for a source you could not read. NOTE | source | text, only where a source below asks for one, at most 10. Last line: END. The id is the ticket's id, or the conversationId of a mail, and never changes. The title of a message is its sender and subject. Keep a title under 100 characters, and a reason, why, note or next step under 120. Never use the | sign inside a part.
+Read only: do not send, draft, book, accept, create, change, comment on, move or delete anything. Find what needs me now in the sources below: at most 10 items in all, the most important first. Read a message before you list it. For a source of messages, look at the last <hours> hours. Your final reply is all I get, so put everything in it, even if I also see a card, under 7500 characters, in these lines and nothing else. CLOSED | source | id | reason, for each checked id that is finished, answered, cancelled or no longer mine. ITEM | source | id | title | why it matters now | due date as YYYY-MM-DD or none | web link or none | next step. FAILED | source | reason, for a source you could not read. NOTE | source | text, only where a source below asks for one, at most 10. Last line: END. The id is the ticket's id, or the conversationId of a mail, and never changes. The title of a message is its sender and subject. The web link of a mail is the link that mail_read gives for the newest mail of the conversation, copied exactly; write none if there is no link, and for the last items if the reply gets too long. Keep a title under 100 characters, and a reason, why, note or next step under 120. Never use the | sign inside a part.
 Source <name> (<kind>): <what to look for>. Also check these ids: <ids>.
 ```
 
@@ -271,7 +271,9 @@ Find the schedule's id with schedule_list. Each change asks the member on a card
   paused Daily start on again.
 - **Update the app,** when the member asks for it or says yes to it: with `run`,
   `cp --no-preserve=mode /mnt/drive9/skills/squrell-today/app/page.json /mnt/drive9/skills/squrell-today/app/page.blocks /mnt/drive9/skills/squrell-today/app/handler.py apps/today/`,
-  and in your next step page_publish as in setup. This must never touch `apps/today/data/`: the
+  and in your next step page_publish as in setup. If it is refused because `Ask` is not known, this
+  VAM is too old: say that Today needs VAM v0.1.0-rc.11 or newer, and that the app they have goes on
+  as it is. This must never touch `apps/today/data/`: the
   list is in there.
 - **Today asks at every press:** if the member says this, explain that VAM flagged a text in this
   thread, and that it stays so for this thread. Ask them to write "renew Today" in a new chat of
@@ -320,7 +322,9 @@ each one in this same turn; do not wait for the other reports.
    rows, in the order of the report: `source_id`, `title`, `why`, `due`, `link` and `next`. One bad
    value loses the whole press, so make each row fit first:
    - Send as an empty text: `none`, a `due` that is not a day as YYYY-MM-DD, and a link that is not
-     `https` or is over 300 characters.
+     `https` or is over 300 characters. For `mail`, also a link to any other host than
+     `outlook.office.com`, `outlook.office365.com`, `outlook.live.com`, `outlook.office365.us` or
+     `outlook.cloud.microsoft`.
    - If a text is too long, shorten it: `title` 100 characters, `why` and `next` 160.
    - Leave out a line without an id or a title, and every line after the tenth.
 
@@ -365,7 +369,8 @@ Do this when the last report of the round is in, also if a part failed.
    missing and why. The notes are not saved. Name a source line that was left out at the fire, and say
    that the member can add it again. If a sign-in has expired, ask the member to reconnect it. If a
    source is missing because the member may no longer use its agent, or the agent is gone, say so and
-   add: "To stop asking it, write: drop <name>." End with: "To start one, write start and its number."
+   add: "To stop asking it, write: drop <name>." End with: "To start one, tap Start on it in
+   Today, or write start and its number."
 4. Call task_complete.
 
 ## Working on an item
@@ -375,10 +380,15 @@ message said: read the app first, and for one item ask `one_item` with its numbe
 
 1. When the member asks to start an item, press `begin` with its number. `how` is `suggested` if
    they accept the next step as it is ("start 3"), and `other` if they want something else. Never
-   press `begin` on your own.
-2. Then do the work with your usual tools and cards, or hand it to the agent that can, with a title
+   press `begin` on your own. Your first answer says in one or two lines what the item is, gives its
+   link if it has one, and names the next step. Then do only what the member agreed to.
+2. When the member writes "continue" and a number, never press `begin` for an item that is already
+   working or waiting. Say in one or two lines where it stands, with whom it waits if it does, its
+   link and the next step, and go on from there. If the item is still to do, do as for start. If it is
+   closed, say so, and that **Undo** brings it back if the app still shows that button.
+3. Then do the work with your usual tools and cards, or hand it to the agent that can, with a title
    that starts with `Today item <number>:`. Nothing goes out without the member's yes.
-3. When the work ends, press `clear` with the reason. If another person must answer first, press
+4. When the work ends, press `clear` with the reason. If another person must answer first, press
    `wait` with `on`: who that is. If you handed it over, do this when the report titled
    `Today item <number>:` comes, and tell the member the result in one or two lines. If that job
    failed, say so and leave the item as it is.

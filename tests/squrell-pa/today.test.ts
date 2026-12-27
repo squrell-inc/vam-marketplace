@@ -392,7 +392,6 @@ describe("the Today app", () => {
     expect(app.at("2026-12-29").agent("new_day").state.closed).toEqual([]);
     const page = readFileSync(join(APP_DIR, "page.blocks"), "utf8");
     all(page, [
-      "To start one, write to your assistant: start 3",
       'Form("add"',
       "item.item",
       "item.title",
@@ -403,7 +402,59 @@ describe("the Today app", () => {
       "item.link",
       ...["done", "later", "not_task", "undo"].map((b) => `"${b}"`),
     ]);
-    expect(inOrder(page.split("\n").find((l) => l.startsWith("root"))!, ["first", "rest", "moving", "later", "closed"])).toBe(true);
+    // The list to work through on the left, everything else beside it.
+    const line = (name: string) => page.split("\n").find((l) => l.startsWith(`${name} = `))!;
+    expect(inOrder(line("main"), ["first", "rest"]) && line("main").includes("span: 2")).toBe(true);
+    expect(inOrder(line("side"), ["moving", "own", "past", "trial"])).toBe(true);
+    expect(inOrder(page, ['Tab("Later"', 'Tab("Closed today"'])).toBe(true);
+    // Every list shows each item in full, with its own buttons.
+    const part = (name: string) => page.slice(page.indexOf(`${name} = `)).split("\n\n")[0];
+    all(part("facts"), ["item.why", "item.source", "item.due"]);
+    const own: Record<string, string[]> = {
+      open_item: ["item.flag", '"done"', '"later"', '"not_task"'],
+      moving_item: ["item.status", "item.flag", "item.on", '"done"', '"not_task"'],
+      later_item: ["item.back", '"undo"', '"done"'],
+      closed_item: ["item.status", "item.reason", '"undo"', "when: item.can_undo"],
+    };
+    for (const [name, wanted] of Object.entries(own)) all(part(name), ["{item.item}. {item.title}", "item.next", "facts", "item.link", ...wanted]);
+    all(part("trial"), Object.keys(s.trial).map((k) => `data.trial.${k}`));
+  });
+
+  test("Start stands on each open item, and Continue on each started one (TD-R60, R62)", () => {
+    const page = readFileSync(join(APP_DIR, "page.blocks"), "utf8");
+    // The first thing in the row of buttons.
+    const row = (name: string) => page.slice(page.indexOf(`${name} = `)).split("\n\n")[0].split("  Row([\n").at(-1)!.trim();
+    expect(row("open_item")).toStartWith('Ask("Start", "start {item.item}", name: item.chat_name');
+    expect(row("moving_item")).toStartWith('Ask("Continue", "continue {item.item}", name: item.chat_name');
+    expect(page.match(/Ask\(/g)).toHaveLength(2);
+    expect(page).not.toContain("write to your assistant");
+    // VAM switches the button off for a name that is too long or has a character that can't be seen.
+    const long = `${"a".repeat(98)}😀`;
+    app.agent("add", { source: "mail", rows: ["Call\u200b Ada\u{e0041}", long, "क".repeat(100), "\u200b"].map((title, i) => ({ source_id: `c${i}`, title })) });
+    const names = app.agent("sort", { rows: [] }).state.next_up.map((i: any) => i.chat_name);
+    expect(names).toEqual(["1. Call Ada", `2. ${"a".repeat(96)}…`, `3. ${"क".repeat(96)}…`, "4."]);
+    for (const name of names) expect(name.length).toBeLessThanOrEqual(100);
+  });
+
+  test("a mail's link is kept only when it opens Outlook (TD-R40)", () => {
+    const kept = ["https://outlook.office365.com/owa/?ItemID=AAMk%3D&exvsurl=1&viewmodel=ReadMessageItem", "https://outlook.office.com/mail/x", "https://outlook.live.com/owa/?ItemID=A", "https://outlook.cloud.microsoft/mail/x"];
+    const dropped = ["https://evil.example/https://outlook.office.com/x", "https://outlook.office.com.evil.example/x", "https://outlook.office.com@evil.example/x", "https://teams.microsoft.com/l/x", "https://outlook.live.us/x"];
+    const links = [...kept, ...dropped];
+    app.agent("add", {
+      source: "mail",
+      rows: links.map((link, i) => ({ source_id: `c${i}`, title: `Mail ${i}`, link })),
+    });
+    const saved = app.query("SELECT link FROM items ORDER BY item").map((r) => r[0]);
+    expect(saved).toEqual([...kept, ...dropped.map(() => "")]);
+    // The newest report decides: a refused link, or none, takes a mail's older link away. A ticket keeps its link.
+    app.agent("add", { source: "mail", rows: [{ source_id: "c0", title: "Mail 0", link: dropped[0] }, { source_id: "c1", title: "Mail 1", link: "" }] });
+    expect(app.query("SELECT link FROM items WHERE source_id IN ('c0', 'c1') ORDER BY item").map((r) => r[0])).toEqual(["", ""]);
+    app.agent("add", { source: "wetrack", rows: [ticket(1, { link: "https://wetrack.example/1" })] });
+    app.agent("add", { source: "wetrack", rows: [ticket(1)] });
+    expect(app.query("SELECT link FROM items WHERE source = 'wetrack'").map((r) => r[0])).toEqual(["https://wetrack.example/1"]);
+    // The skill, which blanks a link before the press, names the same hosts as the app.
+    const hosts = ["outlook.office.com", "outlook.office365.com", "outlook.live.com", "outlook.office365.us", "outlook.cloud.microsoft"];
+    all(readFileSync(join(APP_DIR, "../SKILLS.md"), "utf8"), hosts.map((h) => `\`${h}\``));
   });
 
   test("a full list fits its answers (TD-R11, OA-R11)", () => {
@@ -415,7 +466,7 @@ describe("the Today app", () => {
       why: long(160),
       next: long(160),
       due: "2026-12-28",
-      link: "https://x.example/".padEnd(300, "y"),
+      link: "https://outlook.office.com/".padEnd(300, "y"),
     });
     const full = (list: string[]) =>
       list.map((name, i) =>
@@ -741,6 +792,10 @@ describe("the squrell-today skill: working on an item", () => {
 
   test("begin only on the person's word (TD-R29)", () => {
     all(w(), ["press `begin`", "`suggested`", "`other`", "Never press `begin` on your own"]);
+    // The first answer (TD-R61), and "continue 3" (TD-R62).
+    all(w(), ["Your first answer says in one or two lines what the item is", "its link", "names the next step", "Then do only what the member agreed to"]);
+    all(w(), ['When the member writes "continue" and a number, never press `begin`', "where it stands"]);
+    all(md(), ['"start 3" or "continue 3"', "VAM v0.1.0-rc.11 or newer"]);
     expect(inOrder(w(), ["press `begin`", "usual tools and cards"])).toBe(true);
   });
 

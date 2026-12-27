@@ -5,7 +5,7 @@
   "version": {
     "major": 1,
     "minor": 0,
-    "patch": 3
+    "patch": 4
   },
   "description": "Read the member's Microsoft 365 mail and calendar; draft, send and book only with their approval.",
   "requiresConnector": "urn:vam:connector:hub.squrell.cloud/squrell/microsoft-365",
@@ -38,9 +38,9 @@
     },
     {
       "name": "mail_read",
-      "description": "Reads one message in full (plain text) by the id mail_search returned.",
+      "description": "Reads one message in full (plain text) by the id mail_search returned. `link` opens it in Outlook on the web.",
       "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"]}",
-      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"from\":{\"type\":\"string\"},\"to\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"cc\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"subject\":{\"type\":\"string\"},\"receivedAt\":{\"type\":\"string\"},\"conversationId\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"},\"truncated\":{\"type\":\"boolean\"}}}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"from\":{\"type\":\"string\"},\"to\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"cc\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"subject\":{\"type\":\"string\"},\"receivedAt\":{\"type\":\"string\"},\"conversationId\":{\"type\":\"string\"},\"link\":{\"type\":\"string\"},\"body\":{\"type\":\"string\"},\"truncated\":{\"type\":\"boolean\"}}}",
       "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
       "localExec": {
         "command": "bun",

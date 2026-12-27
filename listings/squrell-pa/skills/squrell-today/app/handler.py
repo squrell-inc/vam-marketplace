@@ -46,6 +46,13 @@ WORKDAYS_TO_ANSWER = 3
 LIMITS = {"title": 100, "why": 160, "next": 160, "reason": 160, "on": 100, "agent": 60, "look_for": 300}
 SOURCE_ID = re.compile(r"[A-Za-z0-9_\-=+/.:#]{1,200}")
 LINK = re.compile(r"https://[^\s<>\"]+")
+# A mail's link opens only Outlook on the web. Any other address may come from the mail's own text.
+MAIL_LINK = re.compile(r"https://outlook\.(office\.com|office365\.com|live\.com|office365\.us|cloud\.microsoft)/[^\s<>\"]+")
+CHAT_NAME = 100
+UNSEEN = re.compile(
+    "[\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb"
+    "\U000e0000-\U000e03ff]"
+)
 
 # Table: columns. A column that an older database lacks is added when it is opened.
 TABLES = {
@@ -173,6 +180,15 @@ def label(source):
         return "WeTrack"
     words = source.replace("-", " ")
     return words[:1].upper() + words[1:]
+
+
+def chat_name(item, title):
+    """The name of the chat about an item. The button that opens it takes at most 100 characters, as JavaScript
+    counts them, and none that can't be seen."""
+    name = " ".join(UNSEEN.sub("", f"{item}. {title}").split())
+    if len(name.encode("utf-16-le", "ignore")) > 2 * CHAT_NAME:
+        name = name.encode("utf-16-le", "ignore")[: 2 * (CHAT_NAME - 1)].decode("utf-16-le", "ignore").rstrip() + "…"
+    return name
 
 
 def next_workday(day):
@@ -334,6 +350,8 @@ class Today:
         link = row.get("link") or ""
         if link and not (isinstance(link, str) and len(link) <= 300 and LINK.fullmatch(link)):
             raise bad(f"{at}link must start with https:// and have at most 300 characters")
+        if source == "mail" and not MAIL_LINK.fullmatch(link):
+            link = ""
         return {
             "source_id": source_id,
             "title": text(row, "title", at, required=True),
@@ -356,8 +374,10 @@ class Today:
     def update(self, old, row):
         if old["state"] == "dropped":
             return "kept_closed"
-        # What the source left out this time stays, except the due day: a day can be taken away.
-        new = {name: value for name, value in row.items() if value or name == "due"}
+        # What the source left out this time stays, except the due day: a day can be taken away. A mail's
+        # link goes too, since the older one opens an older mail.
+        taken = ("due", "link") if old["source"] == "mail" else ("due",)
+        new = {name: value for name, value in row.items() if value or name in taken}
         if old["state"] == "done":
             new_due = row["due"] and row["due"] != old["due"]
             # A message listed again on a later day needs the person again. A ticket may just be still open.
@@ -545,6 +565,7 @@ class Today:
         return {
             "item": row["item"],
             "title": row["title"],
+            "chat_name": chat_name(row["item"], row["title"]),
             "why": row["why"],
             "due": nice(due) if due else "",
             "flag": "" if not due or due > today else "Today" if due == today else "Overdue",

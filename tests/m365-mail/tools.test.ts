@@ -119,6 +119,8 @@ describe("mail_read", () => {
     expect(seen[0].prefer).toContain("text");
     expect(out.to).toEqual(["member@e2e.example"]);
     expect(out.body).toContain("plan the quarter");
+    expect(new URL(seen[0].target).searchParams.get("$select")!.split(",")).toContain("webLink");
+    expect(out.link).toBe("https://outlook.office365.com/owa/?ItemID=AAMkAGI2%3D&exvsurl=1&viewmodel=ReadMessageItem");
   });
 
   test("an id cannot add a path segment", async () => {
