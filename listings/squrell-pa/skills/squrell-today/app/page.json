@@ -4,46 +4,16 @@
   "page": "page.blocks",
   "handler": {"command": ["python3", "handler.py"], "timeoutSecs": 10},
   "actions": {
-    "set_sources": {
-      "description": "Saves the list of sources that the round asks, as the person approved it in the schedule. Changes nothing else. For the assistant",
-      "askFirst": false,
-      "input": {
-        "sources": {
-          "type": "list",
-          "required": true,
-          "maxItems": 6,
-          "fields": {
-            "name": {"type": "string", "required": true, "maxLength": 20},
-            "agent": {"type": "string", "required": true, "maxLength": 60},
-            "urn": {"type": "string", "required": true, "maxLength": 200},
-            "kind": {"type": "string", "required": true, "enum": ["messages", "tickets"]},
-            "look_for": {"type": "string", "required": true, "maxLength": 300}
-          }
-        }
-      }
-    },
     "new_day": {
-      "description": "The assistant's first press in a round: saves its sources (left out: WeTrack and mail), brings back Later items whose day has come, starts the counts",
+      "description": "The assistant's first press each morning: brings back Later items whose day has come, and starts the day's counts",
       "askFirst": false,
-      "input": {
-        "sources": {
-          "type": "list",
-          "maxItems": 6,
-          "fields": {
-            "name": {"type": "string", "required": true, "maxLength": 20},
-            "agent": {"type": "string", "required": true, "maxLength": 60},
-            "urn": {"type": "string", "required": true, "maxLength": 200},
-            "kind": {"type": "string", "required": true, "enum": ["messages", "tickets"]},
-            "look_for": {"type": "string", "required": true, "maxLength": 300}
-          }
-        }
-      }
+      "input": {}
     },
     "add": {
-      "description": "Adds items, or updates those with the same source and source_id. Agents send source (one of the list, or you) and rows, also no rows. The person's form sends title, why and due",
+      "description": "Adds items, or updates those with the same source and source_id. Agents send source and rows, also with no rows when there is nothing. The person's form sends title, why and due",
       "askFirst": false,
       "input": {
-        "source": {"type": "string", "maxLength": 20},
+        "source": {"type": "string", "enum": ["wetrack", "mail", "you"]},
         "rows": {
           "type": "list",
           "maxItems": 10,
@@ -143,7 +113,7 @@
         "note": "one row per item; joined items are rows of their own",
         "columns": {
           "item": "the number the person sees and writes, such as start 3",
-          "source": "a source's name, such as mail, or you (the person's own)",
+          "source": "wetrack, mail or you (the person's own)",
           "source_id": "the ticket's id, or the mail's conversationId",
           "due": "day, such as 2026-12-24, or null",
           "state": "todo, working, waiting, later, done or dropped (the person said it is not a task)",
@@ -159,11 +129,8 @@
           "at": "UTC time",
           "day": "day in India, such as 2026-12-24",
           "who": "agent or person",
-          "what": "added, updated, sorted, shown, started_suggested, started_other, waiting, cleared, done, later, back, not_task, undone, joined, separated, reopened, new_day, source_asked, source_updated"
+          "what": "added, updated, sorted, shown, started_suggested, started_other, waiting, cleared, done, later, back, not_task, undone, joined, separated, reopened, new_day, source_updated"
         }
-      },
-      "meta": {
-        "note": "row sources: the list of sources as JSON; without it, WeTrack and mail"
       }
     }
   },
@@ -172,8 +139,8 @@
     "properties": {
       "day": {"type": "string"},
       "updated_at": {"type": "string"},
-      "source_notes": {"type": "array", "items": {"type": "string"}},
-      "note_count": {"type": "integer"},
+      "wetrack_note": {"type": "string"},
+      "mail_note": {"type": "string"},
       "next_up": {
         "type": "array",
         "items": {

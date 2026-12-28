@@ -375,8 +375,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.11.0 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37, CH-R320, ME-R206, OA-R33)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.11.0");
+  it("the listing names its 1.8.0 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37, CH-R320, ME-R206)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.8.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {

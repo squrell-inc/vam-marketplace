@@ -3,8 +3,9 @@
 root = Page("Today", [notes, body], subtitle: data.day)
 
 notes = Column([
-  List(data.source_notes, Text(item, tone: "warning", size: "small")),
-], gap: "small", when: data.note_count > 0)
+  Text(data.wetrack_note, tone: "warning", size: "small", when: data.wetrack_note != ""),
+  Text(data.mail_note, tone: "warning", size: "small", when: data.mail_note != ""),
+], gap: "small", when: data.wetrack_note != "" || data.mail_note != "")
 
 body = Grid([main, side], cols: 3, gap: "large")
 main = Column([first, rest], gap: "large", span: 2)
@@ -92,7 +93,7 @@ closed_item = Column([
 ], gap: "small")
 
 trial = Section("Trial counts so far", [
-  Text("All sources together, without your own items.", tone: "muted", size: "small"),
+  Text("WeTrack and mail together, without your own items.", tone: "muted", size: "small"),
   KeyValue("Suggestions shown in the first seven", number(data.trial.shown)),
   KeyValue("Accepted as suggested", number(data.trial.accepted)),
   KeyValue("Started, but changed", number(data.trial.changed)),
@@ -100,6 +101,6 @@ trial = Section("Trial counts so far", [
   KeyValue("Closed at the source before an answer", number(data.trial.closed_at_source)),
   KeyValue("No answer after three workdays", number(data.trial.no_answer)),
   KeyValue("Not a task", "{number(data.trial.not_task)} of {number(data.trial.added)} added ({percent(data.trial.not_task_share)})"),
-  KeyValue("Rounds", number(data.trial.workdays)),
-  KeyValue("Rounds with a missing source", number(data.trial.missed_mornings)),
+  KeyValue("Workdays", number(data.trial.workdays)),
+  KeyValue("Mornings with a missing source", number(data.trial.missed_mornings)),
 ], collapsed: true)
