@@ -272,3 +272,4 @@ Three known limits, as for Connect today:
 | 2026-12-27 | TM-R110, R114 | A | found in review | #55 | An attachment that Microsoft names without saying what it is shows as `[attachment]`, as in the preview of a chat's last message. A person without name and address is "unknown person" |
 | 2026-12-27 | TM-R115 | A | found in the build | #55 | A quote that isn't closed is left out of the search, and words with AND, OR or NOT stand in brackets before the sender and the day |
 | 2026-12-27 | TM-R120 | A | found in review | #55 | A good answer that can't be read is an error, never an empty result |
+| 2026-12-28 | TM-R100, R103, R113, R140, R141 | B | the owner, with the TM3 spec | TM3 | TM3 changes them (`3-teams-send.md`): a fifth tool, names that list everybody and mark people from outside, `replyName`, new texts and versions. This spec stays as TM2 was built |
