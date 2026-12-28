@@ -10,6 +10,7 @@ import { isWritten, messageText, replyName } from "./lib/words.ts";
 export const TIMES = { limitMs: 25_000, postMs: 40_000, endMs: 50_000 };
 const BEFORE_LOOKING_MS = 3_000;
 const LONGEST_MESSAGE = 4_000;
+export const APPROVED_WORDS = "The member approved these words. If this is sent again, use them as they are:";
 /** The name of a group has up to 24 people in it. */
 const LONGEST_NAME = 10_000;
 
@@ -138,7 +139,18 @@ async function notSent<T>(before: () => Promise<T>): Promise<T> {
   }
 }
 
+/** The member may have changed the words on the card. The agent still has its own, so a failure hands on the approved ones. */
 export async function teamsSend(args: Record<string, any>, options: Options & Partial<typeof TIMES> = {}) {
+  try {
+    return await send(args, options);
+  } catch (e) {
+    const words = args.message;
+    if (!(e instanceof ToolError) || typeof words !== "string" || !words.trim() || [...words].length > LONGEST_MESSAGE) throw e;
+    throw new ToolError(`${e.message}\n${APPROVED_WORDS}\n${words}`);
+  }
+}
+
+async function send(args: Record<string, any>, options: Options & Partial<typeof TIMES>) {
   const times = { ...TIMES, ...options };
   const graph = new Graph({ ...options, limitMs: times.limitMs });
 

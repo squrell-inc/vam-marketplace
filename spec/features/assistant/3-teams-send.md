@@ -33,7 +33,7 @@ locked_decisions_relied_on:
 # TM3: Send in Teams
 
 Read against `feat/assistant` in vam-marketplace (`00c26d8`), VAM (`e42d8509`) and Squrell-App (`2f63934`).
-Nothing was run. What Microsoft does is known from search results only.
+Nothing was run with a real Microsoft account. What Microsoft does is known from search results only.
 
 | Word | Meaning |
 |---|---|
@@ -235,6 +235,8 @@ Proves: Unproven (release step). Status: pending
 
 A missing permission, a slow Teams and any other failure read "Not sent." and then the text of TM2.
 
+After each of these texts, on lines of their own: "The member approved these words. If this is sent again, use them as they are:" and the message. The member may have changed it on the card, and the agent sees only the call that it made.
+
 ## Older versions and release order
 
 1. **Nodes,** 2. **the app,** 3. **the listing,** in the order of TM2 and best in the same release.
@@ -288,7 +290,7 @@ Known limits:
 - Two groups with the same title and people, two teams with the same name, or two posts of one person that begin with the same 60 characters have the same name. The card can't tell them apart.
 - Somebody can join between the check and the send, which are a few seconds apart.
 - A message can't be edited or taken back from here.
-- A chat beyond the newest 200, and a channel that another team shares with the member's team, can't be named and so not written to.
+- A group beyond the newest 200 chats, the member's own chat beyond them, and a channel that another team shares with the member's team, can't be named and so not written to.
 - An agent that somebody builds with this skill asks too, but only `askEveryTime` in its own rules makes it ask for the exact same call again.
 
 ## Spec changes
@@ -303,3 +305,4 @@ Known limits:
 | 2026-12-28 | TM-R240 | A | found in the build | Squrell-App #171 | The app adds `decision` to a card that leaves it out, as VAM's own check does. Without that no listing's card was drawn |
 | 2026-12-28 | TM-R240 | A | found in review | Squrell-App #171 | An argument counts as drawn only if the card shows all of it. A part of a list, or a text with line breaks in a one-line box, is listed below too |
 | 2026-12-28 | TM-R241 | A | found in the build | Squrell-App #171 | A field that came empty may be sent empty, unless the tool says otherwise. Deny always works |
+| 2026-12-28 | Failure texts | A | found in the last review | #56 | A failure hands on the words that the member approved. Without them a second try would bring back the words from before the edit. Proves: send "a failure hands on the words that the member approved" |

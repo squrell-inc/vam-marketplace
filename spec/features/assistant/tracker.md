@@ -107,7 +107,7 @@ No CI, no real model and no real Microsoft account was used.
 
 | Check | Result |
 |---|---|
-| `bun test tests` | 305 pass |
+| `bun test tests` | 306 pass |
 | `vam catalog validate`, `vam connector validate` (VAM `c7ef5dd5`) with the workflow's own filter | exactly the two accepted findings |
 | Squrell-App `vitest run`, `tsc` | 2,999 pass, no type errors |
 | Squrell-App browser tests: always-allow, ask-colleague, chores, my-assistant, notifications | 49 pass |
@@ -119,7 +119,8 @@ No CI, no real model and no real Microsoft account was used.
 
 A separate read-only reviewer checked every requirement, per repository. It found that hidden signs in a name were taken away before the
 comparison, that an answer cut off in the middle lost its status, and that a chat without a member list could be sent to. All are fixed,
-each with a test.
+each with a test. The last review, over all three repositories, found that an edit was lost when a send failed: the failure now carries
+the approved words.
 
 ### Known gaps
 

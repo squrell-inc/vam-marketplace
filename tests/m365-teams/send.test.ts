@@ -30,10 +30,13 @@ const place = (before: unknown[], sent: Route = (s) => ({ status: 201, body: min
 };
 const send = (to: string, toName: string, message = "Hello", limits: Record<string, number> = {}) => run("teams_send", { to, toName, message }, limits);
 const launch = (words = "Hello", limits: Record<string, number> = {}) => send(CHAT, LAUNCH, words, limits);
-const failed = async (sending: Promise<unknown>): Promise<string> => {
+const APPROVED = "\nThe member approved these words. If this is sent again, use them as they are:\n";
+const wholeFailure = async (sending: Promise<unknown>): Promise<string> => {
   const e = await sending.then((r) => new Error(`it said ${JSON.stringify(r)}`), (x) => x);
   return e.message;
 };
+/** The text of the failure, without the approved words after it. */
+const failed = async (sending: Promise<unknown>) => (await wholeFailure(sending)).split(APPROVED)[0];
 const posts = () => seen.filter((s) => s.method === "POST").map((s) => decodeURIComponent(s.path).replace("/v1.0", ""));
 const wrong = (name: string) =>
   `Not sent. The name is not right. In Teams it is now: ${name}. Check with the member that this is who they mean, then call again with this name. They get a new card.`;
@@ -61,6 +64,18 @@ describe("before a send (TM-R220 to R223)", () => {
     // Signs are counted as VAM counts them on the card, so an emoji is one.
     await launch("🙂".repeat(4000));
     expect(posts()).toEqual([CHAT_MESSAGES]);
+  });
+
+  test("a failure hands on the words that the member approved", async () => {
+    // They may have been changed on the card, and the agent still has its own.
+    const words = "Changed on the card\n\n<b> & more";
+    expect(await wholeFailure(send(CHAT, "Somebody else", words))).toBe(`${wrong(LAUNCH)}${APPROVED}${words}`);
+    routes[CHAT_MESSAGES] = place([], { status: 500, body: {} });
+    expect(await wholeFailure(launch(words))).toBe(`${unsure(LAUNCH)}${APPROVED}${words}`);
+    routes[CHAT_MESSAGES] = place([], { status: 403, body: { error: { code: "Forbidden", message: "no" } } });
+    expect(await wholeFailure(launch(words))).toEndWith(`${APPROVED}${words}`);
+    expect(await wholeFailure(launch("x".repeat(4001)))).not.toContain(APPROVED);
+    expect(await wholeFailure(launch(" "))).not.toContain(APPROVED);
   });
 
   test("each kind of place is checked", async () => {
