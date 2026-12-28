@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/m365-mail"
 name: "m365-mail"
-version: "1.0.3"
+version: "1.0.4"
 description: "Read the member's Microsoft 365 mail and calendar; draft, send and book only with their approval"
 ---
 
@@ -24,6 +24,8 @@ Every call is made as the member with their access token; you never see or handl
   list or rebuild it as a table. Answer in one or two lines: how many, and anything that needs
   attention.
 - **mail_read** reads one whole message by the `id` mail_search returned. Read before you reply.
+  Its `link` opens the message in Outlook on the web, for the member only. When someone asks for a link
+  to a mail, copy it exactly; never write one yourself.
 - **calendar_list** shows events between `start` and `end` (default: the next seven days).
 - **calendar_find_slots** suggests free times for the member and optional `attendees` (email
   addresses). It only suggests; it books nothing. The result shows as a slot card. The member

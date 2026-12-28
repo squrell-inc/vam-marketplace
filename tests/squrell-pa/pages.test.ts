@@ -28,12 +28,12 @@ describe("Squrell PA pages", () => {
   test("the pages skill is instructions only and ships with the listing (PP-R2, PP-R12)", () => {
     const m = json(`${PAGES}/manifest.json`);
     expect(m.resourceId).toEqual({ urn: PAGES_URN });
-    expect(m.version).toEqual({ major: 1, minor: 1, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 3, patch: 0 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
     expect(md()).toContain(`id: "${PAGES_URN}"`);
     expect(md()).toContain('name: "squrell-pages"');
-    expect(md()).toContain('version: "1.1.0"');
+    expect(md()).toContain('version: "1.3.0"');
   });
 
   test("the instructions send card asks to the pages skill and rule out component code (PP-R3)", () => {
@@ -90,15 +90,25 @@ describe("Squrell PA pages", () => {
     expect(s).toContain("Never fake an app with a document");
   });
 
-  test("the skill gives the app folder, handler contract, test with run and publish steps (PP-R11)", () => {
+  test("the skill gives the app folder, handler contract, test with try_app and publish steps (PP-R11)", () => {
     const s = prose();
     for (const w of [
       "`page.json`", "`handler.py`", "**no internet**",
       '{"ok": true, "result": {"message": "Added"}, "state": {...}}',
       "the snapshot must be inside the data folder",
-      "Test the handler with `run`",
+      "Test on a copy with `try_app`", "press every button",
       'path: "apps/<name>/page.json"', 'kind: "app"', "manifest_invalid",
     ]) expect(s).toContain(w);
+  });
+
+  test("the skill deletes no data and tests no app with run (UA-R58)", () => {
+    expect(md()).not.toContain("rm -");
+    expect(md()).not.toContain("remove the test data");
+    expect(prose()).not.toContain("with `run`");
+    const rules: any[] = agent().permissions.tools.rules;
+    expect(rules.filter((r) => r.target === "builtin:try_app")).toEqual([
+      { target: "builtin:try_app", decision: "allow" },
+    ]);
   });
 
   test("the to-do example manifest follows the page.json rules (PP-R11)", () => {
@@ -116,5 +126,34 @@ describe("Squrell PA pages", () => {
     for (const used of blocks.matchAll(/(?:Form|Button)\([^)]*?"([a-z_]+)"/g)) {
       expect(Object.keys(pj.actions)).toContain(used[1]);
     }
+  });
+
+  test("the skill presses a button with use_app only where the tool is there (UA-R40)", () => {
+    const said = prose().match(/[^.]*`use_app`[^.]*\./g) ?? [];
+    expect(said).toHaveLength(1);
+    expect(said[0].trim()).toStartWith("If you have `use_app`");
+    expect(said[0]).toContain("read the app first");
+    expect(said[0]).toContain("never change the app's data by running its handler or editing its files");
+  });
+
+  test("every example button says what it does and if an agent asks first (UA-R17)", () => {
+    const m = md().match(/`apps\/todo\/page\.json`\n```json\n([\s\S]*?)```/);
+    for (const a of Object.values<any>(JSON.parse(m![1]).actions)) {
+      expect(a.description.length).toBeGreaterThan(0);
+      expect(a.askFirst).toBe(false);
+    }
+    const s = prose();
+    expect(s).toContain("Every entry in `actions` needs a one-sentence `description` and `askFirst`");
+    expect(s).toContain("Set `true` when the press deletes, sends, pays, approves, can't be undone or reaches other people");
+    expect(s).toContain('when the page asks "Are you sure?"');
+    // The notes name a table and a column that the example's handler makes.
+    const { tables } = JSON.parse(m![1]).database;
+    expect(tables.todos.note.length).toBeGreaterThan(0);
+    expect(Object.keys(tables.todos.columns)).toEqual(["done"]);
+    expect(md()).toContain("create table if not exists todos (id integer primary key, title text not null, done integer");
+    expect(s).toContain("`database` tells agents what the tables hold");
+    // Older nodes refuse a list of rows, so it is not taught until they are updated.
+    expect(md()).not.toContain('"list"');
+    expect(s).not.toContain("`list`");
   });
 });

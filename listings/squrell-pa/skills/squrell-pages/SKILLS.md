@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages"
 name: "squrell-pages"
-version: "1.1.0"
+version: "1.3.0"
 description: "Make a card the member can pin, an app with buttons and forms that save, or a document or deck, as a Page: write it in the workspace in Blocks (cards and apps) or HTML (documents and decks), then publish it with page_publish"
 ---
 
@@ -11,7 +11,7 @@ A Page is something the member can open again: a **card** they can pin to their 
 **app** whose buttons and forms save data, or a **document** or **deck**. You write its files in
 your workspace, then publish them with `page_publish`. The app draws the page and puts a **Pin**
 button on it. This skill has no tools of its own: you use `write_file`, `edit_file`, `read_file`,
-`run` (to test an app's handler; the member approves each command) and `page_publish`.
+`try_app` (to test an app on a throwaway copy) and `page_publish`.
 
 Use this skill when the member asks for a card, block, tile, widget, chart, dashboard item or
 anything "to pin"; for an app, tool, tracker, form, calculator, checklist, quiz or anything with
@@ -83,18 +83,25 @@ Steps:
 
 1. Write `page.json`, `handler.py`, `page.blocks` and a starting `data/snapshot.json` (for example
    an empty list and zero counts), using the example below.
-2. Test the handler with `run`, for example
-   `cd apps/todo && echo '{"v":1,"action":"add","input":{"title":"Test"},"callId":"t1","now":"2026-01-01T00:00:00Z"}' | python3 handler.py`.
-   Check that it prints `"ok": true` and the state you expect. Fix and run again until it does.
-   Then remove the test data (`rm -f apps/todo/data/app.db`) and rewrite the starting snapshot.
+2. Test on a copy with `try_app`: press every button with `data: "copy"`, and with `"empty"` too if
+   the app may start with no data. Fix what failed or is in `notPressed`, and test again before you
+   publish. The app's real data is never touched: never delete or rewrite it yourself.
 3. In your **next** step, call `page_publish` with `path: "apps/<name>/page.json"`, `kind: "app"`
    and a `title`. Fix any `manifest_invalid` or `page_refused` reply and publish again (three tries
    at most).
 4. Reply in one line: the app is ready to open and use, and they can press **Pin** to keep it.
 
-Only the member who owns the app can press its buttons. Every action the page uses must be in
+If you have `use_app` and a button of an app here does what the member asks, press it with that
+tool: read the app first, and never change the app's data by running its handler or editing its files.
+
+No other member can press the app's buttons. Every action the page uses must be in
 `page.json` `actions`, with each field it sends as an input of the right type (`string`, `number`,
 `integer`, `boolean`, `date`).
+
+Every entry in `actions` needs a one-sentence `description` and `askFirst`: may an agent press it
+without asking the person? Set `true` when the press deletes, sends, pays, approves, can't be undone
+or reaches other people, or when the page asks "Are you sure?" (`confirm`, or tone `danger`). Set
+`false` for the rest. `database` tells agents what the tables hold: units, meanings, date form.
 
 ### Example: to-do app
 
@@ -106,11 +113,15 @@ Only the member who owns the app can press its buttons. Every action the page us
   "page": "page.blocks",
   "handler": { "command": ["python3", "handler.py"], "timeoutSecs": 10 },
   "actions": {
-    "add": { "input": { "title": { "type": "string", "required": true, "maxLength": 200 } } },
-    "done": { "input": { "id": { "type": "integer", "required": true } } }
+    "add": { "description": "Adds one to-do", "askFirst": false,
+      "input": { "title": { "type": "string", "required": true, "maxLength": 200 } } },
+    "done": { "description": "Marks a to-do as done", "askFirst": false,
+      "input": { "id": { "type": "integer", "required": true } } }
   },
   "snapshot": "data/snapshot.json",
-  "dataFolder": "data"
+  "dataFolder": "data",
+  "database": { "tables": { "todos": { "note": "one row per to-do",
+    "columns": { "done": "1 when done" } } } }
 }
 ```
 

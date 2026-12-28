@@ -4,7 +4,9 @@ name: validate
 # and runs the skills' Bun tests. See README.md ("CI").
 
 on:
+  # Release PRs only (owner, 2026-12-24): PRs into a lane or working branch run no CI.
   pull_request:
+    branches: [main]
   push:
     tags: ["*-v*"]
   workflow_dispatch:
