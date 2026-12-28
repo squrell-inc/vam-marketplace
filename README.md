@@ -7,7 +7,7 @@ and admits them read-only, marked as Squrell content.
 
 | Listing | Installs |
 |---|---|
-| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the `m365-teams` skill (read Teams chats and channels, search them, find people; it sends nothing), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM, and a VAM release that has the Teams permissions; an older node keeps the version it has. |
+| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the `m365-teams` skill (read Teams chats and channels, search them, find people, and send a message that the member approved on a card), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM, and a VAM release that has the Teams permissions; an older node keeps the version it has. |
 | `notion` | a connector for Notion's hosted MCP server (search and fetch run freely, creating pages asks first), the `notion-workspace` skill, the Publish meeting notes playbook, the Notion assistant agent. |
 | `wetrack` | a connector for WeTrack's hosted MCP server at `https://wetrack.vithiit.com/api/mcp` (reads run freely, ticket, comment and sprint writes ask first), the `wetrack-workspace` skill, the File a ticket playbook, the WeTrack assistant agent. |
 | `welead` | a connector for WeLead's hosted MCP server at `https://welead.vithiit.com/mcp` (reads run freely, lead, client, comment and approval writes ask first), the `welead-workspace` skill, the Create a lead playbook, the WeLead assistant agent. |

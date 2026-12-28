@@ -1,162 +1,10 @@
-// TM2 (spec/features/assistant/2-teams-read.md): the m365-teams tools against a stand-in for VAM and Microsoft
-// Graph. The stand-in reads the skill's own manifest and refuses every request that the calling tool doesn't
-// declare there, in every test. The answers are written by hand from Microsoft's documentation.
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+// TM2 and TM3 (spec/features/assistant/2-teams-read.md, 3-teams-send.md): the m365-teams tools that read, against
+// the stand-in. The answers are written by hand from Microsoft's documentation.
+import { beforeEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
+import { skill, recorded, type Route, seen, waits, routes, as, declared, standIn, run, lib, to, ME, person, at, chat, message, system, range, pages, CHAT, CHAT_MESSAGES, CHANNEL, CHANNEL_MESSAGES, TEAMS, missing } from "./stand-in.ts";
 
-const skill = join(import.meta.dir, "../../listings/microsoft-365/skills/m365-teams");
-const recorded = (name: string) => JSON.parse(readFileSync(join(import.meta.dir, "recorded", name), "utf8"));
-
-type Seen = { method: string; path: string; query: URLSearchParams; auth: string; body: any };
-type Reply = { status?: number; body?: unknown; headers?: Record<string, string>; delay?: number };
-type Route = Reply | ((s: Seen, times: number) => Reply);
-
-let seen: Seen[] = [];
-let refused: string[] = [];
-let routes: Record<string, Route> = {};
-let tool = "";
-let server: ReturnType<typeof Bun.serve>;
-
-const SLOT = /^[A-Za-z0-9][A-Za-z0-9\-_.~:@=]{0,511}$/;
-
-/** Whether the manifest lets this tool send this request, by TM1's rules for exact addresses and slots. */
-function declared(method: string, host: string, pathname: string): boolean {
-  const manifest = JSON.parse(readFileSync(join(skill, "manifest.json"), "utf8"));
-  const egress = manifest.tools.find((t: any) => t.name === tool)?.egress ?? [];
-  const parts = pathname.split("/");
-  return egress.some(
-    (e: any) =>
-      e.host === host &&
-      e.methods.includes(method) &&
-      e.paths.some((p: string) => {
-        const want = p.split("/");
-        return want.length === parts.length && want.every((w, i) => (w === "{id}" ? SLOT.test(decodeURIComponent(parts[i])) : w === parts[i]));
-      }),
-  );
-}
-
-beforeAll(() => {
-  server = Bun.serve({
-    port: 0,
-    async fetch(req) {
-      const target = req.headers.get("x-target-url") ?? "";
-      const [, host, pathname, query] = target.match(/^https:\/\/([^/]+)(\/[^?]*)\??(.*)$/) ?? [];
-      const text = await req.text();
-      const s: Seen = {
-        method: req.method,
-        path: pathname ?? "",
-        query: new URLSearchParams(query ?? ""),
-        auth: req.headers.get("authorization") ?? "",
-        body: text ? JSON.parse(text) : null,
-      };
-      seen.push(s);
-      if (!host || !declared(req.method, host, pathname) || s.auth !== "vamsec_m365_graph") {
-        refused.push(`${tool}: ${req.method} ${target}`);
-        return new Response("the tool did not declare this request", { status: 403 });
-      }
-      const key = decodeURIComponent(pathname).replace("/v1.0", "");
-      const route = routes[key];
-      if (!route) return Response.json({ error: { code: "NotFound", message: `no route ${key}` } }, { status: 404 });
-      const r = typeof route === "function" ? route(s, seen.filter((x) => x.path === s.path).length) : route;
-      if (r.delay) await Bun.sleep(r.delay);
-      return new Response(typeof r.body === "string" ? r.body : JSON.stringify(r.body ?? {}), {
-        status: r.status ?? 200,
-        headers: { "Content-Type": "application/json", ...r.headers },
-      });
-    },
-  });
-  process.env.VAM_EGRESS_ENDPOINT = `http://127.0.0.1:${server.port}`;
-});
-afterAll(() => server.stop(true));
-
-beforeEach(() => {
-  seen = [];
-  refused = [];
-  waits = [];
-  routes = { "/me": { body: { id: "u-me" } } };
-});
-// TM-R101: no test may leave a request that the manifest doesn't declare.
-afterEach(() => expect(refused).toEqual([]));
-
-let waits: number[] = [];
-const FUNCTIONS: Record<string, string> = {
-  teams_chats: "teamsChats",
-  teams_read: "teamsRead",
-  teams_search: "teamsSearch",
-  teams_find: "teamsFind",
-};
-/** Runs one tool. Waits for a busy Teams are noted and not slept. */
-async function run(name: string, args: Record<string, unknown>, limitMs = 25_000): Promise<any> {
-  tool = name;
-  const m = await import(join(skill, `${name}.ts`));
-  return m[FUNCTIONS[name]](args, { limitMs, sleep: async (ms: number) => void waits.push(ms) });
-}
-const lib = (name: string) => import(join(skill, "lib", name));
-const to = (path: string) => seen.filter((s) => decodeURIComponent(s.path) === `/v1.0${path}`);
-
-// ---- builders ------------------------------------------------------------------------------
-
-const ME = { displayName: "Mia Member", userId: "u-me", email: "mia@example.com" };
-const person = (name: string, id = `u-${name.split(" ")[0].toLowerCase()}`) => ({
-  displayName: name,
-  userId: id,
-  email: `${name.split(" ")[0].toLowerCase()}@example.com`,
-});
-const at = (minute: number) => new Date(Date.parse("2026-12-20T12:00:00Z") - minute * 60_000).toISOString();
-const chat = (id: string, minute: number, over: Record<string, unknown> = {}) => ({
-  id,
-  topic: null,
-  chatType: "group",
-  webUrl: `https://teams.microsoft.com/l/chat/${id}/0`,
-  viewpoint: { lastMessageReadDateTime: "2026-12-01T00:00:00Z" },
-  lastMessagePreview: {
-    createdDateTime: at(minute),
-    isDeleted: false,
-    messageType: "message",
-    body: { contentType: "text", content: `last of ${id}` },
-    from: { user: { id: "u-ben", displayName: "Ben Roy" } },
-  },
-  members: [ME, person("Ben Roy")],
-  ...over,
-});
-const message = (id: string, minute: number, over: Record<string, unknown> = {}) => ({
-  id,
-  messageType: "message",
-  createdDateTime: at(minute),
-  deletedDateTime: null,
-  subject: null,
-  from: { user: { id: "u-ben", displayName: "Ben Roy" } },
-  body: { contentType: "text", content: `words ${id}` },
-  attachments: [],
-  ...over,
-});
-const system = (id: string, minute: number) =>
-  message(id, minute, { messageType: "unknownFutureValue", from: null, body: { contentType: "html", content: "<systemEventMessage/>" } });
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-/** Pages of a list, each naming the next one as Microsoft does. */
-const pages = (all: unknown[][], endless = false): Route => (s) => {
-  const n = Number(s.query.get("$skiptoken") ?? 0);
-  const more = endless || n + 1 < all.length;
-  return {
-    body: {
-      value: all[Math.min(n, all.length - 1)],
-      ...(more ? { "@odata.nextLink": `https://graph.microsoft.com${s.path}?$top=50&$skiptoken=${n + 1}` } : {}),
-    },
-  };
-};
-const CHAT = "chat:19:launch@thread.v2";
-const CHAT_MESSAGES = "/chats/19:launch@thread.v2/messages";
-const CHANNEL = "channel:team-sales/19:offers@thread.tacv2";
-const CHANNEL_MESSAGES = "/teams/team-sales/channels/19:offers@thread.tacv2/messages";
-const TEAMS = {
-  "/me/joinedTeams": { body: { value: [{ id: "team-sales", displayName: "Sales" }, { id: "team-it", displayName: "IT" }] } },
-  "/teams/team-sales/channels": {
-    body: { value: [{ id: "19:general@thread.tacv2", displayName: "General" }, { id: "19:offers@thread.tacv2", displayName: "Offers" }] },
-  },
-  "/teams/team-it/channels": { body: { value: [{ id: "19:itgeneral@thread.tacv2", displayName: "General" }] } },
-};
-const missing = (message = "Missing scope permissions on the request.") => ({ status: 403, body: { error: { code: "Forbidden", message } } });
+standIn();
 
 describe("requests (TM-R101, R102)", () => {
   test("every request is declared", async () => {
@@ -165,7 +13,7 @@ describe("requests (TM-R101, R102)", () => {
     await run("teams_chats", {});
     expect(seen.map((s) => s.path)).toEqual(["/v1.0/me", "/v1.0/chats"]);
     expect(new Set(seen.map((s) => s.auth))).toEqual(new Set(["vamsec_m365_graph"]));
-    tool = "teams_chats";
+    as("teams_chats");
     expect(declared("GET", "graph.microsoft.com", "/v1.0/users")).toBe(false);
     expect(declared("POST", "graph.microsoft.com", "/v1.0/chats")).toBe(false);
     expect(declared("GET", "example.com", "/v1.0/chats")).toBe(false);
@@ -229,29 +77,53 @@ describe("requests (TM-R101, R102)", () => {
   });
 });
 
-describe("names (TM-R103)", () => {
+describe("names (TM-R210)", () => {
   test("names of people, groups and channels", async () => {
     const { chatName, personName, channelName } = await lib("names.ts");
     const group = (members: any[], topic: string | null = null, chatType = "group") => chatName({ chatType, topic, members }, "u-me");
     const many = (n: number) => range(n).map((i) => person(`P${String(i).padStart(2, "0")} X`, `u-${i}`));
     expect(group([ME, person("Ravi Kumar")], null, "oneOnOne")).toBe("Ravi Kumar (ravi@example.com)");
-    expect(group([ME, { displayName: "Ravi Kumar", userId: "r" }], null, "oneOnOne")).toBe("Ravi Kumar");
+    expect(group([ME, { displayName: "Ravi Kumar", userId: "r", tenantId: "t1" }], null, "oneOnOne")).toBe("Ravi Kumar");
     expect(group([ME, person("Ben Roy"), person("Ana Silva")], "Launch")).toBe("Launch: Ana Silva, Ben Roy");
     expect(group([ME, person("Ben Roy"), person("Ana Silva")])).toBe("Ana Silva, Ben Roy");
     expect(group([ME, person("Ana Silva")], "Weekly review", "meeting")).toBe("Weekly review: Ana Silva");
-    expect(group([null, ME, person("Ana Silva"), { userId: "x" }])).toBe("unknown person, Ana Silva");
+    expect(group([null, ME, person("Ana Silva"), { userId: "x", tenantId: "t1" }])).toBe("unknown person, Ana Silva");
     expect(group([ME], "Launch")).toBe("Launch");
     expect(group([ME])).toBe("");
-    expect(group([ME, ...many(5)])).toBe("P00 X, P01 X, P02 X, P03 X, P04 X");
-    expect(group([ME, ...many(6)])).toBe("P00 X, P01 X, P02 X, P03 X, P04 X and 1 more");
-    expect(group([ME, ...many(8)])).toBe("P00 X, P01 X, P02 X, P03 X, P04 X and 3 more");
-    expect(group([ME, ...many(23)])).toEndWith("P04 X and 18 more");
-    expect(group([ME, ...many(24)])).toEndWith("P04 X and more");
-    expect(group(many(25))).toEndWith("P04 X and more");
+    // Everybody is listed, up to the 25 members that Microsoft lists at most.
+    expect(group([ME, ...many(6)])).toBe("P00 X, P01 X, P02 X, P03 X, P04 X, P05 X");
+    expect(group([ME, ...many(23)], "Launch")).toEndWith("P21 X, P22 X");
+    expect(group([ME, ...many(24)], "Launch")).toBe("Launch: 25 or more people, some may be outside your company");
+    expect(group(many(25))).toBe("25 or more people, some may be outside your company");
+
+    // Outside: another company, none named, or a guest.
+    const outside = [{ tenantId: "t2" }, { tenantId: undefined }, { tenantId: null }, { roles: ["guest"] }];
+    for (const over of outside) {
+      expect(group([ME, person("Ana Silva"), { ...person("Ben Roy"), ...over }], "Launch")).toBe("Launch: Ana Silva, Ben Roy (outside your company)");
+      expect(group([ME, { ...person("Ravi Kumar"), ...over }], null, "oneOnOne")).toBe("Ravi Kumar (ravi@example.com, outside your company)");
+      expect(group([ME, { ...person("Ravi Kumar"), email: null, ...over }], null, "oneOnOne")).toBe("Ravi Kumar (outside your company)");
+    }
+    expect(group([ME, { ...person("Ben Roy"), roles: ["owner"], tenantId: "T1" }])).toBe("Ben Roy");
+    // Without the member's own company nobody can be judged by it.
+    const unsure = "(can't tell who is outside your company)";
+    expect(group([{ ...ME, tenantId: undefined }, person("Ana Silva"), person("Ben Roy")], "Launch")).toBe(`Launch: Ana Silva, Ben Roy ${unsure}`);
+    expect(group([person("Ravi Kumar")], null, "oneOnOne")).toBe(`Ravi Kumar (ravi@example.com) ${unsure}`);
+    expect(group([{ ...ME, tenantId: "" }, person("Ana Silva"), { ...person("Ben Roy"), roles: ["guest"] }])).toBe(
+      `Ana Silva, Ben Roy (outside your company) ${unsure}`,
+    );
+
     expect(personName("Ravi Kumar", "ravi@example.com")).toBe("Ravi Kumar (ravi@example.com)");
     expect(personName("", "ravi@example.com")).toBe("ravi@example.com");
     expect(personName(" Ravi \n Kumar ")).toBe("Ravi Kumar");
-    expect(channelName("Sales", "Offers")).toBe("Sales > Offers");
+    // Signs that turn the direction of text, and control signs, could make a name look like another.
+    expect(personName("Ravi\u202e Kumar\u0000\u2066 \u200f", "ravi\u0007@example.com")).toBe("Ravi Kumar (ravi@example.com)");
+    expect(group([ME, person("Ana Silva")], "La\u202eunch\u061c")).toBe("Launch: Ana Silva");
+
+    expect(channelName("Sales", { displayName: "Offers", membershipType: "standard" })).toBe("Sales > Offers");
+    expect(channelName("Sales", { displayName: "Offers", membershipType: "private" })).toBe("Sales > Offers");
+    for (const membershipType of ["shared", "unknownFutureValue"]) {
+      expect(channelName("Sales", { displayName: "Offers", membershipType })).toBe("Sales > Offers (shared channel, some may be outside your company)");
+    }
   });
 
   test("all tools name a chat and a channel alike", async () => {
@@ -299,7 +171,7 @@ describe("teams_chats (TM-R110)", () => {
     expect((await run("teams_chats", { since: "2026-12-20T11:00:00+02:00" })).chats).toHaveLength(2);
 
     // A page that ends before `since` is the last one read.
-    seen = [];
+    seen.length = 0;
     routes["/chats"] = pages([range(50).map((i) => chat(`19:c${i}@thread.v2`, i))], true);
     const part = await run("teams_chats", { since: at(9), top: 20 });
     expect(part.chats).toHaveLength(9);
@@ -312,7 +184,7 @@ describe("teams_chats (TM-R110)", () => {
     const ten = await run("teams_chats", {});
     expect(ten.chats).toHaveLength(10);
     expect(ten.more).toBe(true);
-    seen = [];
+    seen.length = 0;
     // Nothing is unread here, so the tool looks through all it may, and says that there may be more.
     const read = { viewpoint: { lastMessageReadDateTime: "2026-12-31T00:00:00Z" } };
     routes["/chats"] = pages([range(50).map((i) => chat(`19:c${i}@thread.v2`, i, read))], true);
@@ -404,7 +276,7 @@ describe("teams_read, a chat (TM-R111, R112)", () => {
     const out = await run("teams_read", { where: CHAT });
     expect(out.messages.map((m: any) => m.text)).toEqual(["words m"]);
     expect(out.more).toBe(false);
-    seen = [];
+    seen.length = 0;
     routes[CHAT_MESSAGES] = pages([range(50).map((i) => system(`s${i}`, i))], true);
     expect(await run("teams_read", { where: CHAT })).toMatchObject({ messages: [], more: true });
     expect(to(CHAT_MESSAGES)).toHaveLength(4);
@@ -467,13 +339,55 @@ describe("teams_read, a channel (TM-R113)", () => {
     const out = await run("teams_read", { where: CHANNEL });
     expect(out.name).toBe("Sales > Offers");
     expect(out.messages).toEqual([
-      { from: "Ben Roy", at: at(90), text: "words old", mine: false, truncated: false, where: "post:team-sales/19:offers@thread.tacv2/old" },
-      { from: "Ben Roy", at: at(2), text: "words new", mine: false, truncated: false, where: "post:team-sales/19:offers@thread.tacv2/new" },
+      { from: "Ben Roy", at: at(90), text: "words old", mine: false, truncated: false, where: "post:team-sales/19:offers@thread.tacv2/old", replyName: `${ANSWER} old"` },
+      { from: "Ben Roy", at: at(2), text: "words new", mine: false, truncated: false, where: "post:team-sales/19:offers@thread.tacv2/new", replyName: `${ANSWER} new"` },
     ]);
     expect(out.more).toBe(false);
     expect(out.note).toContain("Replies are not shown");
     expect(out.note).toContain("older post may have new replies");
     expect(to(CHANNEL_MESSAGES)[0].query.get("$top")).toBe("50");
+  });
+
+  const ANSWER = 'Sales > Offers, reply to Ben Roy: "words';
+
+  test("a post says how to answer it", async () => {
+    const long = "Can we move the start to Monday,\n\nor is Tuesday better for everybody?";
+    routes[CHANNEL_MESSAGES] = {
+      body: { value: [message("1700", 3), message("long", 2, { body: { contentType: "text", content: long } }), message("bare", 1, { from: null })] },
+    };
+    routes[`${CHANNEL_MESSAGES}/1700/replies`] = { body: { value: [message("r1", 1)] } };
+    const { messages } = await run("teams_read", { where: CHANNEL });
+    expect(messages.map((m: any) => m.replyName)).toEqual([
+      `${ANSWER} 1700"`,
+      'Sales > Offers, reply to Ben Roy: "Can we move the start to Monday, or is Tuesday better for ev…"',
+      'Sales > Offers, reply to unknown person: "words bare"',
+    ]);
+    const post = await run("teams_read", { where: POST });
+    expect(post.replyName).toBe(messages[0].replyName);
+    expect("replyName" in post.messages[0]).toBe(false);
+    // A chat has no such thing.
+    routes["/chats"] = { body: recorded("chats.json") };
+    routes[CHAT_MESSAGES] = { body: { value: [message("m", 1)] } };
+    expect(JSON.stringify(await run("teams_read", { where: CHAT }))).not.toContain("replyName");
+    // Without the channel's name there is none either.
+    routes["/me/joinedTeams"] = { body: { value: [] } };
+    expect(JSON.stringify(await run("teams_read", { where: CHANNEL }))).not.toContain("replyName");
+  });
+
+  test("an older post still shows its replies", async () => {
+    routes[`${CHANNEL_MESSAGES}/1700/replies`] = { body: { value: [message("r1", 1)] } };
+    routes[CHANNEL_MESSAGES] = pages([range(50).map((i) => message(`p${i}`, i))], true);
+    const old = await run("teams_read", { where: POST });
+    expect(old).toMatchObject({ name: "Sales > Offers", messages: [{ text: "words r1" }] });
+    expect("replyName" in old).toBe(false);
+    expect(to(CHANNEL_MESSAGES)).toHaveLength(4);
+    // A deleted post can't be answered.
+    for (const route of [{ body: { value: [message("1700", 1, { deletedDateTime: at(0) })] } }, missing(), { status: 500, body: {} }, { delay: 1500, body: { value: [] } }]) {
+      routes[CHANNEL_MESSAGES] = route;
+      const out = await run("teams_read", { where: POST }, 400);
+      expect(out.messages).toHaveLength(1);
+      expect("replyName" in out).toBe(false);
+    }
   });
 
   test("a post's title is part of its text", async () => {
@@ -663,6 +577,19 @@ describe("teams_search (TM-R115)", () => {
 });
 
 describe("teams_find (TM-R116)", () => {
+  test("a guest is marked and a shared channel too", async () => {
+    routes["/users"] = {
+      body: { value: [{ id: "u-gil", displayName: "Gil Guest", mail: "gil@x.com", userPrincipalName: "gil_x.com#EXT#@example.onmicrosoft.com" }] },
+    };
+    expect((await run("teams_find", { name: "gil", kind: "person" })).matches[0].name).toBe("Gil Guest (gil@x.com, outside your company)");
+    Object.assign(routes, TEAMS, {
+      "/teams/team-sales/channels": { body: { value: [{ id: "19:offers@thread.tacv2", displayName: "Offers", membershipType: "unknownFutureValue" }] } },
+    });
+    expect((await run("teams_find", { name: "offers", kind: "channel" })).matches[0].name).toBe("Sales > Offers (shared channel, some may be outside your company)");
+    // Microsoft is asked for what the mark needs.
+    expect(to("/teams/team-sales/channels")[0].query.get("$select")!.split(",")).toContain("membershipType");
+  });
+
   test("a person is found by any part of the name", async () => {
     routes["/users"] = { body: { value: [{ id: "u-ob", displayName: "Pat O'Brien", mail: "pat@example.com" }, { id: "u-2", displayName: "Obi", mail: null, userPrincipalName: "obi@example.com" }] } };
     const out = await run("teams_find", { name: "O'Brien", kind: "person" });
@@ -712,13 +639,13 @@ describe("teams_find (TM-R116)", () => {
     Object.assign(routes, TEAMS);
     const names = async (name: string) => (await run("teams_find", { name, kind: "channel" })).matches.map((m: any) => m.name);
     expect(await names("general")).toEqual(["Sales > General", "IT > General"]);
-    seen = [];
+    seen.length = 0;
     expect(await names("Sales > gen")).toEqual(["Sales > General"]);
     expect(to("/teams/team-it/channels")).toHaveLength(0);
     // At most 20 teams are gone through, and the rest is said.
     routes["/me/joinedTeams"] = { body: { value: range(23).map((i) => ({ id: `t${i}`, displayName: `T${i}` })) } };
     for (const i of range(23)) routes[`/teams/t${i}/channels`] = { body: { value: [{ id: "c", displayName: i === 22 ? "Offers" : "General" }] } };
-    seen = [];
+    seen.length = 0;
     const out = await run("teams_find", { name: "offers", kind: "channel" });
     expect(out.matches).toEqual([]);
     expect(out.more).toBe(true);
@@ -838,19 +765,19 @@ describe("failures (TM-R120 to R122)", () => {
 
   test("too many requests waits once", async () => {
     for (const status of [429, 503, 504]) {
-      seen = [];
-      waits = [];
+      seen.length = 0;
+      waits.length = 0;
       routes["/chats"] = (_, times) => (times === 1 ? { status, headers: { "Retry-After": "7" }, body: {} } : { body: recorded("chats.json") });
       expect((await run("teams_chats", {})).chats).toHaveLength(3);
       expect(waits).toEqual([7000]);
     }
-    seen = [];
-    waits = [];
+    seen.length = 0;
+    waits.length = 0;
     routes["/chats"] = (_, times) => (times === 1 ? { status: 429, body: {} } : { body: recorded("chats.json") });
     await run("teams_chats", {});
     expect(waits).toEqual([2000]);
-    seen = [];
-    waits = [];
+    seen.length = 0;
+    waits.length = 0;
     routes["/chats"] = { status: 429, body: {} };
     await expect(run("teams_chats", {})).rejects.toThrow("Teams is busy. Try again in a minute.");
     expect(to("/chats")).toHaveLength(2);
@@ -919,7 +846,7 @@ describe("failures (TM-R120 to R122)", () => {
 
 describe("as a process", () => {
   const spawn = async (name: string, args: unknown) => {
-    tool = name;
+    as(name);
     const proc = Bun.spawn(["bun", join(skill, `${name}.ts`)], {
       stdin: new Blob([JSON.stringify(args)]),
       stdout: "pipe",
@@ -940,6 +867,7 @@ describe("as a process", () => {
       ["teams_read", { where: CHAT }, "messages"],
       ["teams_search", { query: "offer" }, "messages"],
       ["teams_find", { name: "launch", kind: "chat" }, "matches"],
+      ["teams_send", { to: CHAT, toName: "Launch: Ana Silva, Ben Roy", message: "Hello" }, "message"],
     ] as const) {
       const r = await spawn(name, args);
       expect(r.code, r.err).toBe(0);

@@ -1,7 +1,7 @@
 // teams_find: a person, team, channel or chat by name (GET).
 import { ClosedError, Graph, SlowError, ToolError, runTool, text, type Options } from "./lib/graph.ts";
 import { channelsOf, count, joinedTeams, lookThroughChats } from "./lib/lists.ts";
-import { channelName, chatName, hasWords, oneLine, others, personName } from "./lib/names.ts";
+import { channelName, chatName, hasWords, oneLine, others, userName } from "./lib/names.ts";
 import { place } from "./lib/places.ts";
 
 const MATCHES = 10;
@@ -23,7 +23,7 @@ async function findPerson(graph: Graph, name: string): Promise<Found> {
   const value = `'${name.replace(/'/g, "''")}'`;
   const filter = ["displayName", "givenName", "surname", "mail", "userPrincipalName"].map((f) => `startswith(${f},${value})`).join(" or ");
   const page = await graph.page("/v1.0/users", `$filter=${encodeURIComponent(filter)}&$select=id,displayName,mail,userPrincipalName&$top=${MATCHES + 1}`);
-  const matches = page.value.map((u) => ({ name: personName(u?.displayName, u?.mail || u?.userPrincipalName), where: place("person", u?.id) }));
+  const matches = page.value.map((u) => ({ name: userName(u), where: place("person", u?.id) }));
   const none = "Nobody in the member's organization has a first, last or full name or an address that starts like this.";
   return answer(matches, page.next !== "", matches.length === 0 ? [none] : []);
 }
@@ -61,7 +61,7 @@ async function goThrough(graph: Graph, teams: any[], visit: (team: any, channels
     seen++;
     const stop = visit(
       team,
-      channels.map((c) => ({ name: channelName(team.displayName, c?.displayName), where: place("channel", team.id, c?.id), own: c?.displayName })),
+      channels.map((c) => ({ name: channelName(team.displayName, c), where: place("channel", team.id, c?.id), own: c?.displayName })),
     );
     if (stop) break;
   }

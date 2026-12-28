@@ -12,9 +12,9 @@
         "from": { "application": null, "device": null, "user": { "id": "u-ben", "displayName": "Ben Roy" } }
       },
       "members": [
-        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
-        { "displayName": "Ben Roy", "userId": "u-ben", "email": "ben@example.com" },
-        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com" }
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com", "tenantId": "t1" },
+        { "displayName": "Ben Roy", "userId": "u-ben", "email": "ben@example.com", "tenantId": "t1" },
+        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com", "tenantId": "t1" }
       ]
     },
     {
@@ -29,8 +29,8 @@
         "from": { "application": null, "device": null, "user": { "id": "u-ravi", "displayName": "Ravi Kumar" } }
       },
       "members": [
-        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
-        { "displayName": "Ravi Kumar", "userId": "u-ravi", "email": "ravi@example.com" }
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com", "tenantId": "t1" },
+        { "displayName": "Ravi Kumar", "userId": "u-ravi", "email": "ravi@example.com", "tenantId": "t1" }
       ]
     },
     {
@@ -45,8 +45,8 @@
         "from": { "application": null, "device": null, "user": { "id": "u-me", "displayName": "Mia Member" } }
       },
       "members": [
-        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com" },
-        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com" }
+        { "displayName": "Mia Member", "userId": "u-me", "email": "mia@example.com", "tenantId": "t1" },
+        { "displayName": "Ana Silva", "userId": "u-ana", "email": "ana@example.com", "tenantId": "t1" }
       ]
     }
   ]

@@ -18,12 +18,12 @@ export function place(kind: Place["kind"], ...parts: unknown[]): string {
 
 const isPart = (p: string) => PART.test(p) && !p.endsWith("\n");
 
-export function parsePlace(where: string): Place {
+export function parsePlace(where: string, key = "where"): Place {
   const at = where.indexOf(":");
   const kind = where.slice(0, Math.max(at, 0));
   const parts = where.slice(at + 1).split("/");
   if (!Object.hasOwn(PARTS, kind) || !place(kind as Place["kind"], ...parts)) {
-    throw new ToolError("'where' is not a place. Take it from an answer of teams_chats, teams_find, teams_search or teams_read.");
+    throw new ToolError(`'${key}' is not a place. Take it from an answer of teams_chats, teams_find, teams_search or teams_read.`);
   }
   const [a, b, c] = parts;
   if (kind === "chat") return { kind, chat: a };
