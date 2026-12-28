@@ -156,7 +156,8 @@ describe("before a send (TM-R220 to R223)", () => {
       for (const [route, words] of failures) {
         const before = routes[address];
         routes[address] = route;
-        expect(await failed(send(to, name, "Hello", { limitMs: 200 })), `${to} ${address}`).toStartWith(words);
+        const limits: Record<string, number> = "delay" in route ? { limitMs: 200 } : {};
+        expect(await failed(send(to, name, "Hello", limits)), `${to} ${address}`).toStartWith(words);
         routes[address] = before;
       }
     }
@@ -277,6 +278,7 @@ describe("the send (TM-R224 to R227)", () => {
       [{ status: 500, body: graph("boom", "x") }, unsure(LAUNCH)],
       [{ status: 502, body: "Bad Gateway: connection closed" }, unsure(LAUNCH)],
       [{ status: 302, headers: { Location: "/elsewhere" }, body: "" }, unsure(LAUNCH)],
+      [{ status: 307, headers: { Location: "/elsewhere" }, body: "" }, unsure(LAUNCH)],
     ];
     for (const [answer, words] of cases) {
       seen.length = 0;

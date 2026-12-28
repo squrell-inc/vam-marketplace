@@ -4,10 +4,10 @@
   },
   "version": {
     "major": 1,
-    "minor": 0,
+    "minor": 1,
     "patch": 0
   },
-  "description": "Read the member's Microsoft Teams chats and channels, search them, and find people. Nothing is sent.",
+  "description": "Read the member's Microsoft Teams chats and channels, search them, find people, and send a message after the member approves it on a card.",
   "requiresConnector": "urn:vam:connector:hub.squrell.cloud/squrell/microsoft-365",
   "tools": [
     {
@@ -39,7 +39,7 @@
       "name": "teams_read",
       "description": "Reads the messages of one `where`, oldest first: a chat, a person's one-on-one chat, a channel's posts, or the replies to a post. `since` leaves out older ones. `top` is how many of the newest, at most 25 (default 15).",
       "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"where\":{\"type\":\"string\",\"description\":\"From an answer of a Teams tool.\"},\"since\":{\"type\":\"string\",\"description\":\"A date and time with a zone, like 2026-11-19T00:00:00Z.\"},\"top\":{\"type\":\"integer\"}},\"required\":[\"where\"]}",
-      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"messages\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"from\":{\"type\":\"string\"},\"at\":{\"type\":\"string\"},\"text\":{\"type\":\"string\"},\"mine\":{\"type\":\"boolean\"},\"truncated\":{\"type\":\"boolean\"},\"where\":{\"type\":\"string\"}}}},\"more\":{\"type\":\"boolean\"},\"note\":{\"type\":\"string\"}},\"required\":[\"name\",\"messages\",\"more\"]}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"messages\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"from\":{\"type\":\"string\"},\"at\":{\"type\":\"string\"},\"text\":{\"type\":\"string\"},\"mine\":{\"type\":\"boolean\"},\"truncated\":{\"type\":\"boolean\"},\"where\":{\"type\":\"string\"},\"replyName\":{\"type\":\"string\"}}}},\"more\":{\"type\":\"boolean\"},\"note\":{\"type\":\"string\"},\"replyName\":{\"type\":\"string\"}},\"required\":[\"name\",\"messages\",\"more\"]}",
       "sideEffect": "SIDE_EFFECT_CLASS_READ_ONLY",
       "bringsOutsideWords": true,
       "localExec": {
@@ -129,6 +129,54 @@
           ]
         }
       ]
+    },
+    {
+      "name": "teams_send",
+      "description": "Sends one plain text message in Teams as the member: to a person, a chat, a channel, or as an answer to a post. The member approves each one on a card and may change the words. `toName` is checked against Teams first.",
+      "inputSchemaJson": "{\"type\":\"object\",\"properties\":{\"to\":{\"type\":\"string\",\"minLength\":1,\"description\":\"A `where` from an answer of a Teams tool.\"},\"toName\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The name beside that `where`, or the `replyName` to answer a post. Copied exactly.\"},\"message\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":4000}},\"required\":[\"to\",\"toName\",\"message\"]}",
+      "outputSchemaJson": "{\"type\":\"object\",\"properties\":{\"sent\":{\"type\":\"boolean\"},\"to\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"at\":{\"type\":\"string\"},\"link\":{\"type\":\"string\"},\"where\":{\"type\":\"string\"}},\"required\":[\"sent\",\"to\",\"message\"]}",
+      "sideEffect": "SIDE_EFFECT_CLASS_MUTABLE_EXTERNAL",
+      "approvalRequired": true,
+      "bringsOutsideWords": true,
+      "localExec": {
+        "command": "bun",
+        "entrypoint": "./teams_send.ts"
+      },
+      "egress": [
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "GET"
+          ],
+          "paths": [
+            "/v1.0/me",
+            "/v1.0/chats",
+            "/v1.0/users",
+            "/v1.0/me/joinedTeams",
+            "/v1.0/teams/{id}/channels",
+            "/v1.0/chats/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages/{id}/replies"
+          ]
+        },
+        {
+          "binding": "graph",
+          "host": "graph.microsoft.com",
+          "methods": [
+            "POST"
+          ],
+          "paths": [
+            "/v1.0/chats",
+            "/v1.0/chats/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages",
+            "/v1.0/teams/{id}/channels/{id}/messages/{id}/replies"
+          ]
+        }
+      ],
+      "ui": {
+        "ask": "send_approval"
+      }
     }
   ]
 }

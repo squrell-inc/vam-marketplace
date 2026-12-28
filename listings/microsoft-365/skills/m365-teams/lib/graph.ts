@@ -37,17 +37,39 @@ export interface Page {
   next: string;
 }
 
+/** An answer as it came. */
+export interface Answer {
+  status: number;
+  text: string;
+  json: any;
+  retryAfter?: number;
+}
+
 /** One run of a tool: its deadline and the member's own id. */
 export class Graph {
-  private readonly deadline: number;
+  private readonly start = Date.now();
+  private deadline: number;
   private readonly sleep: (ms: number) => Promise<unknown>;
   private ownId = "";
   /** The time was up at some point, so the answer may lack something. */
   slow = false;
 
   constructor(options: Options = {}) {
-    this.deadline = Date.now() + (options.limitMs ?? LIMIT_MS);
+    this.deadline = this.start + (options.limitMs ?? LIMIT_MS);
     this.sleep = options.sleep ?? ((ms) => Bun.sleep(ms));
+  }
+
+  /** Moves the end of the time, counted from the start. */
+  runUntil(limitMs: number): void {
+    this.deadline = this.start + limitMs;
+  }
+
+  checkTime(): void {
+    if (Date.now() >= this.deadline) throw this.timeUp();
+  }
+
+  wait(ms: number): Promise<unknown> {
+    return this.sleep(ms);
   }
 
   /** The member's own id. */
@@ -66,6 +88,11 @@ export class Graph {
 
   post(path: string, body: unknown): Promise<any> {
     return this.call("POST", path, "", body);
+  }
+
+  /** Sends once and gives whatever comes back. Never repeated, because a write could then happen twice. */
+  postOnce(path: string, body: unknown): Promise<Answer> {
+    return this.send("POST", path, "", body);
   }
 
   /** One page of a list. A next page takes only the query of Microsoft's link, never its host or path. */
@@ -87,9 +114,7 @@ export class Graph {
       answer = await this.send(method, path, query, body);
       if (isBusy(answer.status)) throw busy(answer.retryAfter);
     }
-    if (answer.status < 200 || answer.status >= 300) throw failure(path, answer);
-    if (!answer.json || typeof answer.json !== "object") throw unreadable();
-    return answer.json;
+    return good(path, answer);
   }
 
   private async send(method: string, path: string, query: string, body?: unknown): Promise<Answer> {
@@ -98,6 +123,8 @@ export class Graph {
     try {
       const res = await fetch(process.env.VAM_EGRESS_ENDPOINT || "http://127.0.0.1:3128", {
         method,
+        // Following one would send a message a second time.
+        redirect: "manual",
         headers: {
           "X-Target-Url": `https://${GRAPH_HOST}${path}${query ? `?${query}` : ""}`,
           Authorization: PLACEHOLDER,
@@ -115,18 +142,20 @@ export class Graph {
     }
   }
 
-  private timeUp(): SlowError {
+  timeUp(): SlowError {
     this.slow = true;
     return new SlowError();
   }
 }
 
-interface Answer {
-  status: number;
-  text: string;
-  json: any;
-  retryAfter?: number;
+/** The object that a good answer holds. */
+export function good(path: string, answer: Answer): any {
+  if (!isGood(answer)) throw failure(path, answer);
+  if (!answer.json || typeof answer.json !== "object") throw unreadable();
+  return answer.json;
 }
+
+export const isGood = ({ status }: Answer): boolean => status >= 200 && status < 300;
 
 function parse(text: string): any {
   try {
@@ -151,7 +180,8 @@ const isBusy = (status: number) => status === 429 || status === 503 || status ==
 
 const busy = (wait?: number) => new ToolError(`Teams is busy. Try again in ${wait === undefined ? "a minute" : `${wait} seconds`}.`);
 
-function failure(path: string, { status, text, json }: Answer): ToolError {
+export function failure(path: string, { status, text, json, retryAfter }: Answer, doing: "read" | "write in" = "read"): ToolError {
+  if (isBusy(status)) return busy(retryAfter);
   const error = json?.error;
   const code = error?.code ? `${error.code}: ` : "";
   const words = String(error?.message || text.slice(0, 300));
@@ -164,7 +194,7 @@ function failure(path: string, { status, text, json }: Answer): ToolError {
       );
     }
     if (/^\/v1\.0\/(chats|teams)\/./.test(path)) {
-      return new ClosedError(`You can't read this chat or channel, or it is gone. Microsoft said: ${said}`);
+      return new ClosedError(`You can't ${doing} this chat or channel, or it is gone. Microsoft said: ${said}`);
     }
   }
   return new ToolError(`Microsoft Graph answered ${status} (${code}${words})`);

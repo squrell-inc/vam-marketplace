@@ -3,6 +3,7 @@ import { oneLine } from "./names.ts";
 
 const ONE_MESSAGE = 4000;
 const ALL_MESSAGES = 20_000;
+const REPLY_WORDS = 60;
 /** A tag longer than this is read to its first `>`, whatever its quotes say. */
 const LONGEST_TAG = 8192;
 
@@ -151,6 +152,9 @@ function attachmentText(a: any): string {
 /** The name of whoever wrote: a person, or an app. */
 export const nameOfSender = (from: any): string => oneLine(from?.user?.displayName) || oneLine(from?.application?.displayName);
 
+/** A person's own words: no system message and no deleted one. */
+export const isWritten = (m: any): boolean => (m?.messageType ?? "message") === "message" && !m?.deletedDateTime;
+
 /** The words of a message or of a chat's last-message preview. */
 export function messageText(m: any): string {
   const attachments: any[] = Array.isArray(m?.attachments) ? m.attachments : [];
@@ -169,6 +173,12 @@ export function messageText(m: any): string {
 
 /** At most `max` characters, without half a sign at the end. */
 export const cut = (text: string, max: number): string => (text.length > max ? text.slice(0, max).replace(/[\uD800-\uDBFF]$/, "") : text);
+
+/** What an answer to a post is called: the channel, who wrote the post and how it begins. */
+export function replyName(channel: string, post: any): string {
+  const words = oneLine(messageText(post));
+  return `${channel}, reply to ${nameOfSender(post?.from) || "unknown person"}: "${words.length > REPLY_WORDS ? `${cut(words, REPLY_WORDS)}…` : words}"`;
+}
 
 /** Cuts long messages, and leaves out the oldest when all together are too long. `newestFirst` is kept in order. */
 export function fit<T extends { text: string }>(newestFirst: T[]): { kept: (T & { truncated: boolean })[]; left: boolean } {

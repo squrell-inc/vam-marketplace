@@ -1,12 +1,15 @@
 // The lists that several tools read: the member's chats, teams and channels.
 import { Graph, SlowError, ToolError } from "./graph.ts";
-import { channelsPath } from "./places.ts";
 import { channelName, chatName } from "./names.ts";
+import { channelsPath, postsPath } from "./places.ts";
+import { isWritten } from "./words.ts";
 
 const PAGE = 50;
 const PAGES = 4;
 const CHATS = `$expand=members,lastMessagePreview&$orderby=${encodeURIComponent("lastMessagePreview/createdDateTime desc")}&$top=${PAGE}`;
 export const NEWEST = `$top=${PAGE}`;
+/** The messages of a chat can be sorted, those of a channel can't. */
+export const NEWEST_FIRST = `$orderby=${encodeURIComponent("createdDateTime desc")}&${NEWEST}`;
 
 /** Where the reading of pages ended. */
 export interface Reading {
@@ -68,7 +71,14 @@ export async function joinedTeams(graph: Graph): Promise<any[]> {
 }
 
 export async function channelsOf(graph: Graph, team: string): Promise<any[]> {
-  return whole(graph, channelsPath(team), "$select=id,displayName");
+  return whole(graph, channelsPath(team), "$select=id,displayName,membershipType");
+}
+
+/** A post among the newest 200 of its channel; undefined when it isn't there or was deleted. */
+export async function findPost(graph: Graph, team: string, channel: string, post: string): Promise<{ post?: any; slow: boolean }> {
+  let found: any;
+  const { slow } = await readPages(graph, postsPath(team, channel), NEWEST, (page) => Boolean((found = page.find((m) => m?.id === post))));
+  return { post: found && isWritten(found) ? found : undefined, slow };
 }
 
 /** The names of these teams' channels, by `team/channel`. A team that shows none is left out. */
@@ -79,7 +89,7 @@ export async function channelNames(graph: Graph, teams: string[]): Promise<Map<s
     const team = joined.find((t) => t?.id === id);
     if (!team) continue;
     const channels = (await unlessMissing(() => channelsOf(graph, id))) ?? [];
-    for (const c of channels) names.set(`${id}/${c?.id}`, channelName(team.displayName, c?.displayName));
+    for (const c of channels) names.set(`${id}/${c?.id}`, channelName(team.displayName, c));
   }
   return names;
 }

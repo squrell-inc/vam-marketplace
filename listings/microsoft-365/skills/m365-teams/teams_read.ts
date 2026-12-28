@@ -1,28 +1,24 @@
 // teams_read: the messages of one chat, person, channel or post (GET).
 import { Graph, SlowError, instant, runTool, text, time, whole, type Options } from "./lib/graph.ts";
-import { NEWEST, channelNames, count, lookThroughChats, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
+import { NEWEST, NEWEST_FIRST, channelNames, count, findPost, lookThroughChats, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
 import { chatName, isWith } from "./lib/names.ts";
 import { chatMessagesPath, parsePlace, place, postsPath, repliesPath } from "./lib/places.ts";
-import { fit, messageText, nameOfSender } from "./lib/words.ts";
-
-const NEWEST_FIRST = `$orderby=${encodeURIComponent("createdDateTime desc")}&${NEWEST}`;
+import { fit, isWritten, messageText, nameOfSender, replyName } from "./lib/words.ts";
 
 interface Wanted {
   since?: number;
   top: number;
 }
 
-/** A person's own words: no system message and no deleted one. */
-const isWritten = (m: any) => (m?.messageType ?? "message") === "message" && !m?.deletedDateTime;
 const isAfter = (m: any, since?: number) => since === undefined || time(m?.createdDateTime) > since;
 
-/** The newest `top` of what was found, oldest first. */
-function shape(found: any[], me: string, top: number, whereOf?: (m: any) => string) {
+/** The newest `top` of what was found, oldest first, each with what `beside` gives for it. */
+function shape(found: any[], me: string, top: number, beside: (m: any) => object = () => ({})) {
   const newest = [...found].sort((a, b) => time(b.createdDateTime) - time(a.createdDateTime)).slice(0, top);
   const { kept, left } = fit(
-    newest.map((m) => ({ from: nameOfSender(m.from), at: m.createdDateTime ?? "", text: messageText(m), mine: Boolean(me) && m.from?.user?.id === me, id: m.id })),
+    newest.map((m) => ({ from: nameOfSender(m.from), at: m.createdDateTime ?? "", text: messageText(m), mine: Boolean(me) && m.from?.user?.id === me, m })),
   );
-  const messages = kept.reverse().map(({ id, ...m }) => (whereOf ? { ...m, where: whereOf(id) } : m));
+  const messages = kept.reverse().map(({ m, ...told }) => ({ ...told, ...beside(m) }));
   return { messages, more: left || found.length > top };
 }
 
@@ -68,8 +64,8 @@ async function readChannel(graph: Graph, team: string, channel: string, { since,
     return false;
   });
   notEmptyHanded(reading, found);
-  const out = shape(found, me, top, (id) => place("post", team, channel, id));
   const name = await channelNameOf(graph, team, channel);
+  const out = shape(found, me, top, (m) => ({ where: place("post", team, channel, m.id), ...(name ? { replyName: replyName(name, m) } : {}) }));
   return {
     name,
     ...out,
@@ -83,8 +79,10 @@ async function readPost(graph: Graph, team: string, channel: string, post: strin
   const { value, next } = await graph.page(repliesPath(team, channel, post), NEWEST);
   const out = shape(value.filter((m) => isWritten(m) && isAfter(m, since)), me, top);
   const name = await channelNameOf(graph, team, channel);
+  const { post: itself } = (name && (await unlessMissing(() => findPost(graph, team, channel, post)))) || {};
   return {
     name,
+    ...(itself ? { replyName: replyName(name, itself) } : {}),
     ...out,
     more: out.more || graph.slow || value.length >= 50 || next !== "",
     note: "These are the replies. The post itself is in the channel's list.",

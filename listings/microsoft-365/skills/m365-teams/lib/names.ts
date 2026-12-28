@@ -1,18 +1,33 @@
-// The one way to name a person, a chat and a channel. Sending (TM3) will compare these names.
+// The one way to name a person, a chat and a channel. teams_send compares these names, so what a name leaves out
+// can change without the member seeing it on the card.
 
-const SHOWN = 5;
 /** Microsoft lists at most this many people of a chat here, so with this many there may be more. */
 const LISTED = 25;
+const OUTSIDE = "outside your company";
+
+/** Control signs, and signs that turn the direction of text. They could make a name look like another. */
+const HIDDEN = /[\0-\x08\x0e-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 /** One line, without the spaces and line breaks around and inside a name that could make it look like more. */
-export const oneLine = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+export const oneLine = (v: unknown): string => (typeof v === "string" ? v.replace(HIDDEN, "").replace(/\s+/g, " ").trim() : "");
 
-export function personName(name: unknown, address?: unknown): string {
+export function personName(name: unknown, address?: unknown, outside = false): string {
   const [n, a] = [oneLine(name), oneLine(address)];
-  return n && a ? `${n} (${a})` : n || a;
+  const beside = [n && a, outside && OUTSIDE].filter(Boolean).join(", ");
+  return beside ? `${n || a} (${beside})` : n || a;
 }
 
-export const channelName = (team: unknown, channel: unknown): string => `${oneLine(team)} > ${oneLine(channel)}`;
+/** A guest's account name in the member's company says so. */
+export const isGuest = (user: any): boolean => /#EXT#/i.test(String(user?.userPrincipalName ?? ""));
+
+export const userName = (user: any): string => personName(user?.displayName, user?.mail || user?.userPrincipalName, isGuest(user));
+
+export function channelName(team: unknown, channel: any): string {
+  const name = `${oneLine(team)} > ${oneLine(channel?.displayName)}`;
+  // Microsoft says "unknownFutureValue" for a shared channel unless it is asked in another way.
+  const shared = channel?.membershipType === "shared" || channel?.membershipType === "unknownFutureValue";
+  return shared ? `${name} (shared channel, some may be ${OUTSIDE})` : name;
+}
 
 const same = (a: unknown, b: unknown) => String(a ?? "").toLowerCase() === String(b ?? "").toLowerCase();
 
@@ -23,15 +38,24 @@ export function others(chat: any, me: string): any[] {
   return members.filter((m: any) => !same(m?.userId, me)).sort((a: any, b: any) => key(a).localeCompare(key(b), "en"));
 }
 
+/** Whether Microsoft may have left people of this chat out. */
+export const isLarge = (chat: any): boolean => chat?.members?.length >= LISTED;
+
 export function chatName(chat: any, me: string): string {
+  const title = oneLine(chat?.topic);
+  const titled = (people: string) => [title, people].filter(Boolean).join(": ");
+  if (isLarge(chat)) return titled(`${LISTED} or more people, some may be ${OUTSIDE}`);
+
   const people = others(chat, me);
-  if (chat?.chatType === "oneOnOne" && people.length > 0) return personName(people[0].displayName, people[0].email);
+  const company = chat?.members?.find((m: any) => same(m?.userId, me))?.tenantId;
+  const isOutside = (m: any) =>
+    (Array.isArray(m?.roles) && m.roles.some((r: unknown) => same(r, "guest"))) || Boolean(company && !same(m?.tenantId, company));
+  const unsure = !company && people.length > 0 ? ` (can't tell who is ${OUTSIDE})` : "";
+  if (chat?.chatType === "oneOnOne" && people.length > 0) {
+    return personName(people[0].displayName, people[0].email, isOutside(people[0])) + unsure;
+  }
   // Everyone counts, also someone whose name Microsoft leaves out.
-  const names = people.map((m) => oneLine(m?.displayName) || oneLine(m?.email) || "unknown person");
-  let list = names.slice(0, SHOWN).join(", ");
-  if (chat?.members?.length >= LISTED) list += " and more";
-  else if (names.length > SHOWN) list += ` and ${names.length - SHOWN} more`;
-  return [oneLine(chat?.topic), list].filter(Boolean).join(": ");
+  return titled(people.map((m) => personName(oneLine(m?.displayName) || oneLine(m?.email) || "unknown person", "", isOutside(m))).join(", ")) + unsure;
 }
 
 /** Whether a one-on-one chat is the one with this person. */

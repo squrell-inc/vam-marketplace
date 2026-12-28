@@ -83,11 +83,11 @@ describe("names (TM-R210)", () => {
     const group = (members: any[], topic: string | null = null, chatType = "group") => chatName({ chatType, topic, members }, "u-me");
     const many = (n: number) => range(n).map((i) => person(`P${String(i).padStart(2, "0")} X`, `u-${i}`));
     expect(group([ME, person("Ravi Kumar")], null, "oneOnOne")).toBe("Ravi Kumar (ravi@example.com)");
-    expect(group([ME, { displayName: "Ravi Kumar", userId: "r" }], null, "oneOnOne")).toBe("Ravi Kumar");
+    expect(group([ME, { displayName: "Ravi Kumar", userId: "r", tenantId: "t1" }], null, "oneOnOne")).toBe("Ravi Kumar");
     expect(group([ME, person("Ben Roy"), person("Ana Silva")], "Launch")).toBe("Launch: Ana Silva, Ben Roy");
     expect(group([ME, person("Ben Roy"), person("Ana Silva")])).toBe("Ana Silva, Ben Roy");
     expect(group([ME, person("Ana Silva")], "Weekly review", "meeting")).toBe("Weekly review: Ana Silva");
-    expect(group([null, ME, person("Ana Silva"), { userId: "x" }])).toBe("unknown person, Ana Silva");
+    expect(group([null, ME, person("Ana Silva"), { userId: "x", tenantId: "t1" }])).toBe("unknown person, Ana Silva");
     expect(group([ME], "Launch")).toBe("Launch");
     expect(group([ME])).toBe("");
     // Everybody is listed, up to the 25 members that Microsoft lists at most.
