@@ -88,3 +88,17 @@ a slow name. All are fixed, each with a test. Requirements: 21 of 22 met; TM-R17
 
 - `lib/names.ts` has the naming function, `lib/places.ts` the places. A chat's name shows five people, so TM3 must compare more.
 - Each skill is installed alone, so nothing may be imported from `m365-mail`.
+
+## Phase TM6, part A: questions in their own chats (Squrell App)
+
+Spec: Squrell-App `spec/features/assistant/6-prepared-threads.md` (TM-R600 to R606 met). Squrell-App #172, merged into `feat/assistant` on 2026-12-28. Build plan page, approved by the owner on 2026-12-28: https://claude.ai/artifact/XKAMMQjXaaYoUMHRKRN3n4
+
+| Check | Result |
+|---|---|
+| Squrell-App `vitest run`, `tsc` | 3,052 pass |
+| `e2e/prepared-threads.spec.ts`, four scenarios with a made-up VAM | pass |
+| Two read-only reviews | six findings, five fixed. Open: a chat renamed at the moment of a look can show its old name for a minute |
+| A real node, the Mac app, a real phone | not run: the spec's checks by hand, before the release |
+
+Part B (TM-R620 to R624: the rule and Today's round) waits for TM4. It takes `Needs you:` from TM4's next steps.
+Release order: nodes with TM5, the app with part A, then the listing.
