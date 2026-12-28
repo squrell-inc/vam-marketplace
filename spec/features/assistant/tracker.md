@@ -88,3 +88,53 @@ a slow name. All are fixed, each with a test. Requirements: 21 of 22 met; TM-R17
 
 - `lib/names.ts` has the naming function, `lib/places.ts` the places. A chat's name shows five people, so TM3 must compare more.
 - Each skill is installed alone, so nothing may be imported from `m365-mail`.
+
+## Phase TM3: send in Teams
+
+Spec: [`3-teams-send.md`](3-teams-send.md) (TM-R200 to TM-R260). Build plan page, approved by the owner on 2026-12-28: https://claude.ai/artifact/6PNjUBWKk5JLxmuASnD7tZ
+
+| Wave | Builds | Requirements | Pull request |
+|---|---|---|---|
+| 0 | `tests/m365-teams/send.test.ts` and the shared stand-in for Teams, failing first | all of this repo | #56 |
+| 1 | names that list everybody and mark people from outside, `replyName` | R210, R211 | #56 |
+| 2 | `teams_send`, its card, the Executive assistant, listing 1.3.0 | R200 to R232 | #56 |
+| 3 | the app draws a skill's card, with texts that can be edited | R240, R241 | Squrell-App #171 |
+| 4 | a changed method is refused, no early "Done", the scenario | R250 to R252 | VAM #599 |
+
+No CI, no real model and no real Microsoft account was used.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `bun test tests` | 305 pass |
+| `vam catalog validate`, `vam connector validate` (VAM `c7ef5dd5`) with the workflow's own filter | exactly the two accepted findings |
+| Squrell-App `vitest run`, `tsc` | 2,999 pass, no type errors |
+| Squrell-App browser tests: always-allow, ask-colleague, chores, my-assistant, notifications | 49 pass |
+| the listing's own card at 390 and 1280 pixels wide, an edit sent from the chat and from the panel, with a made-up VAM | looked at |
+| VAM unit tests: vam-spec 807, vam-e2e 324, vam-network 180, and of vam-orchestrator the journal, host tool, connection and approval tests | all pass |
+| VAM scenarios: `a-message-goes-out-once-with-the-edited-words` and the three nearest ones | pass |
+
+### Review
+
+A separate read-only reviewer checked every requirement, per repository. It found that hidden signs in a name were taken away before the
+comparison, that an answer cut off in the middle lost its status, and that a chat without a member list could be sent to. All are fixed,
+each with a test.
+
+### Known gaps
+
+- After a lost answer, an old post with the same words that moves up in a channel in those 3 seconds can be taken for the new one (R226).
+- VAM counts addresses, not writes: a tool with one address that writes there twice can still read "Done" after a stop.
+- The card says why it always asks in VAM's own words, "Skill m365-teams marks teams_send approvalRequired."
+- An edit lives in the open card. Closing the panel or changing the chat brings the first words back, in view.
+
+### At the release
+
+- Order: nodes, app, listing (TM-R260). Settle the listing's version (`marketplace.json`, `listing.test.ts`).
+- The app's change shows on the mail, booking, monday and WeLead cards too. Look at each once.
+- The owner's real test: seven steps in the spec.
+
+### For TM4 and TM6
+
+- `teams_send` always asks, so an agent in a round can't send without a card.
+- The tests share one stand-in for Teams, `tests/m365-teams/stand-in.ts`.
