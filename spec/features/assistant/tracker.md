@@ -139,3 +139,19 @@ the approved words.
 
 - `teams_send` always asks, so an agent in a round can't send without a card.
 - The tests share one stand-in for Teams, `tests/m365-teams/stand-in.ts`.
+
+## Phase TM6, part A: questions in their own chats (Squrell App)
+
+Spec: Squrell-App `spec/features/assistant/6-prepared-threads.md` (TM-R600 to R606 met). Squrell-App #172, merged into `feat/assistant` on 2026-12-28. Build plan page, approved by the owner on 2026-12-28: https://claude.ai/artifact/XKAMMQjXaaYoUMHRKRN3n4
+
+| Check | Result |
+|---|---|
+| Squrell-App `vitest run`, `tsc` | 3,052 pass, 2 skipped |
+| `e2e/prepared-threads.spec.ts`, four scenarios with a made-up VAM | pass |
+| Two read-only reviews | all findings fixed; the last fix has its own test but no third review. Known gap: if reloading the open chat's history fails during a look, it isn't tried again until the chat is opened again |
+| `e2e/spaces-threads-schedule.spec.ts`, named by the spec | not run: it can't load on the lane, it imports the removed `createSchedule` |
+| `e2e/chat-steer-stop.spec.ts`, keyboard entry | fails, and fails the same on the lane without this change |
+| CI, a real node, the Mac app, a real phone, a real model | not run. The spec's five checks by hand also need part B |
+
+Part B (TM-R620 to R624: the rule and Today's round) waits for TM4. It takes `Needs you:` from TM4's next steps.
+Release order: nodes with TM5, the app with part A, then the listing.
