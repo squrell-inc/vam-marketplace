@@ -38,6 +38,9 @@ export function others(chat: any, me: string): any[] {
   return members.filter((m: any) => !same(m?.userId, me)).sort((a: any, b: any) => key(a).localeCompare(key(b), "en"));
 }
 
+/** Whether Microsoft said at all who is in this chat. */
+export const hasMembers = (chat: any): boolean => Array.isArray(chat?.members) && chat.members.some(Boolean);
+
 /** Whether Microsoft may have left people of this chat out. */
 export const isLarge = (chat: any): boolean => chat?.members?.length >= LISTED;
 
@@ -63,7 +66,7 @@ export function isWith(chat: any, person: string, me: string): boolean {
   if (chat?.chatType !== "oneOnOne") return false;
   const people = others(chat, me);
   // The member is in every chat: only a chat with nobody else is "with" the member.
-  return same(person, me) ? people.length === 0 : people.some((m) => same(m?.userId, person));
+  return same(person, me) ? hasMembers(chat) && people.length === 0 : people.some((m) => same(m?.userId, person));
 }
 
 /** Letters without case and accents, for looking up a name. */

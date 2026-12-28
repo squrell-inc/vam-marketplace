@@ -8,7 +8,7 @@ export const skill = join(import.meta.dir, "../../listings/microsoft-365/skills/
 export const recorded = (name: string) => JSON.parse(readFileSync(join(import.meta.dir, "recorded", name), "utf8"));
 
 export type Seen = { method: string; path: string; query: URLSearchParams; auth: string; body: any };
-export type Reply = { status?: number; body?: unknown; headers?: Record<string, string>; delay?: number };
+export type Reply = { status?: number; body?: unknown; headers?: Record<string, string>; delay?: number; cut?: boolean };
 export type Route = Reply | ((s: Seen, times: number) => Reply);
 
 export const seen: Seen[] = [];
@@ -66,6 +66,11 @@ export function standIn(): void {
         if (!route) return Response.json({ error: { code: "NotFound", message: `no route ${key}` } }, { status: 404 });
         const r = typeof route === "function" ? route(s, seen.filter((x) => x.path === s.path).length) : route;
         if (r.delay) await Bun.sleep(r.delay);
+        if (r.cut) {
+          // The status arrives and the rest never does.
+          const begun = new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{"id":')) });
+          return new Response(begun, { status: r.status ?? 200 });
+        }
         return new Response(typeof r.body === "string" ? r.body : JSON.stringify(r.body ?? {}), {
           status: r.status ?? 200,
           headers: { "Content-Type": "application/json", ...r.headers },

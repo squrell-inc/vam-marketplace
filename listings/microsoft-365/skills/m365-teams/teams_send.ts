@@ -2,7 +2,7 @@
 // tool then checks that the name on the card is still right, posts once, and says honestly what became of it.
 import { Graph, ToolError, failure, good, isGood, runTool, text, time, unreadable, type Answer, type Options } from "./lib/graph.ts";
 import { NEWEST, NEWEST_FIRST, channelsOf, count, findPost, joinedTeams, lookThroughChats } from "./lib/lists.ts";
-import { channelName, chatName, isGuest, isLarge, isWith, oneLine, userName } from "./lib/names.ts";
+import { channelName, chatName, hasMembers, isGuest, isLarge, isWith, oneLine, userName } from "./lib/names.ts";
 import { chatMessagesPath, parsePlace, place, postsPath, repliesPath, type Place } from "./lib/places.ts";
 import { isWritten, messageText, replyName } from "./lib/words.ts";
 
@@ -42,6 +42,8 @@ async function targetOfChat(graph: Graph, id: string): Promise<Target> {
   const { chat, looked } = await findChat(graph, (c) => c?.id === id);
   const name = chat ? chatName(chat, me) : "";
   if (!name) throw notFound(looked);
+  // A name that can't say who gets the message must not be on a card.
+  if (!hasMembers(chat)) throw unreadable();
   if (isLarge(chat) && !oneLine(chat.topic)) {
     throw new ToolError("This group has 25 or more people and no title, so the card can't say which group it is. It needs a title in Teams first.");
   }
@@ -143,9 +145,10 @@ export async function teamsSend(args: Record<string, any>, options: Options & Pa
   // Until the message is posted, every failure is certain: nothing was sent.
   const { target, message, me, address, before, content } = await notSent(async () => {
     const to = parsePlace(text(args, "to", true, 2000), "to");
-    const toName = oneLine(text(args, "toName", true, LONGEST_NAME));
+    // Only the lines and spaces may differ. The card shows it as it is, so a hidden sign in it must not pass.
+    const toName = text(args, "toName", true, LONGEST_NAME).replace(/\s+/g, " ").trim();
     if (!toName) throw new ToolError("'toName' is required.");
-    const message = text(args, "message", true, 2 * LONGEST_MESSAGE);
+    const message = text(args, "message", true, Infinity);
     if (!message.trim()) throw new ToolError("'message' is required.");
     // VAM counts an emoji as one character, and so does this.
     if ([...message].length > LONGEST_MESSAGE) throw new ToolError(`'message' is longer than ${LONGEST_MESSAGE} characters.`);

@@ -56,7 +56,7 @@ describe("before a send (TM-R220 to R223)", () => {
       expect(await failed(run("teams_send", { to, toName: LAUNCH, message: "x" })), String(to)).toMatch(/^Not sent\. .*'to'/);
     }
     for (const toName of ["", " \n", undefined, 5]) expect(await failed(run("teams_send", { to: CHAT, toName, message: "x" }))).toMatch(/^Not sent\. .*'toName'/);
-    for (const message of ["", " \n\t ", undefined, 5, "x".repeat(4001)]) expect(await failed(run("teams_send", { to: CHAT, toName: LAUNCH, message }))).toMatch(/^Not sent\. .*'message'/);
+    for (const message of ["", " \n\t ", undefined, 5, "x".repeat(4001), "x".repeat(9000)]) expect(await failed(run("teams_send", { to: CHAT, toName: LAUNCH, message }))).toMatch(/^Not sent\. .*'message'/);
     expect(seen).toEqual([]);
     // Signs are counted as VAM counts them on the card, so an emoji is one.
     await launch("🙂".repeat(4000));
@@ -81,6 +81,8 @@ describe("before a send (TM-R220 to R223)", () => {
     // The name may come on more than one line, and nothing else may differ.
     expect((await send(CHAT, ` Launch:\nAna  Silva, Ben Roy `)).to).toBe(LAUNCH);
     for (const name of ["launch: Ana Silva, Ben Roy", "Launch: Ana Silva", "Launch", `${LAUNCH}.`]) expect(await failed(send(CHAT, name))).toBe(wrong(LAUNCH));
+    // The card shows the name as it came, so a sign that would turn its text around doesn't pass.
+    for (const sign of ["\u202e", "\u200f", "\u0000", "\u200b"]) expect(await failed(send(CHAT, `Launch: ${sign}Ana Silva, Ben Roy`))).toBe(wrong(LAUNCH));
     // A person is looked for by id.
     await send("person:u-ravi", RAVI);
     expect(seen.find((s) => s.path === "/v1.0/users")!.query.get("$filter")).toBe("id eq 'u-ravi'");
@@ -120,6 +122,11 @@ describe("before a send (TM-R220 to R223)", () => {
     expect(await failed(send("channel:team-sales/19:x@thread.tacv2", "Sales > Offers"))).toBe(lost("the 2 channels of Sales"));
     routes[CHANNEL_MESSAGES] = pages([range(50).map((i) => message(`p${i}`, i))], true);
     expect(await failed(send(POST, REPLY_NAME))).toBe("Not sent. This post is not among the newest 200 of the channel. The member can answer it in Teams.");
+    // Without a list of people the name can't say who gets it.
+    for (const members of [undefined, null, [], [null]]) {
+      routes["/chats"] = { body: { value: [chat("19:launch@thread.v2", 1, { topic: "Launch", members })] } };
+      expect(await failed(send(CHAT, "Launch"))).toStartWith("Not sent. Microsoft Graph answered with something that can't be read.");
+    }
     routes["/chats"] = pages([range(50).map((i) => chat(`19:c${i}@thread.v2`, i))], true);
     expect(await failed(launch())).toBe(lost("the 200 newest chats, and there are older ones"));
     expect(posts()).toEqual([]);
@@ -187,6 +194,8 @@ describe("a person (TM-R222)", () => {
     routes["/users"] = { body: { value: [user({ id: "u-me", displayName: "Mia Member", mail: "mia@example.com" })] } };
     const me = "Mia Member (mia@example.com)";
     expect(await failed(send("person:u-me", me))).toBe("Not sent. This chat, person or channel was not found (the member's 3 chats).");
+    routes["/chats"] = { body: { value: [chat("19:launch@thread.v2", 1, { chatType: "oneOnOne", members: null })] } };
+    expect(await failed(send("person:u-me", me))).toStartWith("Not sent. This chat, person or channel was not found");
     expect(posts()).toEqual([]);
     routes["/chats"] = { body: { value: [chat("19:launch@thread.v2", 1, { chatType: "oneOnOne", members: [ME] })] } };
     expect((await send("person:u-me", me)).sent).toBe(true);
@@ -286,6 +295,10 @@ describe("the send (TM-R224 to R227)", () => {
       expect(await failed(launch())).toStartWith(words);
       expect(posts()).toEqual([CHAT_MESSAGES]);
     }
+    routes[CHAT_MESSAGES] = place([], { status: 201, cut: true });
+    expect(await launch("Hello", { postMs: 300 })).toMatchObject({ sent: true, at: "" });
+    routes[CHAT_MESSAGES] = place([], { status: 400, cut: true });
+    expect(await failed(launch("Hello", { postMs: 300 }))).toStartWith("Not sent. Microsoft Graph answered 400");
     // Microsoft took it, whatever else it says.
     for (const body of ["", "<html>", "{}", "null"]) {
       routes[CHAT_MESSAGES] = place([], { status: 201, body });

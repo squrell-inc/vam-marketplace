@@ -92,7 +92,7 @@ export class Graph {
 
   /** Sends once and gives whatever comes back. Never repeated, because a write could then happen twice. */
   postOnce(path: string, body: unknown): Promise<Answer> {
-    return this.send("POST", path, "", body);
+    return this.send("POST", path, "", body, true);
   }
 
   /** One page of a list. A next page takes only the query of Microsoft's link, never its host or path. */
@@ -117,7 +117,7 @@ export class Graph {
     return good(path, answer);
   }
 
-  private async send(method: string, path: string, query: string, body?: unknown): Promise<Answer> {
+  private async send(method: string, path: string, query: string, body?: unknown, statusIsEnough = false): Promise<Answer> {
     const left = this.deadline - Date.now();
     if (left <= 0) throw this.timeUp();
     try {
@@ -134,7 +134,11 @@ export class Graph {
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(left),
       });
-      const text = await res.text();
+      const text = await res.text().catch((e) => {
+        // The status alone says whether a write was taken.
+        if (statusIsEnough) return "";
+        throw e;
+      });
       return { status: res.status, text, json: parse(text), retryAfter: seconds(res.headers.get("retry-after")) };
     } catch (e) {
       if ((e as Error)?.name === "TimeoutError" || Date.now() >= this.deadline) throw this.timeUp();
