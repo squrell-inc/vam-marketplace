@@ -26,7 +26,7 @@ env:
   # The vam ref (commit, tag or branch) whose `vam catalog validate` is the reference check.
   # Pin it to a release commit or tag in a pull request.
   VAM_REPO: squrell-inc/VAM
-  VAM_COMMIT: c3d38d622656dbd59c044db4de39ceb3f5bdce49  # VAM feat/assistant with TM1 (#593); at the release, the released commit
+  VAM_COMMIT: b13bb8b188783ab1bc6897521619533f390cefd5  # v0.1.0-rc.11
   BUN_VERSION: "1.4.4"
   # The two findings the Microsoft 365 listing is allowed to have, one per line. Both tools only read, but
   # Graph offers them as POST: findMeetingTimes computes suggestions, and search/query searches.

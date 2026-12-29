@@ -108,8 +108,8 @@ request into a lane or working branch runs no CI; run the checks below yourself 
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
 
-The pinned ref is VAM's assistant lane with the Teams permissions (`c3d38d6`, VAM #593), until a release has
-them. Move it in a pull request when a new node release changes the rules.
+The pinned ref is the VAM release v0.1.0-rc.11 (`b13bb8b`). Move it in a pull request when a new node release
+changes the rules.
 
 - runs `vam catalog validate --strict` and `vam connector validate --strict` (the listing rules the node
   applies at install: bindings, hosts, the connector file) on the repository. The two accepted warnings

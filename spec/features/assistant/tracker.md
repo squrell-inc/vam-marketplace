@@ -80,7 +80,7 @@ a slow name. All are fixed, each with a test. Requirements: 21 of 22 met; TM-R17
 ### At the release
 
 - Order: nodes, app, listing (TM-R170). Settle the listing's version (`marketplace.json`, `listing.test.ts`).
-- Move `VAM_COMMIT` in `validate.yml`, and the commit in the README, from the lane to the released commit.
+- Move `VAM_COMMIT` in `validate.yml`, and the commit in the README, from the lane to the released commit. Done for the rc.11 release: `b13bb8b`.
 - The owner's real test: seven steps in the spec. Only it can show Microsoft's words for a missing permission, whether search takes
   `from:` and `sent>=` as sent, and which ids a real match names.
 
