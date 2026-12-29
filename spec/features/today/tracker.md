@@ -65,3 +65,21 @@ The five trial checks of the spec, on Roshan's node. Then ten workdays, and a sh
   - Source: 1.7.1 gives mail items a link (TD-R40). A mail that Teams sent about a chat opens that mail, not the chat.
   - Start button: moved forward from T2, with its own spec. Requests from colleagues still wait for the trial.
 - 2026-12-27, Roshan: apps look stacked. 1.7.1 gives Today two columns (TD-R10). Checked with the page checker and renderer of VAM v0.1.0-rc.10; not yet pressed on a real node.
+
+## Start button (TD-R60 to R63)
+
+The spec is in VAM, `spec/features/today/1-start-button.md`; this repo holds Today's part, on `feat/assistant` (1.11.0).
+
+| Requirement | Proven by |
+|---|---|
+| TD-R60, R62 | "Start stands on each open item, and Continue on each started one" in `tests/squrell-pa/today.test.ts` |
+| TD-R61, R62 | "begin only on the person's word"; what the model does is checked by hand on the node |
+| TD-R63 | The README and the skill name v0.1.0-rc.11 |
+
+- **A node older than rc.11 can still install it.** `requiresNode` ignores the `-rc` part, so it can't tell rc.10 from rc.11.
+  There the page is refused, and the skill then says which VAM is needed and keeps the old app. Roshan accepted this on
+  2026-12-28: only the team runs nodes, so older ones need no care.
+- The app makes each chat's name (`chat_name`): at most 100 characters, without characters that can't be seen, because VAM
+  switches the button off for any other name.
+- The real page was drawn by VAM's own code and pressed in Squrell App, in Chromium with a made-up VAM. Not tried: a real
+  model, a real node, the Mac app, a phone.

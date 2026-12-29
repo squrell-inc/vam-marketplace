@@ -56,6 +56,41 @@ describe("Squrell PA pages", () => {
     ]) expect(s).toContain(w);
   });
 
+  // Word for word as in VAM (crates/vam-orchestrator/skills/vam-pages/SKILLS.head.md).
+  test("the skill has the Sizes section and its steps use it (AH-R320)", () => {
+    const sizes = `## Sizes
+
+Every card and app has a \`size\` on the person's dashboard: columns by rows.
+
+| \`size\` | Fits |
+|---|---|
+| \`1x1\` | One number |
+| \`2x1\` | A chart, or 3 to 4 lines |
+| \`2x2\` | A longer list, a short form, or a table of up to 3 columns |
+| \`4x2\` | A table of up to 8 columns, or a small app |
+| \`4x3\` | A bigger app. It about fills a laptop screen |
+
+- Pick the size from what the person looks at, not from how much data there is.
+- Put the main number and the main button first. A small widget shows only the top.
+- Use \`1x1\` for one number only. Never put a table, list, chart or form in it.
+- If an app is too big for a dashboard, say so and suggest opening it from the sidebar.
+- Never use a size outside this list.
+
+A \`1x1\` can be 155 px wide, and on a phone every other size is about 300 px wide. If \`warnings\` in
+the answer says that the page does not fit, change the size or the page and publish once more. An
+update without \`size\` keeps the old one, and the person's own choice always stays.
+
+`;
+    expect(md()).toContain(`${sizes}## Making a card\n`);
+    const s = prose();
+    for (const w of [
+      "a short `title`, its `size` (see Sizes) and a `refresh` note",
+      "publish the same path without `size`.",
+      '`kind: "app"`, `title` and `size`.',
+    ]) expect(s).toContain(w);
+    expect(s).not.toContain("`s`, `m` or `l`");
+  });
+
   test("the skill carries the Blocks guide from VAM (PP-R4)", () => {
     const s = md();
     expect(s).toContain("## Blocks guide (format blocks/1)");

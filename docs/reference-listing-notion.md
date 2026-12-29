@@ -276,7 +276,7 @@ The root runs check the index and every indexed artifact, so they also cover a l
 
 Exit codes: errors exit 6. Warnings exit 6 only with `--strict`.
 
-**CI.** The workflow builds `vam-cli` from the public `squrell-inc/VAM` over HTTPS, with no secret, at the commit set by `VAM_COMMIT` in `.github/workflows/validate.yml` (currently `19eb9b0`, the VAM agent access release). So CI tests against that pinned commit, not the current `main` of the CLI.
+**CI.** The workflow builds `vam-cli` from the public `squrell-inc/VAM` over HTTPS, with no secret, at the commit set by `VAM_COMMIT` in `.github/workflows/validate.yml` (currently `b13bb8b`, v0.1.0-rc.11). So CI tests against that pinned commit, not the current `main` of the CLI.
 
 Because the root run only checks indexed listings, a listing that is still in review needs a **temporary CI step** that runs `vam catalog validate --strict` on each of its `listings/<id>/*/*` directories. Notion had one until it was indexed at release. The Bun tests stay. They cover the Microsoft 365 skill.
 

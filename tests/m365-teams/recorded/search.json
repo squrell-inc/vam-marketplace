@@ -1,0 +1,54 @@
+{
+  "value": [
+    {
+      "searchTerms": ["offer"],
+      "hitsContainers": [
+        {
+          "total": 4,
+          "moreResultsAvailable": false,
+          "hits": [
+            {
+              "hitId": "h1", "rank": 1, "summary": "The <c0>offer</c0> is ready &amp; signed<ddd/>",
+              "resource": {
+                "@odata.type": "#microsoft.graph.chatMessage", "id": "1700000000001",
+                "createdDateTime": "2026-12-20T10:00:00Z", "chatId": "19:launch@thread.v2", "channelIdentity": {},
+                "webLink": "https://teams.microsoft.com/l/message/19%3Alaunch%40thread.v2/1700000000001?context=%7B%22contextType%22%3A%22chat%22%7D",
+                "from": { "emailAddress": { "name": "Ben Roy", "address": "ben@example.com" } }
+              }
+            },
+            {
+              "hitId": "h2", "rank": 2, "summary": "New <c0>offer</c0> for spring",
+              "resource": {
+                "@odata.type": "#microsoft.graph.chatMessage", "id": "1700000000002",
+                "createdDateTime": "2026-12-19T10:00:00Z",
+                "channelIdentity": { "channelId": "19:offers@thread.tacv2" },
+                "webLink": "https://teams.microsoft.com/l/message/19%3Aoffers%40thread.tacv2/1700000000002?groupId=team-sales&tenantId=t1&createdTime=1700000000002&parentMessageId=1700000000002",
+                "from": { "emailAddress": { "name": "Ana Silva", "address": "ana@example.com" } }
+              }
+            },
+            {
+              "hitId": "h3", "rank": 3, "summary": "I like the <c0>offer</c0>",
+              "resource": {
+                "@odata.type": "#microsoft.graph.chatMessage", "id": "1700000000003", "replyToId": "1700000000000",
+                "createdDateTime": "2026-12-18T10:00:00Z",
+                "channelIdentity": { "teamId": "team-sales", "channelId": "19:offers@thread.tacv2" },
+                "webLink": "https://teams.microsoft.com/l/message/19%3Aoffers%40thread.tacv2/1700000000003",
+                "from": { "emailAddress": { "name": "Ravi Kumar", "address": "ravi@example.com" } }
+              }
+            },
+            {
+              "hitId": "h4", "rank": 4, "summary": "Old <c0>offer</c0>",
+              "resource": {
+                "@odata.type": "#microsoft.graph.chatMessage", "id": "1700000000004",
+                "createdDateTime": "2026-12-17T10:00:00Z",
+                "channelIdentity": { "channelId": "19:unknown@thread.tacv2" },
+                "webLink": "https://teams.microsoft.com/l/message/19%3Aunknown%40thread.tacv2/1700000000004",
+                "from": { "emailAddress": { "name": "Ravi Kumar", "address": "ravi@example.com" } }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

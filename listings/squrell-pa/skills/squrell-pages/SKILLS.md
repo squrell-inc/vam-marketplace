@@ -38,6 +38,28 @@ workspace: the page opens beside the chat, a bare file does not.
 - Fetch the data first with the tools you have, or use what the member gave you. Never invent
   numbers. If you have no way to get the data, say so and ask.
 
+## Sizes
+
+Every card and app has a `size` on the person's dashboard: columns by rows.
+
+| `size` | Fits |
+|---|---|
+| `1x1` | One number |
+| `2x1` | A chart, or 3 to 4 lines |
+| `2x2` | A longer list, a short form, or a table of up to 3 columns |
+| `4x2` | A table of up to 8 columns, or a small app |
+| `4x3` | A bigger app. It about fills a laptop screen |
+
+- Pick the size from what the person looks at, not from how much data there is.
+- Put the main number and the main button first. A small widget shows only the top.
+- Use `1x1` for one number only. Never put a table, list, chart or form in it.
+- If an app is too big for a dashboard, say so and suggest opening it from the sidebar.
+- Never use a size outside this list.
+
+A `1x1` can be 155 px wide, and on a phone every other size is about 300 px wide. If `warnings` in
+the answer says that the page does not fit, change the size or the page and publish once more. An
+update without `size` keeps the old one, and the person's own choice always stays.
+
 ## Making a card
 
 1. Pick a folder for the card, for example `cards/sales-week/`. Use the same folder to update it.
@@ -46,15 +68,14 @@ workspace: the page opens beside the chat, a bare file does not.
 3. Write `cards/<name>/page.blocks` from the guide below. Read values only as `data.<field>` from
    the snapshot (and `item.<field>` inside a list).
 4. In your **next** step (the files must be saved first), call `page_publish` with
-   `path: "cards/<name>/page.blocks"`, `kind: "card"`, a short `title`, `size` (`s`, `m` or `l`;
-   `m` for most cards, `l` for a table or chart) and a `refresh` note that says where the data
-   came from and how to fetch it again.
+   `path: "cards/<name>/page.blocks"`, `kind: "card"`, a short `title`, its `size` (see Sizes) and
+   a `refresh` note that says where the data came from and how to fetch it again.
 5. If the reply starts with `page_refused`, apply every `Fix:` in it with `edit_file`, then publish
    again in the next step. Give up after three tries and tell the member what failed.
 6. Reply in one line: the card is ready and they can press **Pin** to keep it on their dashboard.
 
 When a pinned card is refreshed, you get its title, path and refresh note: fetch the data again,
-rewrite `snapshot.json`, and publish the same path.
+rewrite `snapshot.json`, and publish the same path without `size`.
 
 ## Making a document or a deck
 
@@ -86,8 +107,8 @@ Steps:
 2. Test on a copy with `try_app`: press every button with `data: "copy"`, and with `"empty"` too if
    the app may start with no data. Fix what failed or is in `notPressed`, and test again before you
    publish. The app's real data is never touched: never delete or rewrite it yourself.
-3. In your **next** step, call `page_publish` with `path: "apps/<name>/page.json"`, `kind: "app"`
-   and a `title`. Fix any `manifest_invalid` or `page_refused` reply and publish again (three tries
+3. In your **next** step, call `page_publish` with `path: "apps/<name>/page.json"`, `kind: "app"`,
+   `title` and `size`. Fix any `manifest_invalid` or `page_refused` reply and publish again (three tries
    at most).
 4. Reply in one line: the app is ready to open and use, and they can press **Pin** to keep it.
 

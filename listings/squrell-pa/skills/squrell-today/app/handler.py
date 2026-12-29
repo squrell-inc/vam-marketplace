@@ -23,6 +23,11 @@ SOURCE_ID = re.compile(r"[A-Za-z0-9_\-=+/.:#]{1,200}")
 LINK = re.compile(r"https://[^\s<>\"]+")
 # A mail's link opens only Outlook on the web. Any other address may come from the mail's own text.
 MAIL_LINK = re.compile(r"https://outlook\.(office\.com|office365\.com|live\.com|office365\.us|cloud\.microsoft)/[^\s<>\"]+")
+CHAT_NAME = 100
+UNSEEN = re.compile(
+    "[\x00-\x1f\x7f-\x9f\xad\u061c\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb"
+    "\U000e0000-\U000e03ff]"
+)
 
 # Table: columns. A column that an older database lacks is added when it is opened.
 TABLES = {
@@ -98,6 +103,15 @@ def day_value(values, name, at=""):
         return date.fromisoformat(raw).isoformat()
     except ValueError:
         raise bad(f"{at}{name} must be a day as YYYY-MM-DD, or left out") from None
+
+
+def chat_name(item, title):
+    """The name of the chat about an item. The button that opens it takes at most 100 characters, as JavaScript
+    counts them, and none that can't be seen."""
+    name = " ".join(UNSEEN.sub("", f"{item}. {title}").split())
+    if len(name.encode("utf-16-le", "ignore")) > 2 * CHAT_NAME:
+        name = name.encode("utf-16-le", "ignore")[: 2 * (CHAT_NAME - 1)].decode("utf-16-le", "ignore").rstrip() + "…"
+    return name
 
 
 def next_workday(day):
@@ -442,6 +456,7 @@ class Today:
         return {
             "item": row["item"],
             "title": row["title"],
+            "chat_name": chat_name(row["item"], row["title"]),
             "why": row["why"],
             "due": nice(due) if due else "",
             "flag": "" if not due or due > today else "Today" if due == today else "Overdue",
