@@ -126,7 +126,7 @@ describe("Squrell PA 1.1.0 agent", () => {
     );
   });
 
-  it("the assistant has exactly the twenty tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40, UA-R58, CH-R300, ME-R200)", () => {
+  it("the assistant has exactly the twenty-one tool rules (DS-R102, AC4-R1, PP-R1, PP-R9, UA-R40, UA-R58, CH-R300, CH-R530, ME-R200)", () => {
     const tools = agent().permissions.tools;
     expect(Object.keys(agent().permissions)).toEqual(["tools"]);
     expect(tools.default).toBe("deny");
@@ -138,6 +138,7 @@ describe("Squrell PA 1.1.0 agent", () => {
       { target: "builtin:load_skill", decision: "allow" },
       { target: "builtin:memory", decision: "allow" },
       { target: "builtin:page_publish", decision: "allow" },
+      { target: "builtin:pin_app", decision: "allow" },
       { target: "builtin:propose_change", decision: "allow" },
       { target: "builtin:read_file", decision: "allow" },
       { target: "builtin:remember", decision: "allow" },

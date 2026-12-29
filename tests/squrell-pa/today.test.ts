@@ -886,8 +886,8 @@ describe("the listing", () => {
   test("the tool rules are unchanged (TD-R37)", () => {
     // The rules themselves are pinned in listing.test.ts.
     expect(agent().permissions.tools.default).toBe("deny");
-    // Seventeen from 1.6.0, and `try_app`, which came with 1.7.0 from VAM's UA-R58. Memory (ME-R201) and chores (CH-R301) added two. Today adds none.
-    expect(agent().permissions.tools.rules).toHaveLength(20);
+    // Seventeen from 1.6.0, and `try_app`, which came with 1.7.0 from VAM's UA-R58. Memory (ME-R201) and chores (CH-R301) added two, and pins from the chat (CH-R530) one. Today adds none.
+    expect(agent().permissions.tools.rules).toHaveLength(21);
   });
 
   test("Today is a quiet trial (TD-R38)", () => {

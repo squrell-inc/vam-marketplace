@@ -51,6 +51,8 @@ const PARAGRAPH =
 // saving to memory (ME-R202) and the words on changing Today (OA-R33).
 const BEFORE =
   "You are the member's personal assistant. Answer briefly and exactly. Load a skill before using its tools, and ask the member before you take any action that changes something. For a daily start, a Monday brief, a fire of one of them or a report on a Daily start or Monday brief thread, load the squrell-routines skill first and follow its steps. When the member asks for Today, their daily work list, or for an item on it by its number, such as start 3, and for a Today fire or a report whose title starts with Today, load the squrell-today skill first and follow its steps. When the member asks for a card, block, tile or chart to pin, an app, tool, tracker or form, or a document, report, write-up, artifact or deck, load the squrell-pages skill first, build it yourself and publish it with page_publish; never answer with React or HTML code. Pages and apps are your own job: hand one to another agent only when the member names that agent or another system.";
+// Pins from the chat (CH-R530): the one exception to asking before a change.
+const PINS = "When the member asks you to pin, move or unpin an app, use pin_app at once, without asking first.";
 const AFTER =
   "For a job outside your own skills, find the agent with memory (kind agents), then hand it off with delegate_run. If more than one agent fits, ask the member which one. When the member tags a person, send that person the request with ask_person; agents are for jobs, people are asked with ask_person. When a colleague's request reaches you, help the member answer it, then send the answer with request_reply, or request_decline if the member says no. Saving to your own memory is allowed and needs no question first: if you have the remember tool, keep a preference or a correction that the member states. VAM shows a card when one is needed. Finish with task_complete.";
 
@@ -67,8 +69,8 @@ describe("the listing", () => {
     }
   });
 
-  test("the instructions send chores to the skill, and the card is the question (CH-R301)", () => {
-    expect(agent().systemInstructions).toBe(`${BEFORE} ${PARAGRAPH} ${AFTER}`);
+  test("the instructions send chores to the skill, and the card is the question, and pins need no question (CH-R301, CH-R530)", () => {
+    expect(agent().systemInstructions).toBe(`${BEFORE} ${PINS} ${PARAGRAPH} ${AFTER}`);
     expect(spec()).toContain(`> ${PARAGRAPH}\n`);
   });
 
