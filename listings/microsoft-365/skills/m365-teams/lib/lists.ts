@@ -18,8 +18,10 @@ export interface Reading {
   seen: number;
   /** There were pages it didn't read. */
   left: boolean;
-  /** It ended because the time was up. */
+  /** It ended early: the time was up, or one item alone was too large. */
   slow: boolean;
+  /** What to say of that when nothing was found. */
+  why?: ToolError;
 }
 
 const withTop = (query: string, top: number) => query.replace(/\$top=\d+/, `$top=${top}`);
@@ -60,7 +62,7 @@ export async function readPages(graph: Graph, path: string, query: string, stop:
       if (n > 0) page = await graph.page(path, next);
       else ({ top, ...page } = await firstPage(graph, path, query));
     } catch (e) {
-      if (e instanceof SlowError) return { seen, left: true, slow: true };
+      if (e instanceof SlowError) return { seen, left: true, slow: true, why: e };
       if (!(e instanceof TooLargeError)) throw e;
       if (n > 0 && top > 1) {
         shrink(graph, path, top, e);
@@ -69,7 +71,7 @@ export async function readPages(graph: Graph, path: string, query: string, stop:
         continue;
       }
       // One item alone is too large, so the list ends before it.
-      if (seen > 0) return { seen, left: true, slow: true };
+      if (seen > 0) return { seen, left: true, slow: true, why: e };
       throw e;
     }
     const fresh = page.value.filter((v) => !before.has(v.id));
@@ -81,6 +83,17 @@ export async function readPages(graph: Graph, path: string, query: string, stop:
   return { seen, left: next !== "", slow: false };
 }
 
+/** The newest 50 items, also when they come only in small pages. All of them, or a failure. */
+export async function newest(graph: Graph, path: string, query: string): Promise<{ value: any[]; left: boolean }> {
+  const value: any[] = [];
+  const { left, slow, why } = await readPages(graph, path, query, (page) => {
+    value.push(...page);
+    return !graph.fits.has(path) || value.length >= PAGE;
+  });
+  if (slow) throw why ?? new SlowError();
+  return { value, left: left || value.length >= PAGE };
+}
+
 /** Looks through the member's chats, newest first, at most 200. */
 export const lookThroughChats = (graph: Graph, stop: (page: any[]) => boolean): Promise<Reading> => readPages(graph, "/v1.0/chats", CHATS, stop);
 
@@ -90,11 +103,11 @@ export const count = (n: number, what: string): string => `${n} ${what}${n === 1
 export async function newestChatNames(graph: Graph): Promise<Map<string, string>> {
   const me = await graph.me();
   const names = new Map<string, string>();
-  const { slow } = await lookThroughChats(graph, (page) => {
+  const { slow, why } = await lookThroughChats(graph, (page) => {
     for (const c of page) names.set(String(c?.id), chatName(c, me));
     return !graph.fits.has("/v1.0/chats") || names.size >= PAGE;
   });
-  if (slow && names.size === 0) throw new SlowError();
+  if (slow && names.size === 0) throw why ?? new SlowError();
   return names;
 }
 

@@ -36,7 +36,7 @@ export async function teamsChats(args: Record<string, any>, options?: Options) {
     }
     return past || found.length > top;
   });
-  if (reading.slow && found.length === 0) throw new SlowError();
+  if (reading.slow && found.length === 0) throw reading.why ?? new SlowError();
 
   found.sort((a, b) => time(b.lastMessagePreview.createdDateTime) - time(a.lastMessagePreview.createdDateTime));
   return {

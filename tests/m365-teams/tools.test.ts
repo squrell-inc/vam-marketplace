@@ -830,6 +830,18 @@ describe("failures (TM-R120 to R122)", () => {
     await expect(run("teams_chats", {})).rejects.toThrow("Teams sent more than VAM can hand to this tool at once. Try a search instead.");
   });
 
+  test("replies in small pages are read on, and a too large item is named as the reason", async () => {
+    Object.assign(routes, TEAMS);
+    const replies = Array.from({ length: 20 }, (_, n) => message(`r${n}`, n));
+    routes[CHANNEL_MESSAGES] = { body: { value: [message("1700", 30)] } };
+    routes[`${CHANNEL_MESSAGES}/1700/replies`] = limited(replies, (part) => part.length <= 4);
+    const out = await run("teams_read", { where: "post:team-sales/19:offers@thread.tacv2/1700", top: 15 });
+    expect(out.messages).toHaveLength(15);
+
+    routes["/chats"] = limited(many, (part) => part.length <= 12 && !part.includes(many[5]));
+    await expect(run("teams_find", { kind: "chat", name: "nobody" })).rejects.toThrow("Teams sent more than VAM can hand");
+  });
+
   test("a long wait is reported", async () => {
     routes["/chats"] = { status: 429, headers: { "Retry-After": "11" }, body: {} };
     await expect(run("teams_chats", {})).rejects.toThrow("Teams is busy. Try again in 11 seconds.");

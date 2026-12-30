@@ -168,7 +168,7 @@ Proves: tools "a missing permission says reconnect" (each address), "one closed 
 Proves: tools "too many requests waits once", "a long wait is reported". Status: met
 
 **TM-R123** WHEN VAM refuses an answer because it is over 64 KiB THE SYSTEM SHALL ask again at once for a smaller page of the list: 12 items, then 4, then 1. This holds for the chats, the messages of a chat, the posts of a channel and the replies to a post. WHEN a later page is too large, it SHALL begin again with smaller pages and give nothing twice. It SHALL still look at no more than 200 items. If one item alone is too large, it gives what came before with `more` true, or says "Teams sent more than VAM can hand to this tool at once. Try a search instead."
-Proves: tools "an answer that is too large is asked for in smaller pages", "a later page that is too large gives nothing twice", "one item that is too large ends the list"; send "a large chat is read in smaller pages before and after". Added 2026-12-30 after the first real test. Status: met
+Proves: tools "an answer that is too large is asked for in smaller pages", "a later page that is too large gives nothing twice", "one item that is too large ends the list", "replies in small pages are read on, and a too large item is named as the reason"; send "a large chat is read in smaller pages before and after". Added 2026-12-30 after the first real test. Status: met
 
 **TM-R122** WHEN 25 seconds have passed since a tool started THE SYSTEM SHALL stop, waits included, and give what it has with `more` true, or text 4 if it has nothing. VAM ends a read tool after 30 seconds (`security.rs:2457`) and its answer would be lost.
 Proves: tools "a slow Teams gives what it has", "a slow Teams with nothing says so". Status: met

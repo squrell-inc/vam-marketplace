@@ -76,11 +76,14 @@ describe("before a send (TM-R220 to R223)", () => {
       }
       const top = Number(s.query.get("$top"));
       if (top > 4) return { status: 502, body: "response too large for the legacy egress channel; use HTTPS_PROXY" };
-      return { body: { value: [...(sentOne ? [sentOne] : []), ...old].slice(0, top) } };
+      const all = [...(sentOne ? [sentOne] : []), ...old];
+      const from = Number(s.query.get("$skiptoken") ?? 0);
+      const next = from + top < all.length ? { "@odata.nextLink": `https://graph.microsoft.com${s.path}?$top=${top}&$skiptoken=${from + top}` } : {};
+      return { body: { value: all.slice(from, from + top), ...next } };
     };
     expect(await launch()).toMatchObject({ sent: true, link: "https://teams/new" });
     expect(posts()).toEqual([CHAT_MESSAGES]);
-    expect(seen.filter((s) => s.method === "GET" && s.path.endsWith("/messages")).map((s) => s.query.get("$top"))).toEqual(["50", "12", "4", "4"]);
+    expect(seen.filter((s) => s.method === "GET" && s.path.endsWith("/messages")).map((s) => s.query.get("$top"))).toEqual(["50", "12", ...range(8).map(() => "4"), "4"]);
   });
 
   test("a failure hands on the words that the member approved", async () => {
