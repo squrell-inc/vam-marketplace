@@ -40,6 +40,10 @@ The `dns-change` playbook has no guard: a guard on `execute` would also deny the
 step. Its approval gate comes before the change, and the change itself is an `execute` call that
 asks again.
 
+Like the other listed agents, the Cloudflare assistant may search and save memory (`builtin:memory`
+and `builtin:remember`). Squrell PA's `squrell-chores` skill lists `cloudflare` as an account it can
+offer to connect.
+
 ## Not verified yet (check on a live account before release)
 
 - The tool names come from Cloudflare's documentation and repository README; confirm them with

@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-chores"
 name: "squrell-chores"
-version: "1.0.0"
+version: "1.0.1"
 description: "Prepare a setting that the member confirms on a card: add a secret or key, connect an account, or allow a website or tool for one of their agents; and give the right link for every other setting"
 ---
 
@@ -50,6 +50,7 @@ like `api.bank.com`).
 | Cornerstone | `cornerstone` |
 | Box | `box` |
 | Monday | `monday` |
+| Cloudflare | `cloudflare` |
 
 For any other account, don't guess an id. Give the link to Connections.
 

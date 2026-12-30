@@ -5,7 +5,7 @@
   "version": {
     "major": 1,
     "minor": 0,
-    "patch": 0
+    "patch": 1
   },
   "description": "Prepare a setting that the member confirms on a card: add a secret or key, connect an account, or allow a website or tool for one of their agents; and give the right link for every other setting.",
   "tools": []

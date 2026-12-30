@@ -77,11 +77,11 @@ describe("the listing", () => {
   test("the chores skill is instructions only (CH-R302)", () => {
     const m = json(`${CHORES}/manifest.json`);
     expect(m.resourceId).toEqual({ urn: CHORES_URN });
-    expect(m.version).toEqual({ major: 1, minor: 0, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 0, patch: 1 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
     expect(readdirSync(join(root, CHORES)).sort()).toEqual(["SKILLS.md", "manifest.json"]);
-    all(md().split("\n---\n")[0], [`id: "${CHORES_URN}"`, 'name: "squrell-chores"', 'version: "1.0.0"', "description: "]);
+    all(md().split("\n---\n")[0], [`id: "${CHORES_URN}"`, 'name: "squrell-chores"', 'version: "1.0.1"', "description: "]);
     expect(agent().skillRefs).toContainEqual({ resourceId: { urn: CHORES_URN }, version: m.version });
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: CHORES });
   });

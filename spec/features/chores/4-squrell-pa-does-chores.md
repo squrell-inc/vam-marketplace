@@ -113,6 +113,7 @@ like `api.bank.com`).
 | Cornerstone | `cornerstone` |
 | Box | `box` |
 | Monday | `monday` |
+| Cloudflare | `cloudflare` |
 
 For any other account, don't guess an id. Give the link to Connections.
 
@@ -172,7 +173,7 @@ Proves: `listing` "the assistant has exactly the ... tool rules" and the rule co
 **CH-R301** WHEN the instructions are read THE SYSTEM SHALL have the settled text word for word, and every other sentence unchanged. With it, "ask the member before you take any action that changes something" has one stated exception.
 Proves: `chores` "the instructions send chores to the skill, and the card is the question" (compares the whole text); the existing instruction tests in `listing`, `pages.test.ts` and `today.test.ts`. Status: met
 
-**CH-R302** WHEN the listing is installed THE SYSTEM SHALL install `squrell-chores` 1.0.0 with it, instructions only, with no tool and no connector, and the agent SHALL refer to that version. The README's row for `squrell-pa` SHALL name the skill and the VAM version it needs.
+**CH-R302** WHEN the listing is installed THE SYSTEM SHALL install `squrell-chores` 1.0.0 (1.0.1 since Squrell PA 1.8.2) with it, instructions only, with no tool and no connector, and the agent SHALL refer to that version. The README's row for `squrell-pa` SHALL name the skill and the VAM version it needs.
 Proves: `listing` "the index lists the skill and the agent with access unchanged" and "the assistant references..." (changed); `chores` "the chores skill is instructions only" and "the README names the skill and the VAM version"; `vam catalog validate . --strict` with the lane's CLI, no new finding. Status: met
 
 ### What the skill says
@@ -261,3 +262,4 @@ Changes to older specs, all from this phase: DS-R102 (one more rule), DS-R104 an
 | 2026-12-27 | CH-R310, R314 | A | none needed; told to the coordinator | #48 | "Hand nothing off" could stop the two hand-offs of a morning run. It now says only for what is missing, and to go on with the rest |
 | 2026-12-27 | CH-R310, R317 | A | none needed; told to the coordinator | #48 | The two links to secrets also say "Add", for when the tool isn't there |
 | 2026-12-27 | CH-R300 | A | none needed; told to the coordinator | | When `feat/assistant` took in this phase, `main` already had `try_app` (UA-R58). So the count is nineteen rules, not eighteen |
+| 2026-12-30 | CH-R302, R310, R313, R320 | A | none needed; CH-R313 asks for it | #38 | The new `cloudflare` connector gets its row in the table. The skill is 1.0.1 and the listing `squrell-pa-v1.8.2` |
