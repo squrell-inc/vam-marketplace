@@ -28,12 +28,12 @@ describe("Squrell PA pages", () => {
   test("the pages skill is instructions only and ships with the listing (PP-R2, PP-R12)", () => {
     const m = json(`${PAGES}/manifest.json`);
     expect(m.resourceId).toEqual({ urn: PAGES_URN });
-    expect(m.version).toEqual({ major: 1, minor: 3, patch: 0 });
+    expect(m.version).toEqual({ major: 1, minor: 4, patch: 0 });
     expect(m.tools).toEqual([]);
     expect(m.requiresConnector).toBeUndefined();
     expect(md()).toContain(`id: "${PAGES_URN}"`);
     expect(md()).toContain('name: "squrell-pages"');
-    expect(md()).toContain('version: "1.3.0"');
+    expect(md()).toContain('version: "1.4.0"');
   });
 
   test("the instructions send card asks to the pages skill and rule out component code (PP-R3)", () => {

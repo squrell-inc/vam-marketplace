@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages"
 name: "squrell-pages"
-version: "1.3.0"
+version: "1.4.0"
 description: "Make a card the member can pin, an app with buttons and forms that save, or a document or deck, as a Page: write it in the workspace in Blocks (cards and apps) or HTML (documents and decks), then publish it with page_publish"
 ---
 
