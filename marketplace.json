@@ -230,6 +230,20 @@
           "mode": "everyone"
         }
       }
+    },
+    {
+      "id": "oracle-apex",
+      "displayName": "Oracle APEX MCP",
+      "description": "Inspect Oracle Database schemas, manage structured tables and records, and author, validate, and import Oracle APEXlang pages through a governed MCP server. Writes and imports wait for the member's approval.",
+      "connector": "urn:vam:connector:hub.squrell.cloud/squrell/oracle-apex",
+      "artifacts": [
+        {
+          "kind": "connector",
+          "path": "listings/oracle-apex/connectors/oracle-apex"
+        }
+      ],
+      "ref": "oracle-apex-v1.0.0",
+      "requiresNode": ">=0.1.0"
     }
   ]
 }

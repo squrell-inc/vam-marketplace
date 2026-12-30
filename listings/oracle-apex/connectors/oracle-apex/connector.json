@@ -1,0 +1,42 @@
+{
+  "urn": "urn:vam:connector:hub.squrell.cloud/squrell/oracle-apex",
+  "version": "1.0.0",
+  "displayName": "Oracle APEX MCP",
+  "publisher": "Oracle APEX MCP Wrapper",
+  "description": "Inspect Oracle Database schemas, manage structured tables and records, and author, validate, and import Oracle APEXlang pages through a governed MCP server. Writes and imports wait for the member's approval.",
+  "icon": "oracle",
+  "provider": {
+    "kind": "api_key",
+    "fields": [
+      {
+        "name": "api_key",
+        "label": "Oracle APEX MCP Bearer Token"
+      }
+    ]
+  },
+  "connection": {
+    "holder": "user",
+    "multiAccount": false,
+    "label": "Oracle APEX MCP connection"
+  },
+  "mcp": {
+    "url": "https://129-225-124-230.sslip.io/api/mcp",
+    "tools": [
+      { "remote": "oracle_ping", "sideEffect": "READ_ONLY" },
+      { "remote": "db_list_tables", "sideEffect": "READ_ONLY" },
+      { "remote": "db_describe_table", "sideEffect": "READ_ONLY" },
+      { "remote": "db_read_table", "sideEffect": "READ_ONLY" },
+      { "remote": "apex_list_applications", "sideEffect": "READ_ONLY" },
+      { "remote": "apex_list_pages", "sideEffect": "READ_ONLY" },
+      { "remote": "apex_get_page_source", "sideEffect": "READ_ONLY" },
+      { "remote": "apex_validate_application", "sideEffect": "READ_ONLY" },
+      { "remote": "db_create_table", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "db_alter_table", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "db_create_records", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "db_modify_record", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "apex_export_application", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "apex_stage_page_source", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" },
+      { "remote": "apex_import_pages", "sideEffect": "MUTABLE_EXTERNAL", "default": "ask" }
+    ]
+  }
+}
