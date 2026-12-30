@@ -1,6 +1,6 @@
 // teams_read: the messages of one chat, person, channel or post (GET).
 import { Graph, SlowError, instant, runTool, text, time, whole, type Options } from "./lib/graph.ts";
-import { NEWEST, NEWEST_FIRST, channelNames, count, findPost, lookThroughChats, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
+import { NEWEST, NEWEST_FIRST, channelNames, count, findPost, firstPage, lookThroughChats, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
 import { chatName, isWith } from "./lib/names.ts";
 import { chatMessagesPath, parsePlace, place, postsPath, repliesPath } from "./lib/places.ts";
 import { fit, isWritten, messageText, nameOfSender, replyName } from "./lib/words.ts";
@@ -76,7 +76,7 @@ async function readChannel(graph: Graph, team: string, channel: string, { since,
 
 async function readPost(graph: Graph, team: string, channel: string, post: string, { since, top }: Wanted) {
   const me = await graph.me();
-  const { value, next } = await graph.page(repliesPath(team, channel, post), NEWEST);
+  const { value, next, top: asked } = await firstPage(graph, repliesPath(team, channel, post), NEWEST);
   const out = shape(value.filter((m) => isWritten(m) && isAfter(m, since)), me, top);
   const name = await channelNameOf(graph, team, channel);
   const { post: itself } = (name && (await unlessMissing(() => findPost(graph, team, channel, post)))) || {};
@@ -84,7 +84,7 @@ async function readPost(graph: Graph, team: string, channel: string, post: strin
     name,
     ...(itself ? { replyName: replyName(name, itself) } : {}),
     ...out,
-    more: out.more || graph.slow || value.length >= 50 || next !== "",
+    more: out.more || graph.slow || value.length >= asked || next !== "",
     note: "These are the replies. The post itself is in the channel's list.",
   };
 }

@@ -1,13 +1,14 @@
 // The lists that several tools read: the member's chats, teams and channels.
-import { GatewayError, Graph, SlowError, ToolError } from "./graph.ts";
+import { Graph, SlowError, TooLargeError, ToolError, type Page } from "./graph.ts";
 import { channelName, chatName } from "./names.ts";
 import { channelsPath, postsPath } from "./places.ts";
 import { isWritten } from "./words.ts";
 
 const PAGE = 50;
 const PAGES = 4;
-const SMALL_PAGE = 10;
-const chats = (expand: string, top: number) => `$expand=${expand}&$orderby=${encodeURIComponent("lastMessagePreview/createdDateTime desc")}&$top=${top}`;
+/** How many items to ask for at once when an answer was too large. */
+const SMALLER = [12, 4, 1];
+const CHATS = `$expand=members,lastMessagePreview&$orderby=${encodeURIComponent("lastMessagePreview/createdDateTime desc")}&$top=${PAGE}`;
 export const NEWEST = `$top=${PAGE}`;
 /** The messages of a chat can be sorted, those of a channel can't. */
 export const NEWEST_FIRST = `$orderby=${encodeURIComponent("createdDateTime desc")}&${NEWEST}`;
@@ -21,57 +22,67 @@ export interface Reading {
   slow: boolean;
 }
 
-/**
- * Reads at most four pages, until `stop` says so. When the time is up it ends and says so, because the caller
- * may have something to give already.
- */
-export async function readPages(graph: Graph, path: string, query: string, stop: (page: any[]) => boolean, pages = PAGES): Promise<Reading> {
-  let seen = 0;
-  let next = query;
-  for (let n = 0; n < pages && next; n++) {
-    let page;
+const withTop = (query: string, top: number) => query.replace(/\$top=\d+/, `$top=${top}`);
+
+/** The first page of a list, with as many items as fit into an answer. */
+export async function firstPage(graph: Graph, path: string, query: string): Promise<Page & { top: number }> {
+  for (let top = graph.fits.get(path) ?? PAGE; ; ) {
     try {
-      page = await graph.page(path, next);
+      return { ...(await graph.page(path, withTop(query, top))), top };
+    } catch (e) {
+      top = shrink(graph, path, top, e);
+    }
+  }
+}
+
+/** The next smaller number of items after an answer that was too large. Any other failure goes on. */
+function shrink(graph: Graph, path: string, top: number, e: unknown): number {
+  const less = SMALLER.find((n) => n < top);
+  if (!(e instanceof TooLargeError) || !less) throw e;
+  graph.fits.set(path, less);
+  return less;
+}
+
+/**
+ * Reads at most four pages of 50, or as many items in smaller pages, until `stop` says so. When a later page is too
+ * large it begins again with smaller ones, and `stop` gets only what it didn't have. When the time is up it ends and
+ * says so, because the caller may have something to give already.
+ */
+export async function readPages(graph: Graph, path: string, query: string, stop: (page: any[]) => boolean): Promise<Reading> {
+  const given: any[] = [];
+  let before = new Set<unknown>();
+  let seen = 0;
+  let next = "";
+  let top = PAGE;
+  for (let n = 0; n < Math.ceil((PAGE * PAGES) / top) && (n === 0 || next); n++) {
+    let page: Page;
+    try {
+      if (n > 0) page = await graph.page(path, next);
+      else ({ top, ...page } = await firstPage(graph, path, query));
     } catch (e) {
       if (e instanceof SlowError) return { seen, left: true, slow: true };
+      if (!(e instanceof TooLargeError)) throw e;
+      if (n > 0 && top > 1) {
+        shrink(graph, path, top, e);
+        before = new Set(given.map((v) => v.id));
+        n = -1;
+        continue;
+      }
+      // One item alone is too large, so the list ends before it.
+      if (seen > 0) return { seen, left: true, slow: true };
       throw e;
     }
-    seen += page.value.length;
+    const fresh = page.value.filter((v) => !before.has(v.id));
+    given.push(...fresh);
+    seen += fresh.length;
     next = page.next;
-    if (stop(page.value)) break;
+    if (stop(fresh)) break;
   }
   return { seen, left: next !== "", slow: false };
 }
 
-/**
- * Looks through the member's chats, newest first, at most 200. Microsoft can fail with a 502 at a large page of
- * chats with their people, so then it asks for small pages. `orWithoutPeople` asks without the people at last, for
- * a caller that needs them only for a name.
- */
-export async function lookThroughChats(graph: Graph, stop: (page: any[]) => boolean, orWithoutPeople = false): Promise<Reading> {
-  const ways = [chats("members,lastMessagePreview", PAGE), chats("members,lastMessagePreview", SMALL_PAGE)];
-  if (orWithoutPeople) ways.push(chats("lastMessagePreview", PAGE));
-  let failed: unknown;
-  for (const way of ways) {
-    const pages = way.endsWith(`=${SMALL_PAGE}`) ? (PAGE * PAGES) / SMALL_PAGE : PAGES;
-    let seen = 0;
-    let begun = false;
-    const visit = (page: any[]) => {
-      begun = true;
-      seen += page.length;
-      return stop(page);
-    };
-    try {
-      return await readPages(graph, "/v1.0/chats", way, visit, pages);
-    } catch (e) {
-      if (!(e instanceof GatewayError)) throw e;
-      // The pages before this one were given to the caller already. The rest is missing, as when the time is up.
-      if (begun) return { seen, left: true, slow: true };
-      failed = e;
-    }
-  }
-  throw failed;
-}
+/** Looks through the member's chats, newest first, at most 200. */
+export const lookThroughChats = (graph: Graph, stop: (page: any[]) => boolean): Promise<Reading> => readPages(graph, "/v1.0/chats", CHATS, stop);
 
 export const count = (n: number, what: string): string => `${n} ${what}${n === 1 ? "" : "s"}`;
 
@@ -81,7 +92,7 @@ export async function newestChatNames(graph: Graph): Promise<Map<string, string>
   const names = new Map<string, string>();
   const { slow } = await lookThroughChats(graph, (page) => {
     for (const c of page) names.set(String(c?.id), chatName(c, me));
-    return names.size >= PAGE || page.length > SMALL_PAGE;
+    return !graph.fits.has("/v1.0/chats") || names.size >= PAGE;
   });
   if (slow && names.size === 0) throw new SlowError();
   return names;

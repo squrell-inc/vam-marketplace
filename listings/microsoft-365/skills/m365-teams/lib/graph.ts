@@ -16,8 +16,12 @@ const DEFAULT_WAIT_S = 2;
 export class ToolError extends Error {}
 /** One chat, channel, post or team that the member can't read, or that is gone. */
 export class ClosedError extends ToolError {}
-/** Microsoft, or the way to it, failed at this request (502), also when it was asked again. */
-export class GatewayError extends ToolError {}
+/** VAM passes at most 64 KiB of an answer to a tool. */
+export class TooLargeError extends ToolError {
+  constructor() {
+    super("Teams sent more than VAM can hand to this tool at once. Try a search instead.");
+  }
+}
 /** The tool's time is up. */
 export class SlowError extends ToolError {
   constructor() {
@@ -53,8 +57,8 @@ export class Graph {
   private deadline: number;
   private readonly sleep: (ms: number) => Promise<unknown>;
   private ownId = "";
-  /** A 502 is asked again once in a run, so that there is time left to ask in another way. */
-  private askedAgain = false;
+  /** How many items at once were small enough, by address. */
+  readonly fits = new Map<string, number>();
   /** The time was up at some point, so the answer may lack something. */
   slow = false;
 
@@ -110,9 +114,7 @@ export class Graph {
 
   private async call(method: "GET" | "POST", path: string, query: string, body?: unknown): Promise<any> {
     let answer = await this.send(method, path, query, body);
-    const failed = answer.status === GATEWAY && !this.askedAgain;
-    if (failed) this.askedAgain = true;
-    if (failed || isBusy(answer.status)) {
+    if (isBusy(answer.status)) {
       const wait = answer.retryAfter ?? DEFAULT_WAIT_S;
       if (wait > LONGEST_WAIT_S) throw busy(answer.retryAfter);
       if (Date.now() + wait * 1000 >= this.deadline) throw this.timeUp();
@@ -186,13 +188,14 @@ function seconds(header: string | null): number | undefined {
 /** An answer that isn't what was asked for must not look like an empty one. */
 export const unreadable = () => new ToolError("Microsoft Graph answered with something that can't be read. Try again.");
 
-const GATEWAY = 502;
 const isBusy = (status: number) => status === 429 || status === 503 || status === 504;
 
 const busy = (wait?: number) => new ToolError(`Teams is busy. Try again in ${wait === undefined ? "a minute" : `${wait} seconds`}.`);
 
 export function failure(path: string, { status, text, json, retryAfter }: Answer, doing: "read" | "write in" = "read"): ToolError {
   if (isBusy(status)) return busy(retryAfter);
+  // These are VAM's own words.
+  if (status === 502 && /response too large/i.test(text)) return new TooLargeError();
   const error = json?.error;
   const code = error?.code ? `${error.code}: ` : "";
   const words = String(error?.message || text.slice(0, 300));
@@ -208,8 +211,7 @@ export function failure(path: string, { status, text, json, retryAfter }: Answer
       return new ClosedError(`You can't ${doing} this chat or channel, or it is gone. Microsoft said: ${said}`);
     }
   }
-  const Kind = status === GATEWAY ? GatewayError : ToolError;
-  return new Kind(`Microsoft Graph answered ${status} (${code}${words})`);
+  return new ToolError(`Microsoft Graph answered ${status} (${code}${words})`);
 }
 
 // ---- running a tool ------------------------------------------------------------------------

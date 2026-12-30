@@ -66,6 +66,23 @@ describe("before a send (TM-R220 to R223)", () => {
     expect(posts()).toEqual([CHAT_MESSAGES]);
   });
 
+  test("a large chat is read in smaller pages before and after", async () => {
+    const old = range(30).map((n) => message(`m${n}`, n + 5));
+    let sentOne: any;
+    routes[CHAT_MESSAGES] = (s) => {
+      if (s.method === "POST") {
+        sentOne = mine("new", 0, s.body.body.content, { webUrl: "https://teams/new" });
+        return { status: 502, body: "" };
+      }
+      const top = Number(s.query.get("$top"));
+      if (top > 4) return { status: 502, body: "response too large for the legacy egress channel; use HTTPS_PROXY" };
+      return { body: { value: [...(sentOne ? [sentOne] : []), ...old].slice(0, top) } };
+    };
+    expect(await launch()).toMatchObject({ sent: true, link: "https://teams/new" });
+    expect(posts()).toEqual([CHAT_MESSAGES]);
+    expect(seen.filter((s) => s.method === "GET" && s.path.endsWith("/messages")).map((s) => s.query.get("$top"))).toEqual(["50", "12", "4", "4"]);
+  });
+
   test("a failure hands on the words that the member approved", async () => {
     // They may have been changed on the card, and the agent still has its own.
     const words = "Changed on the card\n\n<b> & more";

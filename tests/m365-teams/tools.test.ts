@@ -785,44 +785,49 @@ describe("failures (TM-R120 to R122)", () => {
     await expect(run("teams_chats", {})).rejects.toThrow("Teams is busy. Try again in 4 seconds.");
   });
 
-  test("a 502 at the chats is asked again, then in small pages, then without the people", async () => {
-    const asked = () => to("/chats").map((s) => `${s.query.get("$expand")} ${s.query.get("$top")}`);
-    const [all, small, bare] = ["members,lastMessagePreview 50", "members,lastMessagePreview 10", "lastMessagePreview 50"];
-    const bad: Reply = { status: 502, body: { error: { code: "BadGateway", message: "Failed to execute backend request." } } };
-    const good: Reply = { body: recorded("chats.json") };
-    routes["/chats"] = (_, times) => (times === 1 ? bad : good);
-    expect((await run("teams_chats", {})).chats).toHaveLength(3);
-    expect(asked()).toEqual([all, all]);
-    expect(waits).toEqual([2000]);
+  // What VAM really does with an answer over 64 KiB, here with a limit of items.
+  const tooLarge: Reply = { status: 502, body: "response too large for the legacy egress channel; use HTTPS_PROXY" };
+  const limited = (all: any[], fits: (part: any[]) => boolean): Route => (s) => {
+    const from = Number(s.query.get("$skiptoken") ?? 0);
+    const top = Number(s.query.get("$top"));
+    const part = all.slice(from, from + top);
+    const next = from + top < all.length ? { "@odata.nextLink": `https://graph.microsoft.com${s.path}?$top=${top}&$skiptoken=${from + top}` } : {};
+    return fits(part) ? { body: { value: part, ...next } } : tooLarge;
+  };
+  const tops = (path: string) => to(path).map((s) => `${s.query.get("$top")}@${s.query.get("$skiptoken") ?? 0}`);
+  const many = Array.from({ length: 30 }, (_, n) => chat(`19:c${n}@thread.v2`, n));
 
-    seen.length = 0;
-    routes["/chats"] = (s) => (s.query.get("$top") === "50" ? bad : good);
-    const names = (await run("teams_chats", {})).chats.map((c: any) => c.name);
-    expect(names).toHaveLength(3);
-    expect(asked()).toEqual([all, all, small]);
+  test("an answer that is too large is asked for in smaller pages", async () => {
+    routes["/chats"] = limited(many, (part) => part.length <= 4);
+    const out = await run("teams_chats", { top: 10 });
+    expect(out.chats.map((c: any) => c.where)).toEqual(many.slice(0, 10).map((c) => `chat:${c.id}`));
+    expect(out.more).toBe(true);
+    expect(tops("/chats")).toEqual(["50@0", "12@0", "4@0", "4@4", "4@8"]);
+    expect(waits).toEqual([]);
 
-    seen.length = 0;
-    const withoutPeople = recorded("chats.json").value.map(({ members, ...c }: any) => c);
-    routes["/chats"] = (s) => (s.query.get("$expand")!.includes("members") ? bad : { body: { value: withoutPeople } });
-    const bareChats = (await run("teams_chats", {})).chats;
-    expect(bareChats).toHaveLength(3);
-    for (const [i, c] of bareChats.entries()) expect(c.name).toBe(withoutPeople[i].topic || "(Teams didn't say who is in this chat)");
-    expect(asked()).toEqual([all, all, small, bare]);
-
-    routes["/chats"] = bad;
-    await expect(run("teams_chats", {})).rejects.toThrow("Microsoft Graph answered 502 (BadGateway: Failed to execute backend request.)");
-    // Who gets a message is never decided without the people.
-    seen.length = 0;
-    await expect(run("teams_find", { kind: "chat", name: "mia" })).rejects.toThrow("answered 502");
-    expect(asked()).toEqual([all, all, small]);
+    routes[CHAT_MESSAGES] = limited(Array.from({ length: 20 }, (_, n) => message(`m${n}`, n)), (part) => part.length <= 12);
+    const read = await run("teams_read", { where: CHAT, top: 15 });
+    expect(read.messages).toHaveLength(15);
+    expect(read.more).toBe(true);
+    // The name comes from small pages of chats too.
+    expect(tops(CHAT_MESSAGES)).toEqual(["50@0", "12@0", "12@12"]);
   });
 
-  test("a 502 in the middle of the chats gives what came before", async () => {
-    routes["/chats"] = (s) =>
-      s.query.get("$skiptoken") ? { status: 502, body: {} } : { body: { ...recorded("chats.json"), "@odata.nextLink": "https://graph.microsoft.com/v1.0/chats?$skiptoken=1" } };
-    const { chats, more } = await run("teams_chats", {});
-    expect(chats).toHaveLength(3);
-    expect(more).toBe(true);
+  test("a later page that is too large gives nothing twice", async () => {
+    // The fourteenth chat has so many people that it fits only with few others.
+    routes["/chats"] = limited(many, (part) => part.length <= (part.includes(many[13]) ? 4 : 12));
+    const out = await run("teams_chats", { top: 20 });
+    expect(out.chats.map((c: any) => c.where)).toEqual(many.slice(0, 20).map((c) => `chat:${c.id}`));
+    expect(tops("/chats").slice(0, 5)).toEqual(["50@0", "12@0", "12@12", "4@0", "4@4"]);
+  });
+
+  test("one item that is too large ends the list", async () => {
+    routes["/chats"] = limited(many, (part) => part.length <= 12 && !part.includes(many[5]));
+    const out = await run("teams_chats", { top: 20 });
+    expect(out.chats).toHaveLength(5);
+    expect(out.more).toBe(true);
+    routes["/chats"] = tooLarge;
+    await expect(run("teams_chats", {})).rejects.toThrow("Teams sent more than VAM can hand to this tool at once. Try a search instead.");
   });
 
   test("a long wait is reported", async () => {

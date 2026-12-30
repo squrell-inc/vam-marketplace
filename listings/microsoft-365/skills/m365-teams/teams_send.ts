@@ -1,7 +1,7 @@
 // teams_send: one message to one chat, person, channel or post, as the member. VAM shows a card before it runs. The
 // tool then checks that the name on the card is still right, posts once, and says honestly what became of it.
 import { Graph, ToolError, failure, good, isGood, runTool, text, time, unreadable, type Answer, type Options } from "./lib/graph.ts";
-import { NEWEST, NEWEST_FIRST, channelsOf, count, findPost, joinedTeams, lookThroughChats } from "./lib/lists.ts";
+import { NEWEST, NEWEST_FIRST, channelsOf, count, findPost, firstPage, joinedTeams, lookThroughChats } from "./lib/lists.ts";
 import { channelName, chatName, hasMembers, isGuest, isLarge, isWith, oneLine, userName } from "./lib/names.ts";
 import { chatMessagesPath, parsePlace, place, postsPath, repliesPath, type Place } from "./lib/places.ts";
 import { isWritten, messageText, replyName } from "./lib/words.ts";
@@ -173,7 +173,7 @@ async function send(args: Record<string, any>, options: Options & Partial<typeof
     }
     const me = await graph.me();
     const address = await target.address();
-    const { value: before } = await graph.page(address, target.query);
+    const { value: before } = await firstPage(graph, address, target.query);
     graph.checkTime();
     graph.runUntil(times.postMs);
     return { target, message, me, address, before, content: asHtml(message) };
@@ -203,7 +203,7 @@ async function send(args: Record<string, any>, options: Options & Partial<typeof
   try {
     graph.runUntil(times.endMs);
     await graph.wait(BEFORE_LOOKING_MS);
-    const found = findOurs((await graph.page(address, target.query)).value, before, me, content);
+    const found = findOurs((await firstPage(graph, address, target.query)).value, before, me, content);
     if (found) return sent(found);
   } catch {
     // The look failed too, so it stays unknown.

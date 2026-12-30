@@ -1,12 +1,11 @@
 // teams_chats: the member's chats with their last message, newest first (GET /v1.0/chats).
 import { Graph, SlowError, flag, instant, runTool, time, whole, type Options } from "./lib/graph.ts";
 import { lookThroughChats } from "./lib/lists.ts";
-import { chatName, hasMembers } from "./lib/names.ts";
+import { chatName } from "./lib/names.ts";
 import { place } from "./lib/places.ts";
 import { cut, messageText, nameOfSender } from "./lib/words.ts";
 
 const LAST_TEXT = 280;
-const NO_PEOPLE = "(Teams didn't say who is in this chat)";
 const KINDS: Record<string, string> = { oneOnOne: "person", meeting: "meeting" };
 
 /** Whether the last message is new to the member, and what to show of it. */
@@ -36,7 +35,7 @@ export async function teamsChats(args: Record<string, any>, options?: Options) {
       if (!past && (!unreadOnly || last(c, me).unread)) found.push(c);
     }
     return past || found.length > top;
-  }, true);
+  });
   if (reading.slow && found.length === 0) throw new SlowError();
 
   found.sort((a, b) => time(b.lastMessagePreview.createdDateTime) - time(a.lastMessagePreview.createdDateTime));
@@ -45,7 +44,7 @@ export async function teamsChats(args: Record<string, any>, options?: Options) {
       const { from, text, unread } = last(c, me);
       return {
         where: place("chat", c.id),
-        name: chatName(c, me) || (hasMembers(c) ? "" : NO_PEOPLE),
+        name: chatName(c, me),
         kind: KINDS[c.chatType] ?? "group",
         lastFrom: from,
         lastText: text,
