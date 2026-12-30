@@ -222,7 +222,7 @@
           "path": "listings/squrell-pa/agents/pa"
         }
       ],
-      "ref": "squrell-pa-v1.8.0",
+      "ref": "squrell-pa-v1.8.1",
       "requiresNode": ">=0.1.0",
       "access": {
         "default": {
