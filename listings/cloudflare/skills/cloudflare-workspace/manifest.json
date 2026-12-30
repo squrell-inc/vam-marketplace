@@ -1,0 +1,7 @@
+{
+  "resourceId": { "urn": "urn:vam:skill:hub.squrell.cloud/squrell/cloudflare-workspace" },
+  "version": { "major": 1, "minor": 0, "patch": 0 },
+  "description": "How to find and call the Cloudflare API in the member's own account with the Cloudflare connector's search, execute, docs and whoami tools.",
+  "requiresConnector": "urn:vam:connector:hub.squrell.cloud/squrell/cloudflare",
+  "tools": []
+}

@@ -20,6 +20,12 @@ const EIGHT: [listing: string, agent: string, before: string][] = [
   ["monday", "monday-assistant", "monday-v1.0.2"],
   ["squrell-pa", "pa", "squrell-pa-v1.7.0"],
 ];
+// Listings added after that phase. Their agents get the same two rules and the same text, so that the
+// README stays true (ME-R203). They had no earlier version, so ME-R206 doesn't apply to them.
+const LATER: [listing: string, agent: string, before: string | null][] = [
+  ["cloudflare", "cloudflare-assistant", null],
+];
+const ALL = [...EIGHT, ...LATER];
 const TEXT =
   "Saving to your own memory is allowed and needs no question first: if you have the remember tool, keep a preference or a correction that the member states. VAM shows a card when one is needed.";
 
@@ -30,12 +36,12 @@ const listings = () => json("marketplace.json").listings;
 const version = (ref: string) => ref.match(/-v(\d+)\.(\d+)\.(\d+)$/)!.slice(1).map(Number);
 
 describe("memory in all eight listings", () => {
-  test("the eight are all the agents of the marketplace", () => {
+  test("the eight and the later ones are all the agents of the marketplace", () => {
     const paths = listings().flatMap((l: any) => l.artifacts.filter((a: any) => a.kind === "agent").map((a: any) => a.path));
-    expect(paths.sort()).toEqual(EIGHT.map(([l, a]) => `listings/${l}/agents/${a}`).sort());
+    expect(paths.sort()).toEqual(ALL.map(([l, a]) => `listings/${l}/agents/${a}`).sort());
   });
 
-  for (const [listing, name, before] of EIGHT) {
+  for (const [listing, name, before] of ALL) {
     describe(listing, () => {
       test("all eight agents may search and save (ME-R200)", () => {
         const rules = agent(listing, name).permissions.tools.rules;
@@ -55,6 +61,7 @@ describe("memory in all eight listings", () => {
         expect(text).toEndWith(listing === "squrell-pa" ? ` ${TEXT} Finish with task_complete.` : ` ${TEXT}`);
       });
 
+      if (before === null) return;
       test("every listing has a new version (ME-R206)", () => {
         const ref: string = listings().find((l: any) => l.id === listing).ref;
         expect(ref).toStartWith(`${listing}-v`);

@@ -105,7 +105,7 @@ Proof: tests "the skill gives the app folder, handler contract, test with try_ap
 reference it from the agent, and name the tag `squrell-pa-v1.5.0`. (Since 1.6.0: 1.2.0 and
 `squrell-pa-v1.6.0`, VAM UA-R17. Since 1.8.0: AH-R320. Since 1.8.1: 1.4.0 and `squrell-pa-v1.8.1`; 1.8.0 changed the skill without a new
 version, so a node with an earlier Squrell PA refused it.)
-Proof: tests "the listing names its 1.8.1 release tag (...PP-R12)" and "the pages skill is
+Proof: tests "the listing names its 1.8.2 release tag (...PP-R12)" and "the pages skill is
 instructions only and ships with the listing (PP-R2, PP-R12)".
 
 ## Spec changes

@@ -1,0 +1,81 @@
+{
+  "spec": {
+    "resourceId": { "urn": "urn:vam:playbook:hub.squrell.cloud/squrell/dns-change" },
+    "displayName": "DNS change with review",
+    "description": "Add, change or remove one DNS record in the member's Cloudflare zone: read the zone and the current record, show the planned change, ask the member to approve it, then make it.",
+    "activation": {
+      "when": "Use when the member wants to add, change or remove a DNS record in a Cloudflare zone.",
+      "examples": ["Point blog.example.com at 203.0.113.10 in Cloudflare.", "Remove the old staging CNAME from example.com."]
+    },
+    "requires": {
+      "skills": [
+        { "resourceId": { "urn": "urn:vam:skill:hub.squrell.cloud/squrell/cloudflare-workspace" } }
+      ]
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request": { "type": "string", "description": "The change the member asked for, in their words" },
+        "zone": { "type": "string", "description": "The zone (domain) the record belongs to, such as example.com" }
+      },
+      "required": ["request"],
+      "additionalProperties": false
+    },
+    "steps": [
+      {
+        "id": "read-current",
+        "description": "Find the zone and read the records the change touches.",
+        "kind": "STEP_KIND_TASK",
+        "mode": "STEP_MODE_AGENTIC",
+        "instruction": "Load the cloudflare-workspace skill. Call cloudflare__whoami, then use cloudflare__search to find the zones and DNS records endpoints. In one cloudflare__execute call that only reads (GET), find the zone from the zone input (or the domain named in the request) and list its DNS records with the name the change touches. Record the zone id and name and the current matching records. Make no change in this step. If the zone is not in the account, complete the step with the outcome failed and say what you looked for.",
+        "evidence": { "tool": "cloudflare__execute", "result": "success" },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "zoneId": { "type": "string" },
+            "zoneName": { "type": "string" },
+            "currentRecords": { "type": "string" }
+          },
+          "required": ["zoneId", "zoneName", "currentRecords"]
+        }
+      },
+      {
+        "id": "plan-change",
+        "description": "Write the exact change the member will review.",
+        "kind": "STEP_KIND_TASK",
+        "mode": "STEP_MODE_AGENTIC",
+        "after": ["read-current"],
+        "instruction": "From the request input and the current records, write the one change to make: create, update or delete, the record type, name, content, TTL and proxied flag, and the record id for an update or delete. Use only what the request and the current records say; do not invent addresses or names. Write a one-line summary that shows the record before and after. Do not call cloudflare__execute in this step.",
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "summary": { "type": "string" },
+            "change": { "type": "string" }
+          },
+          "required": ["summary", "change"]
+        }
+      },
+      {
+        "id": "approve",
+        "description": "The member reads the planned change and decides.",
+        "kind": "STEP_KIND_GATE",
+        "after": ["plan-change"],
+        "question": "Make this DNS change in {{steps.read-current.output.zoneName}}? {{steps.plan-change.output.summary}}",
+        "timeout": "86400s",
+        "options": [
+          { "label": "approved", "description": "Make the change as planned" },
+          { "label": "rejected", "description": "Stop without changing anything", "terminal": "OUTCOME_TERMINAL_SUCCEEDED" }
+        ]
+      },
+      {
+        "id": "apply-change",
+        "description": "Make the approved change and confirm it.",
+        "kind": "STEP_KIND_TASK",
+        "mode": "STEP_MODE_AGENTIC",
+        "after": ["approve:approved"],
+        "instruction": "Make exactly the change from plan-change in one cloudflare__execute call, in the zone from read-current, and return the record as Cloudflare saved it. Then tell the member the record name, type and content, and whether it is proxied.",
+        "evidence": { "tool": "cloudflare__execute", "result": "success" }
+      }
+    ]
+  }
+}

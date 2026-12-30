@@ -141,3 +141,4 @@ Changes to older specs, all from this phase.
 | at the merge | DS-R122, TD-R37 | A | | #51 | The next free version |
 | 2026-12-27 | ME-R200 to R206 | A | none needed; told to the coordinator | #51 | The lane took in Chores first, because OA1 waited for it. This phase was built on a branch cut before that, so it can still be used alone |
 | 2026-12-27 | CH-R300, CH-R301, CH-R320 | B | the owner, with this spec | #51 | When Chores comes in: one more rule, and the settled text |
+| 2026-12-30 | ME-R203 | B | pending review of the pull request | #38 | The new Cloudflare assistant gets the two rules and the settled text, so that "All listed agents" in the README stays true. The test checks it beside the eight, without ME-R206 |
