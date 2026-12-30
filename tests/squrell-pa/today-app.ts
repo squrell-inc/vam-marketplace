@@ -90,5 +90,48 @@ export const ticket = (n: number, more: Record<string, unknown> = {}) => ({
   ...more,
 });
 
+/** A line of the list of sources, as `new_day` and `set_sources` take it. */
+export const source = (name: string, more: Record<string, unknown> = {}) => ({
+  name,
+  agent: `${name} agent`,
+  urn: `urn:vam:agent:example.com/acme/${name}`,
+  kind: "tickets",
+  look_for: `what waits for me in ${name}`,
+  ...more,
+});
+
 /** The numbers of the items in one part of the page. */
 export const numbers = (rows: any[]) => rows.map((r) => r.item);
+
+// ---- the skill's text
+
+export const md = () => readFileSync(join(SKILL_DIR, "SKILLS.md"), "utf8");
+
+/** The text under one `## ` heading, with runs of spaces read as one space. */
+export function part(heading: string): string {
+  const text = md();
+  const start = text.indexOf(`\n## ${heading}\n`);
+  if (start < 0) throw new Error(`SKILLS.md has no "## ${heading}"`);
+  const rest = text.slice(start + heading.length + 5);
+  const end = rest.search(/\n## /);
+  return (end < 0 ? rest : rest.slice(0, end)).replace(/\s+/g, " ");
+}
+
+/** The skill's own queries, by the name in the comment on their first line. */
+export function queries(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of md().matchAll(/```sql\n-- (\w+)\n([\s\S]*?)\n```/g)) out[m[1]] = m[2];
+  return out;
+}
+
+/** The question for the open items of one source. */
+export const openItems = (source: string) => queries().open_items.replace("<name>", source);
+
+export const inOrder = (text: string, words: string[]) => {
+  let at = -1;
+  return words.every((w) => (at = text.indexOf(w, at + 1)) >= 0);
+};
+
+/** Bytes of an answer as `use_app` counts them. One holds 16 KiB. */
+export const size = (rows: unknown) => Buffer.byteLength(JSON.stringify(rows));
+export const ANSWER_BYTES = 16 * 1024;

@@ -7,7 +7,7 @@ and admits them read-only, marked as Squrell content.
 
 | Listing | Installs |
 |---|---|
-| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM. |
+| `microsoft-365` | the `m365-mail` skill (search, read, draft, send, calendar, free times), the `m365-teams` skill (read Teams chats and channels, search them, find people, and send a message that the member approved on a card), the Executive assistant agent, the Morning triage playbook. Needs the Microsoft 365 connector built into VAM, and a VAM release that has the Teams permissions; an older node keeps the version it has. |
 | `notion` | a connector for Notion's hosted MCP server (search and fetch run freely, creating pages asks first), the `notion-workspace` skill, the Publish meeting notes playbook, the Notion assistant agent. |
 | `wetrack` | a connector for WeTrack's hosted MCP server at `https://wetrack.vithiit.com/api/mcp` (reads run freely, ticket, comment and sprint writes ask first), the `wetrack-workspace` skill, the File a ticket playbook, the WeTrack assistant agent. |
 | `welead` | a connector for WeLead's hosted MCP server at `https://welead.vithiit.com/mcp` (reads run freely, lead, client, comment and approval writes ask first), the `welead-workspace` skill, the Create a lead playbook, the WeLead assistant agent. |
@@ -15,9 +15,18 @@ and admits them read-only, marked as Squrell content.
 | `box` | a connector for Box's hosted MCP server at `https://mcp.box.com` with a client id and secret the org admin enters (needs VAM connectors Phase 5; read-only tools), the `box-documents` skill, the Answer from documents playbook, the Box assistant agent. See [`docs/listing-box.md`](docs/listing-box.md). |
 | `monday` | a connector for Monday MCP at `https://mcp.monday.com/mcp` (reads run freely, item, update, column, board and workspace writes ask first), the `monday-workspace` skill, the Create a task playbook, the Monday Agent. See [`docs/listing-monday.md`](docs/listing-monday.md). |
 | `cloudflare` | a connector for Cloudflare's hosted MCP server at `https://mcp.cloudflare.com/mcp` (each member signs in to Cloudflare and picks the permissions; `search`, `docs` and `whoami` run freely, every `execute` call to the Cloudflare API asks first), the `cloudflare-workspace` skill, the DNS change with review playbook, the Cloudflare assistant agent. See [`docs/listing-cloudflare.md`](docs/listing-cloudflare.md). |
-| `squrell-pa` | the Squrell PA agent, a personal assistant for every member of the organisation (no connector; delegation asks first), and the instructions-only `squrell-routines` skill: a daily start and a Monday brief that hand read-only jobs to the WeTrack assistant and the Executive assistant, so they need the `wetrack` and `microsoft-365` listings; and the instructions-only `squrell-pages` skill: cards and apps in Blocks to pin, and documents and decks, published with `page_publish` (needs a v0.1.0-rc.6 node). Ships with `access.default` `(org, everyone)`. |
+| `squrell-pa` | the Squrell PA agent, a personal assistant for every member of the organisation (no connector; delegation asks first), and the instructions-only `squrell-routines` skill: a daily start and a Monday brief that hand read-only jobs to the WeTrack assistant and the Executive assistant, so they need the `wetrack` and `microsoft-365` listings; and the instructions-only `squrell-pages` skill: cards and apps in Blocks to pin, and documents and decks, published with `page_publish` (needs a v0.1.0-rc.6 node); and the instructions-only `squrell-today` skill, a trial: one daily work list kept in an app of its own, only for members who ask for it, with a Start button on each item (needs a v0.1.0-rc.11 node and a Squrell App of the same release); and the instructions-only `squrell-chores` skill: cards that the member confirms for a secret, an account, or a website or tool for one of their agents, and links for other settings (needs the VAM release with chores, and Squrell App with the chores card). Ships with `access.default` `(org, everyone)`. |
 
 Licence: Apache-2.0 (see `LICENSE`).
+
+## Memory
+
+All listed agents may search and save memory: an agent can keep a preference or a correction that a
+member states, and find it again in a later chat with that member. Memory is per person and agent, so
+another agent doesn't see it.
+
+This works only on a node with the memory service. The node's operator installs it with
+`vam node init --broker memory`. Without it the agents work as before, and nothing is saved.
 
 ## How a node trusts it
 
@@ -100,13 +109,13 @@ request into a lane or working branch runs no CI; run the checks below yourself 
 the workflow does not start a tag-push run. It builds `vam-cli` at a pinned ref of the public VAM
 repository, then:
 
-The pinned ref is the VAM agent access release (`19eb9b0`, VAM #160). Move it in a pull request
-when a new node release changes the rules.
+The pinned ref is the VAM release v0.1.0-rc.11 (`b13bb8b`). Move it in a pull request when a new node release
+changes the rules.
 
 - runs `vam catalog validate --strict` and `vam connector validate --strict` (the listing rules the node
-  applies at install: bindings, hosts, the connector file) on the repository. The one accepted warning
-  is `calendar_find_slots` being READ_ONLY while it POSTs (Graph's `findMeetingTimes` is a POST that
-  only suggests times); any other finding fails the run;
+  applies at install: bindings, hosts, the connector file) on the repository. The two accepted warnings
+  are `calendar_find_slots` and `teams_search` being READ_ONLY while they POST (Graph's `findMeetingTimes`
+  only suggests times, and its `search/query` only searches); any other finding fails the run;
 - runs `vam connector test` on each listing's `tests/connector-test.json`, offline, behind the node's
   egress screen. A remote MCP listing (notion, wetrack, welead) is checked and has nothing to run.
   microsoft-365 has no test file: its connector is built into the node, and `vam connector test` checks
