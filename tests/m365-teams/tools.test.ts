@@ -2,7 +2,7 @@
 // the stand-in. The answers are written by hand from Microsoft's documentation.
 import { beforeEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { skill, recorded, type Route, seen, waits, routes, as, declared, standIn, run, lib, to, ME, person, at, chat, message, system, range, pages, CHAT, CHAT_MESSAGES, CHANNEL, CHANNEL_MESSAGES, TEAMS, missing } from "./stand-in.ts";
+import { skill, recorded, type Reply, type Route, seen, waits, routes, as, declared, standIn, run, lib, to, ME, person, at, chat, message, system, range, pages, CHAT, CHAT_MESSAGES, CHANNEL, CHANNEL_MESSAGES, TEAMS, missing } from "./stand-in.ts";
 
 standIn();
 
@@ -783,6 +783,46 @@ describe("failures (TM-R120 to R122)", () => {
     expect(to("/chats")).toHaveLength(2);
     routes["/chats"] = { status: 429, headers: { "Retry-After": "4" }, body: {} };
     await expect(run("teams_chats", {})).rejects.toThrow("Teams is busy. Try again in 4 seconds.");
+  });
+
+  test("a 502 at the chats is asked again, then in small pages, then without the people", async () => {
+    const asked = () => to("/chats").map((s) => `${s.query.get("$expand")} ${s.query.get("$top")}`);
+    const [all, small, bare] = ["members,lastMessagePreview 50", "members,lastMessagePreview 10", "lastMessagePreview 50"];
+    const bad: Reply = { status: 502, body: { error: { code: "BadGateway", message: "Failed to execute backend request." } } };
+    const good: Reply = { body: recorded("chats.json") };
+    routes["/chats"] = (_, times) => (times === 1 ? bad : good);
+    expect((await run("teams_chats", {})).chats).toHaveLength(3);
+    expect(asked()).toEqual([all, all]);
+    expect(waits).toEqual([2000]);
+
+    seen.length = 0;
+    routes["/chats"] = (s) => (s.query.get("$top") === "50" ? bad : good);
+    const names = (await run("teams_chats", {})).chats.map((c: any) => c.name);
+    expect(names).toHaveLength(3);
+    expect(asked()).toEqual([all, all, small]);
+
+    seen.length = 0;
+    const withoutPeople = recorded("chats.json").value.map(({ members, ...c }: any) => c);
+    routes["/chats"] = (s) => (s.query.get("$expand")!.includes("members") ? bad : { body: { value: withoutPeople } });
+    const bareChats = (await run("teams_chats", {})).chats;
+    expect(bareChats).toHaveLength(3);
+    for (const [i, c] of bareChats.entries()) expect(c.name).toBe(withoutPeople[i].topic || "(Teams didn't say who is in this chat)");
+    expect(asked()).toEqual([all, all, small, bare]);
+
+    routes["/chats"] = bad;
+    await expect(run("teams_chats", {})).rejects.toThrow("Microsoft Graph answered 502 (BadGateway: Failed to execute backend request.)");
+    // Who gets a message is never decided without the people.
+    seen.length = 0;
+    await expect(run("teams_find", { kind: "chat", name: "mia" })).rejects.toThrow("answered 502");
+    expect(asked()).toEqual([all, all, small]);
+  });
+
+  test("a 502 in the middle of the chats gives what came before", async () => {
+    routes["/chats"] = (s) =>
+      s.query.get("$skiptoken") ? { status: 502, body: {} } : { body: { ...recorded("chats.json"), "@odata.nextLink": "https://graph.microsoft.com/v1.0/chats?$skiptoken=1" } };
+    const { chats, more } = await run("teams_chats", {});
+    expect(chats).toHaveLength(3);
+    expect(more).toBe(true);
   });
 
   test("a long wait is reported", async () => {

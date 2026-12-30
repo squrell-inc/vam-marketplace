@@ -167,6 +167,9 @@ Proves: tools "a missing permission says reconnect" (each address), "one closed 
 **TM-R121** WHEN Microsoft answers 429, 503 or 504 THE SYSTEM SHALL wait as long as `Retry-After` says (2 seconds without it) and try once more. If the wait is over 10 seconds, or the second try fails too, it SHALL answer with text 3.
 Proves: tools "too many requests waits once", "a long wait is reported". Status: met
 
+**TM-R123** WHEN Microsoft answers 502 THE SYSTEM SHALL wait 2 seconds and try once more, once in a run. WHEN the first page of `/chats` still fails so, it SHALL ask for pages of 10, and `teams_chats` at last without `members`: a chat without a title is then named "(Teams didn't say who is in this chat)". The other tools SHALL never go on without `members`. WHEN a later page fails, it SHALL give what it has with `more` true. If nothing helps, the failure names the 502.
+Proves: tools "a 502 at the chats is asked again, then in small pages, then without the people", "a 502 in the middle of the chats gives what came before". Added 2026-12-30 after the first real test. Status: met
+
 **TM-R122** WHEN 25 seconds have passed since a tool started THE SYSTEM SHALL stop, waits included, and give what it has with `more` true, or text 4 if it has nothing. VAM ends a read tool after 30 seconds (`security.rs:2457`) and its answer would be lost.
 Proves: tools "a slow Teams gives what it has", "a slow Teams with nothing says so". Status: met
 
