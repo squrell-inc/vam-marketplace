@@ -5,7 +5,7 @@
   "version": {
     "major": 1,
     "minor": 1,
-    "patch": 0
+    "patch": 1
   },
   "description": "Read the member's Microsoft Teams chats and channels, search them, find people, and send a message after the member approves it on a card.",
   "requiresConnector": "urn:vam:connector:hub.squrell.cloud/squrell/microsoft-365",

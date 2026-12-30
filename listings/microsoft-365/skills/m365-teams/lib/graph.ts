@@ -16,6 +16,12 @@ const DEFAULT_WAIT_S = 2;
 export class ToolError extends Error {}
 /** One chat, channel, post or team that the member can't read, or that is gone. */
 export class ClosedError extends ToolError {}
+/** VAM passes at most 64 KiB of an answer to a tool. */
+export class TooLargeError extends ToolError {
+  constructor() {
+    super("Teams sent more than VAM can hand to this tool at once. Try a search instead.");
+  }
+}
 /** The tool's time is up. */
 export class SlowError extends ToolError {
   constructor() {
@@ -51,6 +57,8 @@ export class Graph {
   private deadline: number;
   private readonly sleep: (ms: number) => Promise<unknown>;
   private ownId = "";
+  /** How many items at once were small enough, by address. */
+  readonly fits = new Map<string, number>();
   /** The time was up at some point, so the answer may lack something. */
   slow = false;
 
@@ -186,6 +194,8 @@ const busy = (wait?: number) => new ToolError(`Teams is busy. Try again in ${wai
 
 export function failure(path: string, { status, text, json, retryAfter }: Answer, doing: "read" | "write in" = "read"): ToolError {
   if (isBusy(status)) return busy(retryAfter);
+  // These are VAM's own words.
+  if (status === 502 && /response too large/i.test(text)) return new TooLargeError();
   const error = json?.error;
   const code = error?.code ? `${error.code}: ` : "";
   const words = String(error?.message || text.slice(0, 300));

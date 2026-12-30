@@ -2,7 +2,7 @@
 // the stand-in. The answers are written by hand from Microsoft's documentation.
 import { beforeEach, describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { skill, recorded, type Route, seen, waits, routes, as, declared, standIn, run, lib, to, ME, person, at, chat, message, system, range, pages, CHAT, CHAT_MESSAGES, CHANNEL, CHANNEL_MESSAGES, TEAMS, missing } from "./stand-in.ts";
+import { skill, recorded, type Reply, type Route, seen, waits, routes, as, declared, standIn, run, lib, to, ME, person, at, chat, message, system, range, pages, CHAT, CHAT_MESSAGES, CHANNEL, CHANNEL_MESSAGES, TEAMS, missing } from "./stand-in.ts";
 
 standIn();
 
@@ -783,6 +783,63 @@ describe("failures (TM-R120 to R122)", () => {
     expect(to("/chats")).toHaveLength(2);
     routes["/chats"] = { status: 429, headers: { "Retry-After": "4" }, body: {} };
     await expect(run("teams_chats", {})).rejects.toThrow("Teams is busy. Try again in 4 seconds.");
+  });
+
+  // What VAM really does with an answer over 64 KiB, here with a limit of items.
+  const tooLarge: Reply = { status: 502, body: "response too large for the legacy egress channel; use HTTPS_PROXY" };
+  const limited = (all: any[], fits: (part: any[]) => boolean): Route => (s) => {
+    const from = Number(s.query.get("$skiptoken") ?? 0);
+    const top = Number(s.query.get("$top"));
+    const part = all.slice(from, from + top);
+    const next = from + top < all.length ? { "@odata.nextLink": `https://graph.microsoft.com${s.path}?$top=${top}&$skiptoken=${from + top}` } : {};
+    return fits(part) ? { body: { value: part, ...next } } : tooLarge;
+  };
+  const tops = (path: string) => to(path).map((s) => `${s.query.get("$top")}@${s.query.get("$skiptoken") ?? 0}`);
+  const many = Array.from({ length: 30 }, (_, n) => chat(`19:c${n}@thread.v2`, n));
+
+  test("an answer that is too large is asked for in smaller pages", async () => {
+    routes["/chats"] = limited(many, (part) => part.length <= 4);
+    const out = await run("teams_chats", { top: 10 });
+    expect(out.chats.map((c: any) => c.where)).toEqual(many.slice(0, 10).map((c) => `chat:${c.id}`));
+    expect(out.more).toBe(true);
+    expect(tops("/chats")).toEqual(["50@0", "12@0", "4@0", "4@4", "4@8"]);
+    expect(waits).toEqual([]);
+
+    routes[CHAT_MESSAGES] = limited(Array.from({ length: 20 }, (_, n) => message(`m${n}`, n)), (part) => part.length <= 12);
+    const read = await run("teams_read", { where: CHAT, top: 15 });
+    expect(read.messages).toHaveLength(15);
+    expect(read.more).toBe(true);
+    // The name comes from small pages of chats too.
+    expect(tops(CHAT_MESSAGES)).toEqual(["50@0", "12@0", "12@12"]);
+  });
+
+  test("a later page that is too large gives nothing twice", async () => {
+    // The fourteenth chat has so many people that it fits only with few others.
+    routes["/chats"] = limited(many, (part) => part.length <= (part.includes(many[13]) ? 4 : 12));
+    const out = await run("teams_chats", { top: 20 });
+    expect(out.chats.map((c: any) => c.where)).toEqual(many.slice(0, 20).map((c) => `chat:${c.id}`));
+    expect(tops("/chats").slice(0, 5)).toEqual(["50@0", "12@0", "12@12", "4@0", "4@4"]);
+  });
+
+  test("one item that is too large ends the list", async () => {
+    routes["/chats"] = limited(many, (part) => part.length <= 12 && !part.includes(many[5]));
+    const out = await run("teams_chats", { top: 20 });
+    expect(out.chats).toHaveLength(5);
+    expect(out.more).toBe(true);
+    routes["/chats"] = tooLarge;
+    await expect(run("teams_chats", {})).rejects.toThrow("Teams sent more than VAM can hand to this tool at once. Try a search instead.");
+  });
+
+  test("replies in small pages are read on, and a too large item is named as the reason", async () => {
+    Object.assign(routes, TEAMS);
+    const replies = Array.from({ length: 20 }, (_, n) => message(`r${n}`, n));
+    routes[CHANNEL_MESSAGES] = { body: { value: [message("1700", 30)] } };
+    routes[`${CHANNEL_MESSAGES}/1700/replies`] = limited(replies, (part) => part.length <= 4);
+    const out = await run("teams_read", { where: "post:team-sales/19:offers@thread.tacv2/1700", top: 15 });
+    expect(out.messages).toHaveLength(15);
+
+    routes["/chats"] = limited(many, (part) => part.length <= 12 && !part.includes(many[5]));
+    await expect(run("teams_find", { kind: "chat", name: "nobody" })).rejects.toThrow("Teams sent more than VAM can hand");
   });
 
   test("a long wait is reported", async () => {

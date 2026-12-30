@@ -1,6 +1,6 @@
 // teams_read: the messages of one chat, person, channel or post (GET).
 import { Graph, SlowError, instant, runTool, text, time, whole, type Options } from "./lib/graph.ts";
-import { NEWEST, NEWEST_FIRST, channelNames, count, findPost, lookThroughChats, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
+import { NEWEST, NEWEST_FIRST, channelNames, count, findPost, lookThroughChats, newest, newestChatNames, readPages, unlessMissing, type Reading } from "./lib/lists.ts";
 import { chatName, isWith } from "./lib/names.ts";
 import { chatMessagesPath, parsePlace, place, postsPath, repliesPath } from "./lib/places.ts";
 import { fit, isWritten, messageText, nameOfSender, replyName } from "./lib/words.ts";
@@ -23,7 +23,7 @@ function shape(found: any[], me: string, top: number, beside: (m: any) => object
 }
 
 function notEmptyHanded(reading: Reading, found: any[]): void {
-  if (reading.slow && found.length === 0) throw new SlowError();
+  if (reading.slow && found.length === 0) throw reading.why ?? new SlowError();
 }
 
 async function readChat(graph: Graph, chat: string, name: string | undefined, { since, top }: Wanted) {
@@ -44,9 +44,9 @@ async function readChat(graph: Graph, chat: string, name: string | undefined, { 
 async function readPerson(graph: Graph, person: string, wanted: Wanted) {
   const me = await graph.me();
   let chat: any;
-  const { seen, left, slow } = await lookThroughChats(graph, (page) => Boolean((chat = page.find((c) => isWith(c, person, me)))));
+  const { seen, left, slow, why } = await lookThroughChats(graph, (page) => Boolean((chat = page.find((c) => isWith(c, person, me)))));
   if (chat) return readChat(graph, String(chat.id), chatName(chat, me), wanted);
-  if (slow) throw new SlowError();
+  if (slow) throw why ?? new SlowError();
   const where = left ? `the ${seen} newest chats, and there are older ones` : `the member's ${count(seen, "chat")}`;
   return { name: "", messages: [], more: left, note: `There is no one-on-one chat with this person in ${where}.` };
 }
@@ -76,7 +76,7 @@ async function readChannel(graph: Graph, team: string, channel: string, { since,
 
 async function readPost(graph: Graph, team: string, channel: string, post: string, { since, top }: Wanted) {
   const me = await graph.me();
-  const { value, next } = await graph.page(repliesPath(team, channel, post), NEWEST);
+  const { value, left } = await newest(graph, repliesPath(team, channel, post), NEWEST);
   const out = shape(value.filter((m) => isWritten(m) && isAfter(m, since)), me, top);
   const name = await channelNameOf(graph, team, channel);
   const { post: itself } = (name && (await unlessMissing(() => findPost(graph, team, channel, post)))) || {};
@@ -84,7 +84,7 @@ async function readPost(graph: Graph, team: string, channel: string, post: strin
     name,
     ...(itself ? { replyName: replyName(name, itself) } : {}),
     ...out,
-    more: out.more || graph.slow || value.length >= 50 || next !== "",
+    more: out.more || graph.slow || left,
     note: "These are the replies. The post itself is in the channel's list.",
   };
 }

@@ -1,7 +1,7 @@
 ---
 id: "urn:vam:skill:hub.squrell.cloud/squrell/m365-teams"
 name: "m365-teams"
-version: "1.1.0"
+version: "1.1.1"
 description: "Read the member's Microsoft Teams chats and channels, search them, find people, and send a message after the member approves it on a card."
 ---
 

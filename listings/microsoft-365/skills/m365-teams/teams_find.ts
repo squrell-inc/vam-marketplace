@@ -31,14 +31,14 @@ async function findPerson(graph: Graph, name: string): Promise<Found> {
 async function findChat(graph: Graph, name: string): Promise<Found> {
   const me = await graph.me();
   const matches: Found["matches"] = [];
-  const { seen, left, slow } = await lookThroughChats(graph, (page) => {
+  const { seen, left, slow, why } = await lookThroughChats(graph, (page) => {
     for (const c of page) {
       const people = others(c, me).flatMap((m) => [m?.displayName, m?.email]);
       if (hasWords(name, c?.topic, ...people)) matches.push({ name: chatName(c, me), where: place("chat", c?.id) });
     }
     return matches.length > MATCHES;
   });
-  if (slow && matches.length === 0) throw new SlowError();
+  if (slow && matches.length === 0) throw why ?? new SlowError();
   const notes = [];
   if (left) notes.push(`Only the ${seen} newest chats were looked through.`);
   else if (matches.length === 0) notes.push(`None of the member's ${count(seen, "chat")} has this in its title or its people's names.`);

@@ -45,7 +45,7 @@ describe("the skill", () => {
   test("the five tools have these addresses and the mark (TM-R200)", () => {
     const m = json(`${TEAMS}/manifest.json`);
     expect(m.resourceId.urn).toBe("urn:vam:skill:hub.squrell.cloud/squrell/m365-teams");
-    expect(version(m.version)).toBe("1.1.0");
+    expect(version(m.version)).toBe("1.1.1");
     expect(m.requiresConnector).toBe("urn:vam:connector:hub.squrell.cloud/squrell/microsoft-365");
     expect(m.tools.map((t: any) => t.name)).toEqual(Object.keys(GETS));
     for (const t of m.tools) {
@@ -97,7 +97,7 @@ describe("the skill", () => {
 
   test("the skill's text is the approved one", () => {
     const [, head, body] = read(`${TEAMS}/SKILLS.md`).match(/^---\n([\s\S]*?)\n---\n\n# m365-teams\n\n([\s\S]*)$/)!;
-    expect(head).toContain('version: "1.1.0"');
+    expect(head).toContain('version: "1.1.1"');
     expect(body.trim()).toBe(block("Read the member's own Teams"));
   });
 
@@ -121,7 +121,7 @@ describe("the mark on mail (TM-R130)", () => {
 describe("the Executive assistant (TM-R201, R230)", () => {
   test("the assistant reads freely and asks every time before it sends", () => {
     const a = agent();
-    expect(a.skillRefs.map((r: any) => [r.resourceId.urn.split("/").at(-1), version(r.version)])).toEqual([["m365-mail", "1.1.0"], ["m365-teams", "1.1.0"]]);
+    expect(a.skillRefs.map((r: any) => [r.resourceId.urn.split("/").at(-1), version(r.version)])).toEqual([["m365-mail", "1.1.0"], ["m365-teams", "1.1.1"]]);
     expect(a.permissions.tools.default).toBe("deny");
     const rules = a.permissions.tools.rules.map((r: any) => `${r.decision} ${r.target}`);
     expect(rules.filter((r: string) => r.includes("m365-teams"))).toEqual(
@@ -148,7 +148,7 @@ describe("the Executive assistant (TM-R201, R230)", () => {
 describe("the listing (TM-R231, R232)", () => {
   test("the listing ships both skills at the versions the assistant names", () => {
     const l = listing();
-    expect(l.ref).toBe("microsoft-365-v1.3.0");
+    expect(l.ref).toBe("microsoft-365-v1.3.1");
     expect(l.requiresNode).toBe(">=0.1.0");
     expect(l.description).toContain("Teams");
     const skills = l.artifacts.filter((a: any) => a.kind === "skill").map((a: any) => a.path);
