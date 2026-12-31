@@ -860,7 +860,7 @@ describe("the cost script", () => {
 
 describe("the listing", () => {
   test("the listing ships the Today skill (TD-R37)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.8.1");
+    expect(listing().ref).toBe("squrell-pa-v1.9.0");
     expect(listing().artifacts).toContainEqual({ kind: "skill", path: "listings/squrell-pa/skills/squrell-today" });
     const m = json("listings/squrell-pa/skills/squrell-today/manifest.json");
     expect(m.resourceId.urn).toBe(TODAY_URN);
