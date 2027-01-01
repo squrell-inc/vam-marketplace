@@ -207,10 +207,6 @@
         },
         {
           "kind": "skill",
-          "path": "listings/squrell-pa/skills/squrell-pages"
-        },
-        {
-          "kind": "skill",
           "path": "listings/squrell-pa/skills/squrell-today"
         },
         {
@@ -222,7 +218,7 @@
           "path": "listings/squrell-pa/agents/pa"
         }
       ],
-      "ref": "squrell-pa-v1.8.1",
+      "ref": "squrell-pa-v1.9.0",
       "requiresNode": ">=0.1.0",
       "access": {
         "default": {

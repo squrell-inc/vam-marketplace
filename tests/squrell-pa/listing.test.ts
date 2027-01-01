@@ -16,8 +16,6 @@ const AGENT = "listings/squrell-pa/agents/pa";
 const SKILL = "listings/squrell-pa/skills/squrell-routines";
 const PA_URN = "urn:vam:agent:hub.squrell.cloud/squrell/pa";
 const SKILL_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-routines";
-const PAGES = "listings/squrell-pa/skills/squrell-pages";
-const PAGES_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-pages";
 const TODAY = "listings/squrell-pa/skills/squrell-today";
 const TODAY_URN = "urn:vam:skill:hub.squrell.cloud/squrell/squrell-today";
 const CHORES = "listings/squrell-pa/skills/squrell-chores";
@@ -156,10 +154,9 @@ describe("Squrell PA 1.1.0 agent", () => {
     ]);
   });
 
-  it("the assistant references the routines skill at 1.0.1, the pages skill at 1.3.0, the today skill at 1.1.0 and the chores skill at 1.0.0 (DS-R104, PP-R2, PP-R12, UA-R17, TD-R37, CH-R302)", () => {
+  it("the assistant references the routines skill at 1.0.1, the today skill at 1.1.0 and the chores skill at 1.0.0 (DS-R104, PP-R13, UA-R17, TD-R37, CH-R302)", () => {
     expect(agent().skillRefs).toEqual([
       { resourceId: { urn: SKILL_URN }, version: { major: 1, minor: 0, patch: 1 } },
-      { resourceId: { urn: PAGES_URN }, version: { major: 1, minor: 4, patch: 0 } },
       { resourceId: { urn: TODAY_URN }, version: { major: 1, minor: 1, patch: 0 } },
       { resourceId: { urn: CHORES_URN }, version: { major: 1, minor: 0, patch: 0 } },
     ]);
@@ -357,7 +354,6 @@ describe("listing and release", () => {
     expect(l.access).toEqual({ default: { visibility: "org", mode: "everyone" } });
     expect(l.artifacts).toEqual([
       { kind: "skill", path: SKILL },
-      { kind: "skill", path: PAGES },
       { kind: "skill", path: TODAY },
       { kind: "skill", path: CHORES },
       { kind: "agent", path: AGENT },
@@ -376,8 +372,8 @@ describe("listing and release", () => {
     for (const r of ROUTINES) for (const h of routine(r.name).handoffs) expect(installed.has(h.agentUrn)).toBe(true);
   });
 
-  it("the listing names its 1.8.1 release tag (DS-R122, AC4-R4, PP-R5, PP-R12, TD-R37, CH-R320, ME-R206)", () => {
-    expect(listing().ref).toBe("squrell-pa-v1.8.1");
+  it("the listing names its 1.9.0 release tag (DS-R122, AC4-R4, PP-R13, TD-R37, CH-R320, ME-R206)", () => {
+    expect(listing().ref).toBe("squrell-pa-v1.9.0");
   });
 
   it("the README row names the routines skill and the two agents it hands off to (DS-R123)", () => {
